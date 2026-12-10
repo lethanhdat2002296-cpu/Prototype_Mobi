@@ -1,0 +1,481 @@
+<!doctype html>
+<html lang="vi">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Busy Bees · Mobile Prototype</title>
+<style>
+:root{color-scheme:light;--ink:#172b27;--muted:#536661;--green:#0d6050;--deep:#103d33;--sea:#dcefe6;--paper:#f4f8f5;--line:#d8e6df;--red:#a32938;--gold:#895309;--white:#fff;font:16px/1.48 system-ui,sans-serif}*{box-sizing:border-box}body{margin:0;background:#eaf1ed;color:var(--ink)}button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}button:disabled{opacity:.45;cursor:default}a{color:var(--green)}:focus-visible{outline:3px solid #498789;outline-offset:2px}h1,h2,h3,p{margin:0}h1{font-size:2rem;line-height:1.08;letter-spacing:-.055em}h2{font-size:1.17rem;line-height:1.22;letter-spacing:-.028em}h3{font-size:1rem}small,.muted{color:var(--muted)}small,.small{font-size:.82rem}.label{font-size:.82rem;font-weight:700;letter-spacing:.065em;text-transform:uppercase;color:var(--green)}.shell{max-width:1200px;margin:auto;display:grid;grid-template-columns:230px minmax(0,520px) minmax(220px,302px);gap:36px;align-items:start;padding:34px 30px}.rail{position:sticky;top:34px;display:grid;gap:24px}.brand{display:flex;gap:11px;align-items:center;font-weight:850;letter-spacing:-.035em;font-size:1.29rem}.brandmark{height:36px;width:36px;border-radius:11px;background:var(--deep);color:#f8d56a;display:grid;place-items:center;font-size:21px}.role-nav{display:grid;gap:7px}.role{display:flex;align-items:center;gap:11px;text-align:left;width:100%;border:1px solid transparent;background:transparent;border-radius:14px;padding:10px;color:var(--deep)}.role[aria-pressed="true"]{background:#fff;border-color:var(--line);box-shadow:0 3px 7px #133e3110}.role-icon{display:grid;place-items:center;min-width:35px;height:35px;border-radius:11px;background:#dcebe3;font-size:15px;font-weight:800}.role b,.role small{display:block}.device{min-height:730px;overflow:hidden;background:var(--paper);border-radius:29px;border:1px solid #c4d8ce;box-shadow:0 24px 65px #193d3121}.screen-head{padding:24px;background:var(--deep);color:#fff;position:relative;overflow:hidden}.screen-head::after{content:"";width:136px;height:136px;border:25px solid #ffffff13;border-radius:50%;right:-62px;top:-48px;position:absolute;pointer-events:none}.screen-head .label{color:#a9ddc6;margin-bottom:10px}.screen-head p:last-child{color:#deeee7;margin-top:9px;font-size:.91rem}.device[data-role=parent] .screen-head{background:#263f61}.device[data-role=parent] .screen-head .label{color:#c3dcfd}.device[data-role=gate] .screen-head{background:#4b3620}.device[data-role=gate] .screen-head .label{color:#f5d78f}.body{padding:18px 20px 26px;display:grid;gap:14px}.nav{display:flex;justify-content:space-around;gap:4px;background:#fff;border-bottom:1px solid var(--line);padding:5px 8px}.nav button{min-height:48px;flex:1;border:0;background:none;color:var(--muted);font-weight:700;font-size:.88rem;border-radius:12px;padding:4px}.nav button[aria-current=page]{background:#e7f1eb;color:var(--green)}.row{display:flex;gap:10px;align-items:center}.between{justify-content:space-between}.wrap{flex-wrap:wrap}.vstack{display:grid;gap:10px}.card{display:grid;gap:11px;padding:15px;background:#fff;border:1px solid var(--line);border-radius:16px}.kid{border:0;background:none;color:inherit;text-align:left;padding:0;cursor:pointer}.name{font-weight:760}.avatar{width:40px;height:40px;flex:0 0 40px;border-radius:13px;display:grid;place-items:center;background:#e2efe8;color:#1d6351;font-size:.88rem;font-weight:800}.avatar.alt{background:#e8edf9;color:#2c4d7e}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stats>div{background:#e5efe9;border-radius:13px;padding:10px}.stats b{font-size:1.25rem}.stats small{display:block}.pill{display:inline-block;width:max-content;border-radius:99px;padding:3px 9px;background:#e8f1ec;color:#245d4e;font-size:.82rem;font-weight:730}.pill.amber{background:#fff2d5;color:#734600}.pill.red{background:#fde8eb;color:var(--red)}.btn{border:1px solid var(--line);border-radius:12px;background:#fff;padding:9px 12px;min-height:44px;font-weight:725;font-size:.9rem}.primary{color:#fff;background:var(--green);border-color:var(--green)}.plain{border-color:transparent;background:transparent;color:var(--green);padding-inline:4px}.danger{color:var(--red)}.wide{width:100%}.field{display:grid;gap:5px;font-size:.9rem;font-weight:650;min-width:0}.field input,.field select,.field textarea{width:100%;border:1px solid #cbdad3;border-radius:11px;background:#fff;padding:9px 10px;min-height:44px}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.callout{background:#e7f0eb;color:#284c42;padding:10px 12px;border-radius:12px;font-size:.88rem}.callout.warn{background:#fff0d3;color:#6c4412}.callout.error{background:#fde9eb;color:#872333}.callout:empty{display:none}.side{position:sticky;top:34px;display:grid;gap:14px}.side .card{padding:19px}.side ol{margin:0;padding-left:22px;font-size:.91rem;display:grid;gap:9px}.side p{font-size:.91rem}.date{color:#476057;font-size:.87rem}.chip-group{display:flex;gap:6px;flex-wrap:wrap}.chip{border:1px solid #d3e3db;border-radius:100px;color:var(--green);background:#fff;padding:5px 10px;min-height:40px;font-weight:700}.chip[aria-pressed=true]{background:#e2f0e8;border-color:#6aa38f}.alert-temp{color:var(--red);font-weight:740}.camera{display:grid;place-items:center;min-height:126px;border-radius:14px;background:#edf3ef;border:1px dashed #95b3a6;text-align:center;color:#33574c;padding:12px}.camera img,.handover-img{display:block;width:100%;max-height:190px;object-fit:contain;border-radius:10px}.camera:has(img){padding:0}.photo-sample{width:100%;min-height:100px;display:grid;place-items:center;background:linear-gradient(140deg,#d7e9db,#f1ead5);border-radius:10px;text-align:center;color:#355348;font-weight:750;padding:9px}.empty{color:var(--muted);background:white;border:1px dashed #c5d8ce;border-radius:14px;padding:13px}.timeline{display:grid;gap:10px}.check{width:19px;height:19px;accent-color:var(--green);flex:0 0 auto}.record-head{border-bottom:1px solid var(--line);padding-bottom:8px}.section-title{margin-top:4px}.dock{padding-top:4px}.feedback{max-width:520px;margin:0 auto 16px;padding:0 8px}.feedback p:empty{display:none}dialog{width:min(96vw,470px);max-height:92dvh;overflow:auto;padding:19px;border:1px solid var(--line);border-radius:20px;color:var(--ink)}dialog::backdrop{background:#1028208f}.status-note{min-height:0}.sr{position:absolute;width:1px;height:1px;clip:rect(0,0,0,0);white-space:nowrap;overflow:hidden}@media(max-width:1000px){.shell{grid-template-columns:200px minmax(0,520px);justify-content:center;gap:22px}.side{display:none}}@media(max-width:690px){.shell{display:block;padding:0}.rail{position:static;background:#eaf1ed;padding:10px 12px;gap:8px}.brand{font-size:1rem}.brandmark{width:27px;height:27px}.role-nav{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.role{display:block;padding:8px 3px;text-align:center;font-size:.79rem}.role-icon,.role small{display:none}.device{max-width:none;border-radius:0;border:0;min-height:70vh}.screen-head{padding:20px 16px}.body{padding:13px 13px 23px}h1{font-size:1.75rem}.nav{position:sticky;top:0;z-index:2}}@media(max-width:360px){.grid2{grid-template-columns:1fr}.stats small{font-size:.73rem}}
+</style></head>
+<body><div class="shell">
+<aside class="rail"><div class="brand"><span class="brandmark" aria-hidden="true">✦</span>Busy Bees Asia</div><nav id="roles" class="role-nav" aria-label="Chọn giao diện demo"></nav></aside>
+<main id="app" class="device" aria-label="Giao diện mobile"></main>
+<aside id="guide" class="side" aria-label="Luồng thao tác"></aside>
+</div><div class="feedback"><p id="toast" aria-live="polite" class="callout"></p></div>
+<dialog id="dialog" aria-labelledby="dialog-title"></dialog>
+<script>
+'use strict';
+const DAY='2026-12-08', THRESHOLD=37.5, TEACHER='Ms Priya Raman', STAFF='Nhân viên cổng (demo)';
+const $=id=>document.getElementById(id);
+const escape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const classes={Infant:{name:'Infant A',required:true},N2:{name:'Nursery 2',required:false},K1:{name:'K1 Blue',required:false}};
+const children=[
+ {id:'mia',name:'Mia Tan',class:'Infant'},{id:'leo',name:'Leo Lim',class:'Infant'},{id:'hana',name:'Hana Ng',class:'Infant'},
+ {id:'kai',name:'Kai Lee',class:'Infant'},{id:'emma',name:'Emma Tan',class:'N2'},{id:'noah',name:'Noah Lim',class:'N2'},
+ {id:'ava',name:'Ava Chen',class:'K1'}
+];
+const guardians=[
+ {id:'mom',name:'Alicia Tan',relation:'Mẹ'},
+ {id:'grandma',name:'Mei Ling Tan',relation:'Bà ngoại'}
+];
+const pickupByChild={emma:guardians,mia:[{id:'lin',name:'Lin Tan',relation:'Mẹ'}],leo:[{id:'ben',name:'Ben Lim',relation:'Ba'}],noah:[{id:'wei',name:'Wei Lim',relation:'Ba'}],ava:[{id:'jun',name:'Jun Chen',relation:'Mẹ'}],hana:[],kai:[]};
+const roles={
+ teacher:{label:'Giáo viên',app:'Teacher App',short:'GV',title:'Sinh hoạt trong ngày',desc:'Ms Priya Raman · Các lớp được phân công',nav:[['routines','Sinh hoạt'],['alerts','Thông báo']]},
+ parent:{label:'Phụ huynh',app:'Parents App',short:'PH',title:'Một ngày của Emma',desc:'Emma Tan · Nursery 2',nav:[['attendance','Đưa đón'],['daily','Sinh hoạt'],['updates','Thông báo']]},
+ gate:{label:'Điểm danh nhanh',app:'Attendance App · Kiosk',short:'CỔNG',title:'Điểm danh tại cổng',desc:'Nhân viên tại cổng · Centre Singapore',nav:[['in','Nhận trẻ'],['out','Trả trẻ'],['history','Đã ghi nhận']]}
+};
+const types={Meals:'Bữa ăn',Milk:'Uống sữa',Sleep:'Ngủ',Toileting:'Vệ sinh & thay tã',Mood:'Tâm trạng'};
+const levelsFor=c=>Object.keys(types).filter(t=>t!=='Milk'||c==='Infant');
+const catalog={
+ meal:['Breakfast','Morning snack','Lunch','Afternoon snack','Late snack'],amount:['All','Most','Some','None'],
+ quality:['Slept well','Disrupted sleep'],toilet:['Diaper','Potty','Accident'],contents:['Wet','BM','Dry'],
+ mood:['Vui vẻ','Bình tĩnh','Buồn','Khó chịu']
+};
+const quickKeys={Meals:'amount',Toileting:'contents',Mood:'mood'};
+const quickLabels={amount:'Mức ăn',contents:'Tình trạng',mood:'Tâm trạng'};
+const parentId='emma';
+const typeVals={Meals:{meal:'Lunch',amount:'All',served:''},Milk:{prepared:'',consumed:''},Sleep:{start:'12:00',end:'14:00',quality:''},Toileting:{toilet:'',contents:''},Mood:{mood:''}};
+const defaultDetails=(type,time='12:10')=>({time,day:DAY,note:'',photo:'',...typeVals[type]});
+let serial=20;
+const entry=(id,kid,type,time,extras={})=>({id,kid,type,...defaultDetails(type,time),...extras,by:TEACHER});
+const database={
+ gates:['mia','leo','hana','emma','ava'].map((kid,i)=>({id:++serial,kid,kind:'in',time:['08:03','08:09','08:12','08:10','08:20'][i],temp:36.6,photo:'sample',facing:'environment',day:DAY,by:STAFF})),
+ routines:[
+  entry(1,'mia','Meals','11:45',{amount:'Some',served:'Cháo rau củ'}),
+  entry(2,'leo','Milk','09:00',{prepared:'120',consumed:'110'}),
+  entry(3,'emma','Meals','11:40',{served:'Cơm và rau củ'}),
+  entry(4,'emma','Mood','09:25',{mood:'Vui vẻ'}),
+  entry(5,'emma','Meals','11:35',{served:'Mì rau củ',day:'2026-12-07'})
+ ],
+ parentUpdates:[],alerts:[],audit:[],voids:[]
+};
+let role='teacher',tab='routines',classFilter='all',teacherChild='',teacherDate=DAY,parentDate=DAY;
+let gateFilter='',gateDraft=null,bulk=null,gateNotice='',teacherNotice='';
+let toastTimer;
+const child=id=>children.find(k=>k.id===id);
+const dateLabel=day=>day.split('-').reverse().join('/');
+const displayDay=day=>day===DAY?'Hôm nay · '+dateLabel(day):dateLabel(day);
+const roleMeta=()=>roles[role];
+const isIn=(id)=>database.gates.some(r=>r.kid===id&&r.kind==='in');
+const isOut=(id)=>database.gates.some(r=>r.kid===id&&r.kind==='out');
+const btn=(text,act,id='',style='')=>'<button type="button" class="btn '+style+'" data-action="'+act+'" data-id="'+escape(id)+'">'+escape(text)+'</button>';
+const message=(text,style='')=>'<p class="callout '+style+'">'+escape(text)+'</p>';
+const empty=text=>'<p class="empty">'+escape(text)+'</p>';
+const pill=(text,style='')=>'<span class="pill '+style+'">'+escape(text)+'</span>';
+const select=(name,items,val='')=>'<select name="'+name+'">'+items.map(item=>{
+ const [key,label]=Array.isArray(item)?item:[item,item];
+ return '<option value="'+escape(key)+'"'+(String(key)===String(val)?' selected':'')+'>'+escape(label)+'</option>';
+}).join('')+'</select>';
+const input=(name,type,value='',attrs='')=>'<input name="'+name+'" type="'+type+'" value="'+escape(value)+'" '+attrs+'>';
+const field=(label,el)=>'<label class="field">'+escape(label)+el+'</label>';
+const avatar=(name,alt=false)=>'<span class="avatar '+(alt?'alt':'')+'" aria-hidden="true">'+escape(name.split(' ').slice(0,2).map(x=>x[0]).join(''))+'</span>';
+const kidName=(k)=>'<span class="name">'+escape(k.name)+'</span>';
+const classOptions=Object.entries(classes).map(([key,v])=>[key,v.name]);
+const picture=(photo,label)=>photo==='sample'?'<div class="photo-sample" role="img" aria-label="'+escape(label)+'">Ảnh minh họa bàn giao</div>':photo?'<img class="handover-img" alt="'+escape(label)+'" src="'+escape(photo)+'">':'';
+const ownVisible=r=>r.kid===parentId&&!r.deleted&&r.type!=='Mood'; // Demo SMS configuration: Mood hidden in N2.
+const routineItems=(id,day=DAY)=>database.routines.filter(r=>r.kid===id&&r.day===day&&!r.deleted)
+ .sort((a,b)=>(a.time||a.start).localeCompare(b.time||b.start));
+function asTime(min){return String(Math.floor(min/60)).padStart(2,'0')+':'+String(min%60).padStart(2,'0')}
+function mins(time){const [h,m]=String(time).split(':').map(Number);return h*60+m}
+function duration(start,end){const n=mins(end)-mins(start);return n>0?Math.floor(n/60)+' giờ '+n%60+' phút':'—'}
+function tempText(n){return Number(n).toFixed(1)+'°C'}
+function shortDetails(r){
+ if(r.type==='Meals')return [r.meal,r.amount,r.served].filter(Boolean).join(' · ');
+ if(r.type==='Milk')return r.consumed+' ml đã uống'+(r.prepared?' / '+r.prepared+' ml đã pha':'');
+ if(r.type==='Sleep')return r.start+'–'+r.end+' · '+duration(r.start,r.end)+(r.quality?' · '+r.quality:'');
+ if(r.type==='Toileting')return [r.toilet,r.contents].filter(Boolean).join(' · ');
+ return r.mood||'';
+}
+function showToast(text){
+ $('toast').textContent=text;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').textContent='',3300);
+}
+function render(){
+ const meta=roleMeta();$('app').dataset.role=role;
+ $('roles').innerHTML=Object.entries(roles).map(([key,r])=>'<button type="button" class="role" data-action="role" data-id="'+key+'" aria-pressed="'+(role===key)+'"><span class="role-icon">'+r.short+'</span><span><b>'+r.label+'</b><small>'+r.app+'</small></span></button>').join('');
+ const page=role==='teacher'?renderTeacher():role==='parent'?renderParent():renderGate();
+ $('app').innerHTML='<header class="screen-head"><p class="label">'+meta.app+'</p><h1>'+meta.title+'</h1><p>'+meta.desc+'</p></header>'+
+  '<nav class="nav" aria-label="Màn hình '+meta.label+'">'+meta.nav.map(([key,label])=>'<button type="button" data-action="tab" data-id="'+key+'" aria-current="'+(tab===key?'page':'false')+'">'+label+'</button>').join('')+'</nav>'+
+  '<div class="body">'+page+'</div>';
+ $('guide').innerHTML=guideFor();
+}
+function guideFor(){
+ const guides={
+ teacher:{title:'Ghi sinh hoạt cho lớp',items:['Chọn lớp đang phụ trách.','Nhập nội dung chung và chỉnh riêng nếu cần.','Lưu một bản ghi cho mỗi trẻ được chọn.'],source:'BBA-148'},
+ parent:{title:'Theo dõi con trong ngày',items:['Xem lịch sử đưa đón và ảnh bàn giao.','Xem sinh hoạt đã được bật cho phụ huynh.','Nhận thông báo khi có ghi nhận mới.'],source:'BBA-148 · BBA-149 · BBA-150'},
+ gate:{title:'Nhận hoặc trả trẻ',items:['Chọn trẻ và lượt điểm danh.','Ghi nhiệt độ và chụp ảnh bàn giao.','Khi trả trẻ, chọn người đón đã được duyệt.'],source:'BBA-149 · BBA-150 · BBA-151'}
+ };
+ const g=guides[role];
+ return '<section class="card"><p class="label">'+g.source+'</p><h2>'+g.title+'</h2><ol>'+g.items.map(s=>'<li>'+s+'</li>').join('')+'</ol></section>'+
+ '<section class="card"><h3>Dữ liệu mô phỏng</h3><p class="muted">08/12/2026 · Singapore. Chuyển vai trò để xem cùng dữ liệu trong phiên demo.</p></section>';
+}
+function renderTeacher(){
+ if(tab==='alerts')return '<h2>Thông báo nhiệt độ</h2>'+message('Cảnh báo khi số đo cao hơn '+tempText(THRESHOLD)+'.')+
+  (database.alerts.length?database.alerts.map(a=>'<article class="card"><div class="row between"><b>'+escape(a.child)+'</b>'+pill(tempText(a.temp),'red')+'</div><p>'+escape(a.text)+'</p><small>'+escape(a.time)+' · Đã ghi nhận cho Giáo viên, Centre Director và SMS</small></article>').join(''):empty('Chưa có cảnh báo nhiệt độ.'));
+ if(bulk)return renderBulk();
+ if(teacherChild)return teacherTimeline(child(teacherChild));
+ const grouped=classFilter==='all'?Object.keys(classes):[classFilter];
+ const checked=children.filter(k=>grouped.includes(k.class)&&isIn(k.id));
+ const total=checked.filter(k=>routineItems(k.id).length===0).length;
+ return '<div class="row between"><span class="date">'+displayDay(DAY)+'</span>'+pill('Giờ Singapore')+'</div>'+
+ field('Lớp phụ trách',select('teacher-class',[['all','Tất cả lớp của tôi'],...classOptions],classFilter))+
+ '<div class="stats"><div><b>'+checked.length+'</b><small>Đã check-in</small></div><div><b>'+total+'</b><small>To do</small></div><div><b>'+(checked.length-total)+'</b><small>Đã có routine</small></div></div>'+
+ (teacherNotice?message(teacherNotice):'')+grouped.map(teacherClass).join('');
+}
+function teacherClass(key){
+ const kids=children.filter(k=>k.class===key&&isIn(k.id));
+ return '<section class="vstack"><div class="row between section-title"><div><h2>'+escape(classes[key].name)+'</h2><small>'+
+  kids.filter(k=>routineItems(k.id).length===0).length+' To do</small></div>'+
+  (kids.length?btn('Ghi cho cả lớp','bulk',key,'primary'):'')+'</div>'+
+  (kids.length?kids.map(k=>{
+   const entries=routineItems(k.id),doneTypes=new Set(entries.map(r=>r.type));
+   const missing=classes[key].required?levelsFor(key).filter(t=>!doneTypes.has(t)):[];
+   return '<article class="card"><div class="row between"><button type="button" class="row kid" data-action="teacher-child" data-id="'+k.id+'">'+avatar(k.name)+kidName(k)+'</button>'+
+    (!entries.length?pill('To do','amber'):pill(entries.length+' routine'))+'</div>'+
+    (entries.length?'<div class="chip-group">'+[...doneTypes].map(t=>pill(types[t])).join('')+'</div>':'')+
+    (missing.length?'<small>Thiếu bắt buộc: '+escape(missing.map(t=>types[t]).join(', '))+'</small>':'')+'</article>';
+  }).join(''):empty('Chưa có trẻ check-in.'))+'</section>';
+}
+function teacherTimeline(k){
+ const list=routineItems(k.id,teacherDate);
+ return '<div class="row between">'+btn('Về danh sách lớp','teacher-back','','plain')+'</div><div class="row">'+avatar(k.name)+'<div><h2>'+escape(k.name)+'</h2><small>'+classes[k.class].name+'</small></div></div>'+
+  field('Ngày sinh hoạt',input('teacher-date','date',teacherDate,'max="'+DAY+'"'))+
+  (teacherDate===DAY?btn('Ghi sinh hoạt','single',k.id,'primary wide'):message('Demo hiển thị lịch sử. Quyền sửa hoặc xóa ngày trước đang chờ xác nhận theo FRS.'))+
+  (list.length?list.map(r=>routineCard(r,teacherDate===DAY)).join(''):empty('Chưa có routine cho ngày này.'));
+}
+function routineCard(r,editable=false){
+ return '<article class="card"><div class="row between"><h3>'+types[r.type]+'</h3>'+pill(r.type==='Sleep'?r.start:r.time)+'</div>'+
+ '<p>'+escape(shortDetails(r))+'</p>'+(r.note?'<small>'+escape(r.note)+'</small>':'')+
+ picture(r.photo,'Ảnh sinh hoạt')+(role==='teacher'?'<small>Logged by '+escape(r.by)+(r.editedBy?' · Sửa bởi '+escape(r.editedBy):'')+'</small>':'')+
+ (editable?'<div class="row">'+btn('Sửa','edit-routine',r.id)+btn('Xóa','delete-routine',r.id,'danger')+'</div>':'')+'</article>';
+}
+function renderParent(){
+ if(tab==='updates')return '<h2>Thông báo của Emma</h2>'+(database.parentUpdates.length?database.parentUpdates.map(u=>
+  '<article class="card"><div class="row between"><b>'+escape(u.title)+'</b><small>'+escape(u.time)+'</small></div><p>'+escape(u.text)+'</p></article>').join(''):empty('Chưa có thông báo mới.'));
+ const list=tab==='daily'?routineItems(parentId,parentDate).filter(ownVisible):
+  database.gates.filter(g=>g.kid===parentId&&g.day===parentDate).sort((a,b)=>a.time.localeCompare(b.time));
+ return '<div class="row between"><div class="row">'+avatar('Emma Tan',true)+'<div><h2>Emma Tan</h2><small>Nursery 2</small></div></div>'+pill('Con của bạn')+'</div>'+
+ field('Ngày theo dõi',input('parent-date','date',parentDate,'max="'+DAY+'"'))+
+ '<h2>'+ (tab==='daily'?'Sinh hoạt':'Lịch sử đưa đón')+'</h2>'+
+ (list.length?list.map(r=>tab==='daily'?routineCard(r):gateRecord(r,true)).join(''):empty('Chưa có dữ liệu cho ngày này.'));
+}
+function gateRecord(r,parent=false){
+ const name=r.kind==='in'?'Check-in · Nhận trẻ':'Check-out · Trả trẻ';
+ const voidReq=database.voids.find(v=>v.gateId===r.id);
+ return '<article class="card"><div class="row between"><h3>'+name+'</h3>'+pill(r.time)+'</div>'+
+  (!parent?'<p>'+escape(child(r.kid).name)+' · <span class="'+(r.temp>THRESHOLD?'alert-temp':'')+'">'+tempText(r.temp)+'</span></p>':'')+
+  (r.pickup?'<p>Người đón: <b>'+escape(r.pickup.name)+'</b> · '+escape(r.pickup.relation)+'</p>':'')+
+  picture(r.photo,'Ảnh bàn giao '+name)+
+  (parent?'':'<small>'+escape(r.by)+'</small>'+(voidReq?pill('Đã gửi yêu cầu hủy','amber'):btn('Yêu cầu hủy','void',r.id)));
+}
+function renderGate(){
+ if(gateDraft)return gateForm();
+ if(tab==='history')return '<h2>Lịch sử ghi nhận</h2>'+
+  (database.gates.length?[...database.gates].sort((a,b)=>b.time.localeCompare(a.time)).map(r=>gateRecord(r)).join(''):empty('Chưa có lượt điểm danh.'));
+ const kids=children.filter(k=>tab==='in'?!isIn(k.id):isIn(k.id)&&!isOut(k.id))
+  .filter(k=>!gateFilter||k.name.toLowerCase().includes(gateFilter.toLowerCase()));
+ return (gateNotice?message(gateNotice):'')+
+  '<div class="row between"><h2>'+ (tab==='in'?'Trẻ chưa check-in':'Trẻ đang ở trường')+'</h2>'+pill(kids.length+' trẻ')+'</div>'+
+  field('Tìm tên trẻ',input('gate-filter','search',gateFilter,'placeholder="Nhập tên"'))+
+  (kids.length?kids.map(k=>'<article class="card"><div class="row between"><div class="row">'+avatar(k.name)+'<div>'+kidName(k)+'<br><small>'+
+    classes[k.class].name+'</small></div></div>'+btn(tab==='in'?'Check-in':'Check-out','gate-start',k.id,'primary')+'</div></article>').join(''):empty('Không có trẻ phù hợp.'));
+}
+function gateForm(){
+ const d=gateDraft,k=child(d.kid),eligible=pickupByChild[k.id]??[];
+ return btn('Về danh sách','gate-back','','plain')+
+ '<div class="row between"><div class="row">'+avatar(k.name)+'<div><h2>'+escape(k.name)+'</h2><small>'+classes[k.class].name+'</small></div></div>'+pill(d.kind==='in'?'Check-in':'Check-out')+'</div>'+
+ '<section class="card"><h3>Nhiệt độ <span aria-hidden="true">*</span></h3>'+
+ '<div class="chip-group">'+[36.3,36.4,36.5,36.6,36.7].map(n=>'<button type="button" class="chip" data-action="temp-preset" data-id="'+n+'" aria-pressed="'+(d.temp!==''&&Number(d.temp)===n)+'">'+n.toFixed(1)+'</button>').join('')+'</div>'+
+ '<small>Mức bộ chọn mặc định 36.5°C · Khoảng hợp lệ 36.0–40.0°C</small>'+
+ '<div class="grid2">'+field('Nhập tay (°C)',input('gate-temp','number',d.temp,'step="0.1" inputmode="decimal" placeholder="36.5"'))+
+ '<div class="field"><span>Nhiệt kế đã ghép nối</span>'+btn('Nhận 36.9°C (demo)','bluetooth')+'</div></div>'+
+ '<p id="temp-state" aria-live="polite" class="'+(Number(d.temp)>THRESHOLD?'alert-temp':'muted')+'">'+
+ (Number(d.temp)>THRESHOLD?'Trên ngưỡng '+tempText(THRESHOLD)+' · Sẽ thông báo khi lưu.':'')+'</p></section>'+
+ (d.kind==='out'?'<section class="card"><h3>Người đón đã được duyệt <span aria-hidden="true">*</span></h3>'+
+  (eligible.length?eligible.map(g=>'<label class="row"><input class="check" type="radio" name="pickup" value="'+g.id+'" '+(d.pickup===g.id?'checked':'')+'>'+
+   avatar(g.name,true)+'<span><b>'+escape(g.name)+'</b><br><small>'+escape(g.relation)+' · Đã duyệt</small></span></label>').join(''):empty('Chưa có người đón nào được duyệt.'))+
+  btn('Người đến đón chưa có trong danh sách','unlisted','','plain')+
+  (d.unlisted?message('Tạm dừng check-out. Centre liên hệ phụ huynh để bổ sung người đón và duyệt trước khi giao trẻ.','warn'):'')+'</section>':'')+
+ '<section class="card"><div class="row between"><h3>Ảnh bàn giao <span aria-hidden="true">*</span></h3>'+pill(d.photo?'Đã có ảnh':'Chưa có ảnh',d.photo?'':'amber')+'</div>'+
+ '<div class="camera">'+(d.photo?picture(d.photo,'Ảnh bàn giao của '+k.name):'Chụp trẻ cùng người '+(d.kind==='in'?'đưa':'đón'))+'</div>'+
+ '<div class="row wrap">'+btn(d.photo?'Chụp lại':'Chụp ảnh','camera')+btn('Dùng ảnh mẫu','sample-photo')+
+ btn(d.facing==='environment'?'Camera sau':'Camera trước','flip-camera','','plain')+'</div></section>'+
+ '<p id="gate-error" class="callout error" role="alert">'+escape(d.error)+'</p>'+btn(d.kind==='in'?'Lưu check-in':'Lưu check-out','gate-save','','primary wide');
+}
+function routineForm(type,v,prefix){
+ const selectField=(label,name,choices)=>field(label,select(name,[['','Chọn'],...choices],v[name]));
+ const time=type==='Sleep'?'<div class="grid2">'+field('Giờ bắt đầu ngủ',input('start','time',v.start,'required'))+
+  field('Giờ kết thúc ngủ',input('end','time',v.end,'required'))+'</div><small id="'+prefix+'-duration">Thời lượng: '+duration(v.start,v.end)+'</small>':
+  field('Giờ diễn ra',input('time','time',v.time,'required'));
+ const fields={
+  Meals:()=>'<div class="grid2">'+selectField('Loại bữa','meal',catalog.meal)+selectField('Mức ăn','amount',catalog.amount)+'</div>'+field('Món đã phục vụ',input('served','text',v.served)),
+  Milk:()=>'<div class="grid2">'+field('Đã pha (ml)',input('prepared','number',v.prepared,'min="0"'))+
+   field('Đã uống (ml) *',input('consumed','number',v.consumed,'min="0" required'))+'</div>',
+  Sleep:()=>selectField('Chất lượng giấc ngủ','quality',catalog.quality),
+  Toileting:()=>'<div class="grid2">'+selectField('Hình thức','toilet',catalog.toilet)+selectField('Tình trạng','contents',catalog.contents)+'</div>',
+  Mood:()=>selectField('Tâm trạng (danh mục minh họa)','mood',catalog.mood)
+ };
+ return time+fields[type]()+field('Ghi chú','<textarea name="note" rows="2">'+escape(v.note)+'</textarea>')+
+ '<label class="field">Ảnh sinh hoạt<small>Ảnh cũng xuất hiện trong album của trẻ trên Parents App theo cấu hình hiển thị.</small>'+
+ '<input type="file" name="routine-photo" accept="image/*"></label>'+(v.photo?picture(v.photo,'Ảnh sinh hoạt đã chọn'):'');
+}
+function recent(id,type,day=DAY){
+ if(!['Meals','Milk','Toileting'].includes(type))return '';
+ const last=routineItems(id,day).filter(r=>r.type===type).at(-1);
+ if(!last)return 'Lần đầu trong ngày';
+ const diff=Math.max(0,mins('12:10')-mins(last.time));
+ return 'Lần gần nhất '+last.time+' · '+Math.floor(diff/60)+' giờ '+diff%60+' phút trước';
+}
+function beginBulk(key,single=''){
+ const kids=children.filter(k=>k.class===key&&isIn(k.id)&&(!single||k.id===single));
+ bulk={key,single,type:'Meals',form:defaultDetails('Meals'),selected:new Set(kids.map(k=>k.id)),overrides:{},error:'',failed:[]};
+ render();
+}
+function renderBulk(){
+ const b=bulk,items=children.filter(k=>k.class===b.key&&isIn(k.id)&&(!b.single||k.id===b.single));
+ const quick=quickKeys[b.type];
+ return '<div class="row between"><h2>'+ (b.single?'Ghi sinh hoạt':'Ghi cho cả lớp')+'</h2>'+btn('Đóng','close-bulk','','plain')+'</div>'+
+  '<p class="muted">'+escape(b.single?child(b.single).name:classes[b.key].name)+'</p>'+
+  '<section class="card"><h3>Thông tin '+(b.single?'sinh hoạt':'chung')+'</h3>'+
+  field('Loại sinh hoạt',select('bulk-type',levelsFor(b.key).map(t=>[t,types[t]]),b.type))+
+  field('Ngày ghi',input('bulk-date','date',b.form.day))+
+  '<form id="bulk-fields" class="vstack">'+routineForm(b.type,b.form,'bulk')+'</form></section>'+
+  (!b.single?'<div class="row between"><h2>Trẻ đã check-in</h2>'+pill(b.selected.size+' / '+items.length+' được chọn')+'</div>':'')+
+  items.map(k=>{
+   const override=b.overrides[k.id],values={...b.form,...override},hint=recent(k.id,b.type,b.form.day);
+   return '<article class="card"><div class="row between"><label class="row">'+(!b.single?'<input class="check" type="checkbox" name="bulk-kid" value="'+k.id+'" '+(b.selected.has(k.id)?'checked':'')+'>':'')+
+    avatar(k.name)+kidName(k)+'</label>'+(override?pill('Đã chỉnh riêng'):'')+'</div>'+
+   (hint?'<small>'+escape(hint)+'</small>':'')+
+   (quick&&!b.single&&b.selected.has(k.id)?'<label class="field">'+quickLabels[quick]+select('quick-'+k.id,[['','Chọn'],...catalog[quick]],values[quick])+'</label>':'')+
+   (!b.single&&b.selected.has(k.id)?btn('Mở biểu mẫu của trẻ','student-form',k.id,'plain'):'')+
+   (b.failed.includes(k.id)?message('Lượt lưu mẫu thất bại. Chọn Lưu để thử lại.','warn'):'')+'</article>';
+  }).join('')+
+  '<p class="callout error" id="bulk-error" role="alert">'+escape(b.error)+'</p>'+
+  (!b.single&&!b.failed.length&&b.selected.size>1?'<label class="row small"><input class="check" type="checkbox" name="simulate-partial" '+(b.simulate?'checked':'')+'> Mô phỏng lỗi lưu ở trẻ cuối</label>':'')+
+  btn('Lưu '+b.selected.size+' bản ghi','save-bulk','','primary wide');
+}
+function getFiles(form){
+ return form.elements.namedItem('routine-photo')?.files?.[0];
+}
+function readImage(file){
+ if(!file.type.startsWith('image/'))return Promise.reject(Error('Chọn một tệp ảnh.'));
+ return new Promise((resolve,reject)=>{
+  const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(Error('Không đọc được ảnh.'));
+  reader.readAsDataURL(file);
+ });
+}
+function routineValidation(type,v){
+ if(!v.day||v.day>DAY)return 'Chọn ngày hiện tại hoặc ngày trước đó.';
+ if(type==='Milk'){
+  if(v.consumed==='')return 'Nhập lượng sữa đã uống.';
+  if(!Number.isFinite(Number(v.consumed))||Number(v.consumed)<0||(v.prepared!==''&&Number(v.prepared)<0))return 'Lượng sữa phải từ 0 ml trở lên.';
+  if(v.prepared!==''&&Number(v.consumed)>Number(v.prepared))return 'Lượng sữa đã uống không được lớn hơn lượng đã pha.';
+ }
+ if(type==='Sleep'&&(!v.start||!v.end||mins(v.end)<=mins(v.start)))return 'Giờ kết thúc phải sau giờ bắt đầu.';
+ if(type!=='Sleep'&&!v.time)return 'Nhập giờ diễn ra.';
+ return '';
+}
+function readFields(form,values){
+ const data=new FormData(form);
+ for(const key of Object.keys(values))if(key!=='photo'&&data.has(key))values[key]=data.get(key);
+ return values;
+}
+function syncBulk(){
+ const f=$('bulk-fields');
+ if(f&&bulk)readFields(f,bulk.form);
+}
+async function saveBulk(){
+ const b=bulk;syncBulk();
+ if(!b.selected.size){b.error='Chọn ít nhất một trẻ đã check-in.';$('bulk-error').textContent=b.error;return;}
+ const list=[...b.selected].map(id=>[id,{...b.form,...b.overrides[id]}]);
+ const invalid=list.map(([id,v])=>[id,routineValidation(b.type,v)]).find(([,error])=>error);
+ if(invalid){b.error=child(invalid[0]).name+' · '+invalid[1];$('bulk-error').textContent=b.error;return;}
+ const failed=b.simulate&&list.length>1?[list.at(-1)[0]]:[];
+ for(const [kid,v] of list){
+  if(failed.includes(kid))continue;
+  const rec={...v,id:++serial,kid,type:b.type,by:TEACHER};
+  database.routines.push(rec);
+  if(rec.kid===parentId)database.parentUpdates.unshift({title:'Sinh hoạt mới',text:ownVisible(rec)?types[b.type]+' · '+shortDetails(rec):'Centre vừa ghi nhận sinh hoạt mới cho Emma.',time:b.type==='Sleep'?rec.start:rec.time});
+ }
+ const saved=list.length-failed.length;
+ teacherNotice='Đã lưu '+saved+' bản ghi.';
+ if(failed.length){
+  teacherNotice+=' Chưa lưu '+failed.length+' bản ghi.';
+  b.selected=new Set(failed);b.failed=failed;b.simulate=false;b.error=teacherNotice;
+ }else{bulk=null;}
+ render();showToast(teacherNotice);
+}
+function dialog(title,body,submit,cb){
+ const d=$('dialog');
+ d.innerHTML='<form class="vstack"><h2 id="dialog-title">'+escape(title)+'</h2>'+body+
+  '<p class="callout error" role="alert"></p><div class="row between">'+btn('Đóng','close-dialog')+
+  '<button class="btn primary" type="submit">'+escape(submit)+'</button></div></form>';
+ const form=d.querySelector('form');
+ form.onsubmit=async e=>{
+  e.preventDefault();const b=form.querySelector('[type=submit]');b.disabled=true;
+  try{await cb(new FormData(form),form);d.close();}
+  catch(err){form.querySelector('[role=alert]').textContent=err.message;}
+  finally{b.disabled=false;}
+ };
+ if(!d.open)d.showModal();
+}
+function editRoutine(id,fromBulk=false){
+ if(fromBulk)syncBulk();
+ const rec=fromBulk?{...bulk.form,...bulk.overrides[id]}:database.routines.find(r=>r.id===Number(id)&&!r.deleted);
+ if(!rec)return;
+ const type=fromBulk?bulk.type:rec.type,k=child(fromBulk?id:rec.kid);
+ dialog('Biểu mẫu · '+k.name,'<p class="muted">'+types[type]+'</p>'+routineForm(type,rec,'edit'),
+ fromBulk?'Áp dụng cho trẻ này':'Lưu thay đổi',async(_data,form)=>{
+  const v=readFields(form,{...rec});
+  const file=getFiles(form);if(file)v.photo=await readImage(file);
+  const error=routineValidation(type,v);
+  if(error)throw Error(error);
+  if(fromBulk){bulk.overrides[id]=v;}
+  else{
+   database.audit.push({id:rec.id,action:'Sửa',by:TEACHER,before:{...rec},after:{...v}});
+   Object.assign(rec,v,{editedBy:TEACHER});
+  }
+  render();showToast(fromBulk?'Đã áp dụng riêng cho '+k.name+'.':'Đã lưu thay đổi.');
+ });
+}
+function removeRoutine(id){
+ const r=database.routines.find(x=>x.id===Number(id)&&!x.deleted);
+ if(!r)return;
+ dialog('Xóa ghi nhận sinh hoạt','<p>Xóa '+escape(types[r.type])+' của '+escape(child(r.kid).name)+'?</p>'+
+ message('Bản ghi được lưu trong lịch sử thao tác và ẩn trên Parents App.'),'Xác nhận xóa',()=>{
+  r.deleted=true;database.audit.push({id:r.id,action:'Xóa',by:TEACHER,at:'12:10'});render();showToast('Đã xóa ghi nhận.');
+ });
+}
+function beginGate(id){
+ const k=child(id);
+ if(!k||(tab==='in'?isIn(id):!isIn(id)||isOut(id)))return;
+ gateDraft={kid:id,kind:tab,temp:'',photo:'',facing:'environment',pickup:'',unlisted:false,error:''};
+ render();
+}
+function temperatureError(value){
+ if(value==='')return 'Nhập hoặc chọn nhiệt độ trước khi lưu.';
+ const n=Number(value);
+ if(!Number.isFinite(n)||n<36||n>40||Math.abs(n*10-Math.round(n*10))>1e-8)return 'Nhiệt độ phải trong khoảng 36.0–40.0°C, theo bước 0.1°C.';
+ return '';
+}
+function saveGate(){
+ const d=gateDraft;if(!d)return;
+ const eligible=pickupByChild[d.kid]??[];
+ const pickup=d.kind==='out'?eligible.find(p=>p.id===d.pickup):null;
+ const failure=temperatureError(d.temp)||(d.kind==='out'&&!pickup?'Chọn người đón đã được duyệt trước khi lưu.':'')||
+  (!d.photo?'Chụp ảnh bàn giao trước khi lưu.':'');
+ if(failure){d.error=failure;$('gate-error').textContent=failure;return;}
+ const k=child(d.kid),temp=Number(d.temp),time=d.kind==='in'?'08:30':'17:30';
+ database.gates.push({id:++serial,kid:k.id,kind:d.kind,temp,time,day:DAY,photo:d.photo,facing:d.facing,pickup,by:STAFF});
+ if(temp>THRESHOLD){
+  const text=k.name+' – '+classes[k.class].name+' has a temperature above the fever threshold of '+tempText(THRESHOLD)+'. Current temperature: '+tempText(temp)+'.';
+  database.alerts.unshift({child:k.name,temp,time,text});
+ }
+ if(d.kind==='out'&&k.id===parentId)database.parentUpdates.unshift({title:'Emma đã check-out',time,text:'Người đón: '+pickup.name+' ('+pickup.relation+').'});
+ gateNotice='Đã lưu '+(d.kind==='in'?'check-in':'check-out')+' cho '+k.name+'.';
+ gateDraft=null;render();showToast(gateNotice);
+}
+function openCamera(){
+ const d=gateDraft;
+ const camera=d.facing==='environment'?'Camera sau':'Camera trước';
+ dialog('Chụp ảnh bàn giao',message(camera+' · Dùng camera hoặc chọn ảnh trên thiết bị.')+
+  field('Ảnh bàn giao','<input type="file" name="photo" accept="image/*" capture="'+d.facing+'" required>'),'Dùng ảnh',async(_data,form)=>{
+  const file=form.elements.namedItem('photo').files[0];
+  if(!file)throw Error('Chọn ảnh trước khi tiếp tục.');
+  d.photo=await readImage(file);d.error='';render();
+ });
+}
+function requestVoid(id){
+ const r=database.gates.find(g=>g.id===Number(id));
+ if(!r||database.voids.some(x=>x.gateId===r.id))return;
+ dialog('Yêu cầu hủy lượt điểm danh','<p>'+escape(child(r.kid).name)+' · '+(r.kind==='in'?'Check-in':'Check-out')+' '+r.time+'</p>'+
+ field('Lý do hủy','<textarea name="reason" rows="3" required></textarea>'),'Gửi yêu cầu',data=>{
+  const reason=data.get('reason').trim();
+  if(!reason)throw Error('Nhập lý do hủy.');
+  database.voids.push({gateId:r.id,reason,by:STAFF});
+  render();showToast('Đã ghi nhận yêu cầu hủy trong demo.');
+ });
+}
+document.addEventListener('click',e=>{
+ const button=e.target.closest('[data-action]');
+ if(!button)return;
+ const {action,id}=button.dataset;
+ if(bulk&&action!=='close-dialog')syncBulk();
+ if(action==='role'){role=id;tab=roles[id].nav[0][0];teacherChild='';teacherDate=DAY;gateDraft=null;bulk=null;render();return;}
+ if(action==='tab'){tab=id;gateDraft=null;bulk=null;teacherChild='';teacherDate=DAY;gateNotice='';render();return;}
+ if(action==='close-dialog'){$('dialog').close();return;}
+ if(role==='teacher'){
+  switch(action){
+   case 'teacher-child':teacherChild=id;teacherDate=DAY;render();break;
+   case 'teacher-back':teacherChild='';render();break;
+   case 'bulk':beginBulk(id);break;
+   case 'single':beginBulk(child(id).class,id);break;
+   case 'close-bulk':bulk=null;render();break;
+   case 'save-bulk':saveBulk();break;
+   case 'student-form':editRoutine(id,true);break;
+   case 'edit-routine':editRoutine(id);break;
+   case 'delete-routine':removeRoutine(id);break;
+  }
+ }
+ if(role==='gate'){
+  switch(action){
+   case 'gate-start':beginGate(id);break;
+   case 'gate-back':gateDraft=null;render();break;
+   case 'temp-preset':gateDraft.temp=Number(id).toFixed(1);gateDraft.error='';render();break;
+   case 'bluetooth':gateDraft.temp='36.9';gateDraft.error='';render();showToast('Đã nhận số đo Bluetooth mẫu.');break;
+   case 'unlisted':gateDraft.unlisted=true;gateDraft.pickup='';gateDraft.error='';render();break;
+   case 'camera':openCamera();break;
+   case 'flip-camera':gateDraft.facing=gateDraft.facing==='environment'?'user':'environment';render();break;
+   case 'sample-photo':gateDraft.photo='sample';gateDraft.error='';render();break;
+   case 'gate-save':saveGate();break;
+   case 'void':requestVoid(id);break;
+  }
+ }
+});
+document.addEventListener('input',e=>{
+ const f=e.target;
+ if(f.name==='gate-temp'&&gateDraft){
+  gateDraft.temp=f.value;gateDraft.error='';
+  $('gate-error').textContent='';
+  const output=$('temp-state');output.className=Number(f.value)>THRESHOLD?'alert-temp':'muted';
+  output.textContent=Number(f.value)>THRESHOLD?'Trên ngưỡng '+tempText(THRESHOLD)+' · Sẽ thông báo khi lưu.':'';
+ }else if(f.name==='gate-filter'){
+  gateFilter=f.value;const position=f.selectionStart;render();const next=$('app').querySelector('[name=gate-filter]');next.focus();next.setSelectionRange(position,position);
+ }
+ const scope=f.closest('form'),durationEl=scope?.querySelector('[id$=-duration]');
+ if(durationEl&&['start','end'].includes(f.name))durationEl.textContent='Thời lượng: '+duration(scope.elements.start.value,scope.elements.end.value);
+});
+document.addEventListener('change',async e=>{
+ const f=e.target;
+ if(['teacher-class','teacher-date','parent-date'].includes(f.name)){
+  if(f.name==='teacher-class')classFilter=f.value;
+  if(f.name==='teacher-date')teacherDate=f.value||DAY;
+  if(f.name==='parent-date')parentDate=f.value||DAY;
+  render();return;
+ }
+ if(f.name==='pickup'&&gateDraft){gateDraft.pickup=f.value;gateDraft.unlisted=false;gateDraft.error='';render();return;}
+ if(!bulk)return;
+ if(f.name==='bulk-type'){
+  const day=bulk.form.day;bulk.type=f.value;bulk.form={...defaultDetails(f.value),day};bulk.overrides={};bulk.error='';render();
+ }else if(f.name==='bulk-date'){
+  bulk.form.day=f.value;
+  for(const entry of Object.values(bulk.overrides))entry.day=f.value;
+ }else if(f.name==='bulk-kid'){
+  syncBulk();if(f.checked)bulk.selected.add(f.value);else bulk.selected.delete(f.value);render();
+ }else if(f.name.startsWith('quick-')){
+  syncBulk();const id=f.name.slice(6);const key=quickKeys[bulk.type];bulk.overrides[id]={...bulk.overrides[id],[key]:f.value};render();
+ }else if(f.name==='simulate-partial'){bulk.simulate=f.checked;}
+ else if(f.name==='routine-photo'&&f.closest('#bulk-fields')&&f.files[0]){
+  const b=bulk;syncBulk();
+  try{const photo=await readImage(f.files[0]);if(bulk===b){bulk.form.photo=photo;render();}}
+  catch(err){if(bulk===b){bulk.error=err.message;render();}}
+ }
+});
+render();
+</script></body></html>
