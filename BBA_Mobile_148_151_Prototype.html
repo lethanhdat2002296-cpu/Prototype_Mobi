@@ -23,6 +23,15 @@
 .fr-notes small{color:#737373}.fr-notes [role=alert]{color:#b31d3a}.fr-notes button:disabled{opacity:.55}
 #review-body mark{background:#fff0ad;color:inherit;cursor:pointer;border-bottom:1px solid #e2b22a}
 #review-body mark:hover,#review-body mark:focus{background:#ffdd70}
+
+.routine-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.routine-options label{display:flex;align-items:center;gap:6px;padding:8px;border:1px solid var(--line);border-radius:9px;font-size:.8rem;cursor:pointer}
+.routine-options label:has(input:checked){background:#eef5f2;border-color:#37765e;color:#1f6149}
+.routine-options input{width:auto;margin:0;accent-color:#37765e}
+fieldset.meal-choice{min-width:0;margin:0;padding:0;border:0}
+.meal-choice legend{margin-bottom:6px;font-weight:650}
+.routine-steps{margin:0;font-size:.77rem;color:#626968}
+.routine-summary{margin:0;font-size:.82rem}
 </style></head>
 <body><div class="shell">
 <aside class="rail"><div class="brand"><span class="brandmark" aria-hidden="true">✦</span>Busy Bees Asia</div><nav id="roles" class="role-nav" aria-label="Chọn giao diện demo"></nav><button type="button" class="btn review-entry" data-action="requirements">US · FR · BR · VAL ↗</button></aside>
@@ -57,7 +66,13 @@ const roles={
  gate:{label:'Điểm danh nhanh',app:'Attendance App · Kiosk',short:'CỔNG',title:'Điểm danh tại cổng',desc:'Nhân viên tại cổng · Centre Singapore',nav:[['in','Nhận trẻ'],['out','Trả trẻ'],['history','Đã ghi nhận']]}
 };
 const types={Meals:'Bữa ăn',Milk:'Uống sữa',Sleep:'Ngủ',Toileting:'Vệ sinh & thay tã',Mood:'Tâm trạng'};
-const levelsFor=c=>Object.keys(types).filter(t=>t!=='Milk'||c==='Infant');
+const levelsFor=level=>Object.hasOwn(classes,level)?Object.keys(types).filter(type=>type!=='Milk'||level==='Infant'):[];
+const assignedChild=id=>Object.hasOwn(classes,child(id)?.class);
+const checkedInKids=(level,id='')=>children.filter(k=>assignedChild(k.id)&&k.class===level&&isIn(k.id)&&(!id||k.id===id));
+const sleepSchedules={Infant:['12:00','14:00'],N2:['12:30','14:00'],K1:['13:00','14:00']};
+const centreTime=()=>new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Singapore',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date());
+const amountLabels={All:'Ăn hết',Most:'Ăn phần lớn',Some:'Ăn một ít',None:'Không ăn'};
+
 const catalog={
  meal:['Breakfast','Morning snack','Lunch','Afternoon snack','Late snack'],amount:['All','Most','Some','None'],
  quality:['Slept well','Disrupted sleep'],toilet:['Diaper','Potty','Accident'],contents:['Wet','BM','Dry'],
@@ -67,8 +82,11 @@ const quickKeys={Meals:'amount',Toileting:'contents',Mood:'mood'};
 const quickLabels={amount:'Mức ăn',contents:'Tình trạng',mood:'Tâm trạng'};
 const familyChildren=['emma','mia'];
 let parentId=familyChildren.includes(localStorage.getItem('bba-selected-child'))?localStorage.getItem('bba-selected-child'):'emma';
-const typeVals={Meals:{meal:'Lunch',amount:'All',served:''},Milk:{prepared:'',consumed:''},Sleep:{start:'12:00',end:'14:00',quality:''},Toileting:{toilet:'',contents:''},Mood:{mood:''}};
-const defaultDetails=(type,time='12:10')=>({time,day:DAY,note:'',photo:'',...typeVals[type]});
+const typeVals={Meals:{meal:'Lunch',amount:'',served:''},Milk:{prepared:'',consumed:''},Sleep:{start:'12:00',end:'14:00',quality:''},Toileting:{toilet:'',contents:''},Mood:{mood:''}};
+const defaultDetails=(type,time=centreTime(),level)=>({
+ time,day:DAY,note:'',photo:'',...typeVals[type],
+ ...(type==='Sleep'&&sleepSchedules[level]?{start:sleepSchedules[level][0],end:sleepSchedules[level][1]}:{})
+});
 let serial=20;
 const entry=(id,kid,type,time,extras={})=>({id,kid,type,...defaultDetails(type,time),...extras,by:TEACHER});
 const database={
@@ -76,9 +94,9 @@ const database={
  routines:[
   entry(1,'mia','Meals','11:45',{amount:'Some',served:'Cháo rau củ'}),
   entry(2,'leo','Milk','09:00',{prepared:'120',consumed:'110'}),
-  entry(3,'emma','Meals','11:40',{served:'Cơm và rau củ'}),
+  entry(3,'emma','Meals','11:40',{served:'Cơm và rau củ',amount:'All'}),
   entry(4,'emma','Mood','09:25',{mood:'Vui vẻ'}),
-  entry(5,'emma','Meals','11:35',{served:'Mì rau củ',day:'2026-12-07'})
+  entry(5,'emma','Meals','11:35',{served:'Mì rau củ',amount:'Most',day:'2026-12-07'})
  ],
  parentUpdates:[],alerts:[],audit:[],voids:[]
 };
@@ -90,7 +108,7 @@ const child=id=>children.find(k=>k.id===id);
 const dateLabel=day=>day.split('-').reverse().join('/');
 const displayDay=day=>day===DAY?'Hôm nay · '+dateLabel(day):dateLabel(day);
 const roleMeta=()=>roles[role];
-const isIn=(id)=>database.gates.some(r=>r.kid===id&&r.kind==='in');
+const isIn=(id)=>database.gates.some(r=>r.kid===id&&r.kind==='in'&&r.day===DAY);
 const isOut=(id)=>database.gates.some(r=>r.kid===id&&r.kind==='out');
 const btn=(text,act,id='',style='')=>'<button type="button" class="btn '+style+'" data-action="'+act+'" data-id="'+escape(id)+'">'+escape(text)+'</button>';
 const message=(text,style='')=>'<p class="callout '+style+'">'+escape(text)+'</p>';
@@ -106,7 +124,8 @@ const avatar=(name,alt=false)=>'<span class="avatar '+(alt?'alt':'')+'" aria-hid
 const kidName=(k)=>'<span class="name">'+escape(k.name)+'</span>';
 const classOptions=Object.entries(classes).map(([key,v])=>[key,v.name]);
 const picture=(photo,label)=>photo==='sample'?'<div class="photo-sample" role="img" aria-label="'+escape(label)+'">Ảnh minh họa bàn giao</div>':photo?'<img class="handover-img" alt="'+escape(label)+'" src="'+escape(photo)+'">':'';
-const ownVisible=r=>r.kid===parentId&&!r.deleted&&!(child(r.kid).class==='N2'&&r.type==='Mood'); // Demo SMS configuration: Mood hidden in N2.
+const visibleRoutine=(level,type)=>levelsFor(level).includes(type)&&!(level==='N2'&&type==='Mood');
+const ownVisible=r=>r.kid===parentId&&!r.deleted&&visibleRoutine(child(r.kid).class,r.type);
 const routineItems=(id,day=DAY)=>database.routines.filter(r=>r.kid===id&&r.day===day&&!r.deleted)
  .sort((a,b)=>(a.time||a.start).localeCompare(b.time||b.start));
 function asTime(min){return String(Math.floor(min/60)).padStart(2,'0')+':'+String(min%60).padStart(2,'0')}
@@ -114,7 +133,7 @@ function mins(time){const [h,m]=String(time).split(':').map(Number);return h*60+
 function duration(start,end){const n=mins(end)-mins(start);return n>0?Math.floor(n/60)+' giờ '+n%60+' phút':'—'}
 function tempText(n){return Number(n).toFixed(1)+'°C'}
 function shortDetails(r){
- if(r.type==='Meals')return [r.meal,r.amount,r.served].filter(Boolean).join(' · ');
+ if(r.type==='Meals')return [r.meal,amountLabels[r.amount],r.served].filter(Boolean).join(' · ');
  if(r.type==='Milk')return r.consumed+' ml đã uống'+(r.prepared?' / '+r.prepared+' ml đã pha':'');
  if(r.type==='Sleep')return r.start+'–'+r.end+' · '+duration(r.start,r.end)+(r.quality?' · '+r.quality:'');
  if(r.type==='Toileting')return [r.toilet,r.contents].filter(Boolean).join(' · ');
@@ -168,13 +187,13 @@ function renderTeacher(){
  (teacherNotice?message(teacherNotice):'')+grouped.map(teacherClass).join('');
 }
 function teacherClass(key){
- const kids=children.filter(k=>k.class===key&&isIn(k.id));
+ const kids=checkedInKids(key);
  return '<section class="vstack"><div class="row between section-title"><div><h2>'+escape(classes[key].name)+'</h2><small>'+
   kids.filter(k=>routineItems(k.id).length===0).length+' To do</small></div>'+
-  (kids.length?btn('Ghi cho cả lớp','bulk',key,'primary'):'')+'</div>'+
+  (kids.length?btn('Ghi sinh hoạt cho lớp','bulk',key,'primary'):'')+'</div>'+
   (kids.length?kids.map(k=>{
    const entries=routineItems(k.id),doneTypes=new Set(entries.map(r=>r.type));
-   const missing=classes[key].required?levelsFor(key).filter(t=>!doneTypes.has(t)):[];
+   const missing=classes[key].required?levelsFor(key).filter(type=>!entries.some(r=>r.type===type&&!routineValidation(type,r))):[];
    return '<article class="card"><div class="row between"><button type="button" class="row kid" data-action="teacher-child" data-id="'+k.id+'">'+avatar(k.name)+kidName(k)+'</button>'+
     (!entries.length?pill('To do','amber'):pill(entries.length+' routine'))+'</div>'+
     (entries.length?'<div class="chip-group">'+[...doneTypes].map(t=>pill(types[t])).join('')+'</div>':'')+
@@ -186,7 +205,15 @@ function teacherTimeline(k){
  return '<div class="row between">'+btn('Về danh sách lớp','teacher-back','','plain')+'</div><div class="row">'+avatar(k.name)+'<div><h2>'+escape(k.name)+'</h2><small>'+classes[k.class].name+'</small></div></div>'+
   field('Ngày sinh hoạt',input('teacher-date','date',teacherDate,'max="'+DAY+'"'))+
   (teacherDate===DAY?btn('Ghi sinh hoạt','single',k.id,'primary wide'):message('Demo hiển thị lịch sử. Quyền sửa hoặc xóa ngày trước đang chờ xác nhận theo FRS.'))+
-  (list.length?list.map(r=>routineCard(r,teacherDate===DAY)).join(''):empty('Chưa có routine cho ngày này.'));
+  (list.length?list.map(r=>routineCard(r,teacherDate===DAY)).join(''):empty('Chưa có routine cho ngày này.'))+routineHistory(k.id,teacherDate);
+}
+function routineHistory(kid,day){
+ const history=database.audit.filter(item=>item.kid===kid&&item.day===day);
+ if(!history.length)return '';
+ return '<details class="card"><summary>Lịch sử thay đổi ('+history.length+')</summary>'+history.slice().reverse().map(item=>
+  '<p>'+escape([item.at,item.by,item.action,types[item.before.type]].join(' · '))+'</p><small>'+escape(shortDetails(item.before))+
+  (item.after?' → '+escape(shortDetails(item.after)):'')+'</small>'
+ ).join('')+'</details>';
 }
 function routineCard(r,editable=false){
  return '<article class="card"><div class="row between"><h3>'+types[r.type]+'</h3>'+pill(r.type==='Sleep'?r.start:r.time)+'</div>'+
@@ -199,13 +226,22 @@ function renderParent(){
  if(tab==='home')return renderParentHome();
  if(tab==='children')return '<div class="parent-page"><button type="button" class="parent-return" data-action="tab" data-id="home">← Home</button><h2>My children</h2><p class="muted">Choose a child to view their information.</p>'+familyChildren.map(id=>{const c=child(id);return '<button type="button" class="card kid wide" data-action="select-child" data-id="'+c.id+'"><span class="row">'+avatar(c.name,true)+'<span><b>'+escape(c.name)+'</b><br><small>'+escape(classes[c.class].name)+'</small></span>'+(id===parentId?pill('Selected'):'')+'</span><span class="small muted">'+escape(c.country)+' · '+escape(c.brand)+' · '+escape(c.centre)+'</span></button>'}).join('')+'</div>';
  const switcher='<button type="button" class="card kid wide" data-action="parent-children"><span class="row between"><span class="row">'+avatar(k.name,true)+'<span><b>'+escape(k.name)+'</b><br><small>'+escape(classes[k.class].name)+' · '+escape(k.centre)+'</small></span></span><span aria-hidden="true">⌄</span></span></button>';
- if(['messages','requests','profile','class','gallery','health','fees','more'].includes(tab))return '<div class="parent-page"><button class="parent-return" data-action="tab" data-id="home">← Home</button><h2>'+({messages:'Messages',requests:'Requests',profile:'Profile',class:'Class Updates',gallery:'Photo Gallery',health:'Health',fees:'Fees & Payments',more:'More features'}[tab])+'</h2>'+empty('No items to show in this prototype.')+'</div>';
+ if(tab==='gallery'){
+  const photos=database.routines.filter(r=>ownVisible(r)&&r.photo);
+  return '<div class="parent-page"><button class="parent-return" data-action="tab" data-id="home">← Home</button><h2>Photo Gallery</h2>'+
+   (photos.length?levelsFor(k.class).map(type=>{
+    const group=photos.filter(r=>r.type===type);
+    return group.length?'<section class="vstack"><h3>'+types[type]+'</h3>'+group.map(r=>
+     '<article class="card"><small>'+escape(dateLabel(r.day))+'</small>'+picture(r.photo,types[type])+'</article>').join('')+'</section>':'';
+   }).join(''):empty('Chưa có ảnh sinh hoạt.'))+'</div>';
+ }
+ if(['messages','requests','profile','class','health','fees','more'].includes(tab))return '<div class="parent-page"><button class="parent-return" data-action="tab" data-id="home">← Home</button><h2>'+({messages:'Messages',requests:'Requests',profile:'Profile',class:'Class Updates',gallery:'Photo Gallery',health:'Health',fees:'Fees & Payments',more:'More features'}[tab])+'</h2>'+empty('No items to show in this prototype.')+'</div>';
  if(tab==='updates')return '<div class="parent-page"><button class="parent-return" data-action="tab" data-id="home">← Home</button><h2>Notifications for '+escape(k.name)+'</h2>'+(related.length?related.map(u=>
   '<article class="card"><div class="row between"><b>'+escape(u.title)+'</b><small>'+escape(u.time)+'</small></div><p>'+escape(u.text)+'</p></article>').join(''):empty('No new notifications.'))+'</div>';
  const list=tab==='daily'?routineItems(parentId,parentDate).filter(ownVisible).filter(r=>parentType==='all'||r.type===parentType):
   database.gates.filter(g=>g.kid===parentId&&g.day===parentDate).sort((a,b)=>a.time.localeCompare(b.time));
  return '<div class="parent-page"><button class="parent-return" data-action="tab" data-id="home">← Home</button><h2>'+(tab==='daily'?'Routines':'Attendance')+'</h2>'+switcher+field('Date',input('parent-date','date',parentDate,'min="'+k.enrolStart+'" max="'+DAY+'"'))+
- (tab==='daily'?field('Loại sinh hoạt',select('parent-type',[['all','Tất cả sinh hoạt'],...Object.entries(types).filter(([key])=>!(k.class==='N2'&&key==='Mood')).map(([key,value])=>[key,value])],parentType)):'')+
+ (tab==='daily'?field('Loại sinh hoạt',select('parent-type',[['all','Tất cả sinh hoạt'],...Object.entries(types).filter(([key])=>visibleRoutine(k.class,key)).map(([key,value])=>[key,value])],parentType)):'')+
  '<h2>'+ (tab==='daily'?'Sinh hoạt':'Lịch sử đưa đón')+'</h2>'+
  (list.length?list.map(r=>tab==='daily'?'<div class="date">'+escape(dateLabel(r.day))+' · '+escape(r.type==='Sleep'?r.start:r.time)+'</div>'+routineCard(r)+'<small>Ghi bởi '+escape(r.by)+(r.editedBy?' · Sửa bởi '+escape(r.editedBy):'')+'</small>':gateRecord(r,true)).join(''):empty('No records for this date and filter.'))+'</div>';
 }
@@ -258,52 +294,59 @@ function gateForm(){
  btn(d.facing==='environment'?'Camera sau':'Camera trước','flip-camera','','plain')+'</div></section>'+
  '<p id="gate-error" class="callout error" role="alert">'+escape(d.error)+'</p>'+btn(d.kind==='in'?'Lưu check-in':'Lưu check-out','gate-save','','primary wide');
 }
+function mealAmountChoices(name,value,label){
+ return '<fieldset class="meal-choice"><legend>'+escape(label)+'</legend><div class="routine-options">'+catalog.amount.map(amount=>
+  '<label><input type="radio" name="'+escape(name)+'" value="'+amount+'" '+(value===amount?'checked':'')+'>'+amountLabels[amount]+' · '+amount+'</label>'
+ ).join('')+'</div></fieldset>';
+}
 function routineForm(type,v,prefix){
  const selectField=(label,name,choices)=>field(label,select(name,[['','Chọn'],...choices],v[name]));
  const time=type==='Sleep'?'<div class="grid2">'+field('Giờ bắt đầu ngủ',input('start','time',v.start,'required'))+
   field('Giờ kết thúc ngủ',input('end','time',v.end,'required'))+'</div><small id="'+prefix+'-duration">Thời lượng: '+duration(v.start,v.end)+'</small>':
   field('Giờ diễn ra',input('time','time',v.time,'required'));
  const fields={
-  Meals:()=>'<div class="grid2">'+selectField('Loại bữa','meal',catalog.meal)+selectField('Mức ăn','amount',catalog.amount)+'</div>'+field('Món đã phục vụ',input('served','text',v.served)),
-  Milk:()=>'<div class="grid2">'+field('Đã pha (ml)',input('prepared','number',v.prepared,'min="0"'))+
-   field('Đã uống (ml) *',input('consumed','number',v.consumed,'min="0" required'))+'</div>',
+  Meals:()=>selectField('Loại bữa','meal',catalog.meal)+field('Món đã phục vụ',input('served','text',v.served))+mealAmountChoices('amount',v.amount,'Mức ăn (Amount eaten)'),
+  Milk:()=>'<div class="grid2">'+field('Lượng sữa đã pha (ml)',input('prepared','number',v.prepared,'min="0"'))+
+   field('Lượng sữa đã uống (ml) *',input('consumed','number',v.consumed,'min="0" required'))+'</div>',
   Sleep:()=>selectField('Chất lượng giấc ngủ','quality',catalog.quality),
   Toileting:()=>'<div class="grid2">'+selectField('Hình thức','toilet',catalog.toilet)+selectField('Tình trạng','contents',catalog.contents)+'</div>',
   Mood:()=>selectField('Tâm trạng (danh mục minh họa)','mood',catalog.mood)
  };
  return time+fields[type]()+field('Ghi chú','<textarea name="note" rows="2">'+escape(v.note)+'</textarea>')+
  '<label class="field">Ảnh sinh hoạt<small>Ảnh cũng xuất hiện trong album của trẻ trên Parents App theo cấu hình hiển thị.</small>'+
- '<input type="file" name="routine-photo" accept="image/*"></label>'+(v.photo?picture(v.photo,'Ảnh sinh hoạt đã chọn'):'');
+ '<input type="file" name="routine-photo" accept="image/*"></label>'+(v.photo?picture(v.photo,'Ảnh sinh hoạt đã chọn')+(prefix==='edit'?'<label class="row"><input class="check" type="checkbox" name="remove-photo"> Bỏ ảnh này</label>':''):'');
 }
 function recent(id,type,day=DAY){
  if(!['Meals','Milk','Toileting'].includes(type))return '';
  const last=routineItems(id,day).filter(r=>r.type===type).at(-1);
  if(!last)return 'Lần đầu trong ngày';
- const diff=Math.max(0,mins('12:10')-mins(last.time));
+ const diff=mins(centreTime())-mins(last.time);
+ if(day!==DAY||diff<0)return 'Lần gần nhất '+last.time;
  return 'Lần gần nhất '+last.time+' · '+Math.floor(diff/60)+' giờ '+diff%60+' phút trước';
 }
 function beginBulk(key,single=''){
- const kids=children.filter(k=>k.class===key&&isIn(k.id)&&(!single||k.id===single));
- bulk={key,single,type:'Meals',form:defaultDetails('Meals'),selected:new Set(kids.map(k=>k.id)),overrides:{},error:'',failed:[]};
+ const kids=checkedInKids(key,single);
+ if(!kids.length)return;
+ bulk={key,single,type:'Meals',form:defaultDetails('Meals',centreTime(),key),selected:new Set(kids.map(k=>k.id)),overrides:{},error:'',failed:[]};
  render();
 }
 function renderBulk(){
- const b=bulk,items=children.filter(k=>k.class===b.key&&isIn(k.id)&&(!b.single||k.id===b.single));
+ const b=bulk,items=checkedInKids(b.key,b.single);
  const quick=quickKeys[b.type];
  return '<div class="row between"><h2>'+ (b.single?'Ghi sinh hoạt':'Ghi cho cả lớp')+'</h2>'+btn('Đóng','close-bulk','','plain')+'</div>'+
   '<p class="muted">'+escape(b.single?child(b.single).name:classes[b.key].name)+'</p>'+
-  '<section class="card"><h3>Thông tin '+(b.single?'sinh hoạt':'chung')+'</h3>'+
+  '<section class="card"><h3>'+(b.single?'Thông tin sinh hoạt':'1. Thông tin chung')+'</h3><p class="routine-steps">Logged by '+escape(TEACHER)+'</p>'+
   field('Loại sinh hoạt',select('bulk-type',levelsFor(b.key).map(t=>[t,types[t]]),b.type))+
-  field('Ngày ghi',input('bulk-date','date',b.form.day))+
+  field('Ngày ghi',input('bulk-date','date',b.form.day,'max="'+DAY+'"'))+
   '<form id="bulk-fields" class="vstack">'+routineForm(b.type,b.form,'bulk')+'</form></section>'+
-  (!b.single?'<div class="row between"><h2>Trẻ đã check-in</h2>'+pill(b.selected.size+' / '+items.length+' được chọn')+'</div>':'')+
+  (!b.single?'<div class="row between"><h2>2. Trẻ đã check-in</h2>'+pill(b.selected.size+' / '+items.length+' được chọn')+'</div>':'')+
   items.map(k=>{
    const override=b.overrides[k.id],values={...b.form,...override},hint=recent(k.id,b.type,b.form.day);
-   return '<article class="card"><div class="row between"><label class="row">'+(!b.single?'<input class="check" type="checkbox" name="bulk-kid" value="'+k.id+'" '+(b.selected.has(k.id)?'checked':'')+'>':'')+
+   return '<article class="card" data-routine-child="'+escape(k.id)+'"><div class="row between"><label class="row">'+(!b.single?'<input class="check" type="checkbox" name="bulk-kid" value="'+k.id+'" '+(b.selected.has(k.id)?'checked':'')+'>':'')+
     avatar(k.name)+kidName(k)+'</label>'+(override?pill('Đã chỉnh riêng'):'')+'</div>'+
    (hint?'<small>'+escape(hint)+'</small>':'')+
-   (quick&&!b.single&&b.selected.has(k.id)?'<label class="field">'+quickLabels[quick]+select('quick-'+k.id,[['','Chọn'],...catalog[quick]],values[quick])+'</label>':'')+
-   (!b.single&&b.selected.has(k.id)?btn('Mở biểu mẫu của trẻ','student-form',k.id,'plain'):'')+
+   (quick==='amount'&&!b.single&&b.selected.has(k.id)?mealAmountChoices('quick-'+k.id,values.amount,'Mức ăn của '+k.name):quick&&!b.single&&b.selected.has(k.id)?'<label class="field">'+quickLabels[quick]+select('quick-'+k.id,[['','Chọn'],...catalog[quick]],values[quick])+'</label>':'')+
+   (!b.single&&b.selected.has(k.id)?'<p class="routine-summary muted">'+escape(shortDetails({...values,type:b.type}))+'</p>'+btn('Mở biểu mẫu của trẻ','student-form',k.id,'plain'):'')+
    (b.failed.includes(k.id)?message('Lượt lưu mẫu thất bại. Chọn Lưu để thử lại.','warn'):'')+'</article>';
   }).join('')+
   '<p class="callout error" id="bulk-error" role="alert">'+escape(b.error)+'</p>'+
@@ -322,8 +365,11 @@ function readImage(file){
 }
 function routineValidation(type,v){
  if(!v.day||v.day>DAY)return 'Chọn ngày hiện tại hoặc ngày trước đó.';
+ if(type==='Meals'&&(!catalog.meal.includes(v.meal)||!catalog.amount.includes(v.amount)||!v.served?.trim()))return 'Nhập loại bữa, món đã phục vụ và mức ăn.';
+ if(type==='Toileting'&&(!catalog.toilet.includes(v.toilet)||!catalog.contents.includes(v.contents)))return 'Chọn hình thức và tình trạng vệ sinh.';
+ if(type==='Mood'&&!catalog.mood.includes(v.mood))return 'Chọn tâm trạng.';
  if(type==='Milk'){
-  if(v.consumed==='')return 'Nhập lượng sữa đã uống.';
+  if(v.consumed==null||String(v.consumed).trim()==='')return 'Nhập lượng sữa đã uống.';
   if(!Number.isFinite(Number(v.consumed))||Number(v.consumed)<0||(v.prepared!==''&&Number(v.prepared)<0))return 'Lượng sữa phải từ 0 ml trở lên.';
   if(v.prepared!==''&&Number(v.consumed)>Number(v.prepared))return 'Lượng sữa đã uống không được lớn hơn lượng đã pha.';
  }
@@ -343,6 +389,9 @@ function syncBulk(){
 async function saveBulk(){
  const b=bulk;syncBulk();
  if(!b.selected.size){b.error='Chọn ít nhất một trẻ đã check-in.';$('bulk-error').textContent=b.error;return;}
+ if(!levelsFor(b.key).includes(b.type)||[...b.selected].some(id=>!checkedInKids(b.key,b.single).some(k=>k.id===id))){
+  $('bulk-error').textContent='Chọn routine áp dụng và trẻ đã check-in trong lớp phụ trách.';return;
+ }
  const list=[...b.selected].map(id=>[id,{...b.form,...b.overrides[id]}]);
  const invalid=list.map(([id,v])=>[id,routineValidation(b.type,v)]).find(([,error])=>error);
  if(invalid){b.error=child(invalid[0]).name+' · '+invalid[1];$('bulk-error').textContent=b.error;return;}
@@ -351,7 +400,7 @@ async function saveBulk(){
   if(failed.includes(kid))continue;
   const rec={...v,id:++serial,kid,type:b.type,by:TEACHER};
   database.routines.push(rec);
-  if(familyChildren.includes(rec.kid)&&!(child(rec.kid).class==='N2'&&rec.type==='Mood'))database.parentUpdates.unshift({kid:rec.kid,title:'Sinh hoạt mới',text:types[b.type]+' · '+shortDetails(rec),time:b.type==='Sleep'?rec.start:rec.time});
+  if(familyChildren.includes(rec.kid)&&visibleRoutine(child(rec.kid).class,rec.type))database.parentUpdates.unshift({kid:rec.kid,title:'Sinh hoạt mới',text:types[b.type]+' · '+shortDetails(rec),time:b.type==='Sleep'?rec.start:rec.time});
  }
  const saved=list.length-failed.length;
  teacherNotice='Đã lưu '+saved+' bản ghi.';
@@ -378,17 +427,20 @@ function dialog(title,body,submit,cb){
 function editRoutine(id,fromBulk=false){
  if(fromBulk)syncBulk();
  const rec=fromBulk?{...bulk.form,...bulk.overrides[id]}:database.routines.find(r=>r.id===Number(id)&&!r.deleted);
- if(!rec)return;
+ if(!rec||(fromBulk?!bulk.selected.has(id)||!checkedInKids(bulk.key,id).length:!assignedChild(rec.kid)||rec.day!==DAY))return;
  const type=fromBulk?bulk.type:rec.type,k=child(fromBulk?id:rec.kid);
  dialog('Biểu mẫu · '+k.name,'<p class="muted">'+types[type]+'</p>'+routineForm(type,rec,'edit'),
  fromBulk?'Áp dụng cho trẻ này':'Lưu thay đổi',async(_data,form)=>{
   const v=readFields(form,{...rec});
-  const file=getFiles(form);if(file)v.photo=await readImage(file);
+  const file=getFiles(form);if(file)v.photo=await readImage(file);else if(form.elements['remove-photo']?.checked)v.photo='';
   const error=routineValidation(type,v);
   if(error)throw Error(error);
-  if(fromBulk){bulk.overrides[id]=v;}
+  if(fromBulk){
+   const previous=bulk.overrides[id]||{};
+   bulk.overrides[id]=Object.fromEntries(Object.entries(v).filter(([key,value])=>key!=='day'&&(value!==rec[key]||Object.hasOwn(previous,key))&&value!==bulk.form[key]));
+  }
   else{
-   database.audit.push({id:rec.id,action:'Sửa',by:TEACHER,before:{...rec},after:{...v}});
+   database.audit.push({kid:rec.kid,day:rec.day,id:rec.id,action:'Sửa',by:TEACHER,at:centreTime(),before:{...rec},after:{...v}});
    Object.assign(rec,v,{editedBy:TEACHER});
   }
   render();showToast(fromBulk?'Đã áp dụng riêng cho '+k.name+'.':'Đã lưu thay đổi.');
@@ -396,10 +448,10 @@ function editRoutine(id,fromBulk=false){
 }
 function removeRoutine(id){
  const r=database.routines.find(x=>x.id===Number(id)&&!x.deleted);
- if(!r)return;
+ if(!r||!assignedChild(r.kid)||r.day!==DAY)return;
  dialog('Xóa ghi nhận sinh hoạt','<p>Xóa '+escape(types[r.type])+' của '+escape(child(r.kid).name)+'?</p>'+
  message('Bản ghi được lưu trong lịch sử thao tác và ẩn trên Parents App.'),'Xác nhận xóa',()=>{
-  r.deleted=true;database.audit.push({id:r.id,action:'Xóa',by:TEACHER,at:'12:10'});render();showToast('Đã xóa ghi nhận.');
+  r.deleted=true;database.audit.push({kid:r.kid,day:r.day,id:r.id,action:'Xóa',by:TEACHER,at:centreTime(),before:{...r,deleted:false}});render();showToast('Đã xóa ghi nhận.');
  });
 }
 function beginGate(id){
@@ -658,10 +710,10 @@ document.addEventListener('click',e=>{
  }
  if(role==='teacher'){
   switch(action){
-   case 'teacher-child':teacherChild=id;teacherDate=DAY;render();break;
+   case 'teacher-child':if(!assignedChild(id)||!isIn(id))break;teacherChild=id;teacherDate=DAY;render();break;
    case 'teacher-back':teacherChild='';render();break;
    case 'bulk':beginBulk(id);break;
-   case 'single':beginBulk(child(id).class,id);break;
+   case 'single':if(assignedChild(id))beginBulk(child(id).class,id);break;
    case 'close-bulk':bulk=null;render();break;
    case 'save-bulk':saveBulk();break;
    case 'student-form':editRoutine(id,true);break;
@@ -708,8 +760,19 @@ document.addEventListener('change',async e=>{
  }
  if(f.name==='pickup'&&gateDraft){gateDraft.pickup=f.value;gateDraft.unlisted=false;gateDraft.error='';render();return;}
  if(!bulk)return;
+ if(f.form?.id==='bulk-fields'&&['amount','meal','served'].includes(f.name)){
+  syncBulk();
+  for(const card of document.querySelectorAll('[data-routine-child]')){
+   const id=card.dataset.routineChild, values={...bulk.form,...bulk.overrides[id]};
+   card.querySelectorAll('input[type=radio]').forEach(control=>control.checked=control.value===values.amount);
+   const summary=card.querySelector('.routine-summary');
+   if(summary)summary.textContent=shortDetails({...values,type:bulk.type});
+  }
+  return;
+ }
  if(f.name==='bulk-type'){
-  const day=bulk.form.day;bulk.type=f.value;bulk.form={...defaultDetails(f.value),day};bulk.overrides={};bulk.error='';render();
+  if(!levelsFor(bulk.key).includes(f.value))return;
+  const day=bulk.form.day;bulk.type=f.value;bulk.form={...defaultDetails(f.value,centreTime(),bulk.key),day};bulk.overrides={};bulk.error='';render();
  }else if(f.name==='bulk-date'){
   bulk.form.day=f.value;
   for(const entry of Object.values(bulk.overrides))entry.day=f.value;
