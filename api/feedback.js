@@ -3,8 +3,7 @@ const { randomUUID } = require('node:crypto');
 const storeUrl = 'https://api.github.com/repos/lethanhdat2002296-cpu/Prototype_Mobi/contents/review-feedback.json';
 const modules = new Set(['145', '146', '148', '149', '150', '151'].map(id => 'mobi-' + id));
 
-async function github(method, body) {
-  const token = process.env.MOBILE_GITHUB_TOKEN;
+async function github(method, body, token = process.env.MOBILE_GITHUB_TOKEN) {
   const response = await fetch(storeUrl, {
     method,
     headers: {
@@ -15,6 +14,9 @@ async function github(method, body) {
     },
     ...(body ? { body: JSON.stringify(body) } : {})
   });
+  if (method === 'GET' && token && [401, 403, 404].includes(response.status)) {
+    return github('GET', undefined, null);
+  }
   if (!response.ok) throw Object.assign(new Error('GitHub request failed'), { status: response.status });
   return response.json();
 }
@@ -79,7 +81,9 @@ module.exports = async (req, res) => {
     console.error('Mobile feedback GitHub request failed', req.method, error.status ?? 'unknown');
     const writeDenied = req.method === 'POST' && [401, 403, 404].includes(error.status);
     return res.status(502).json({ error: writeDenied
-      ? 'GitHub refused to save. Check that MOBILE_GITHUB_TOKEN has Contents: Read and write for Prototype_Mobi.'
+      ? (error.status === 401
+        ? 'GitHub rejected MOBILE_GITHUB_TOKEN. Replace the expired or revoked token in prototypemobi and redeploy.'
+        : 'GitHub refused to save. Check that MOBILE_GITHUB_TOKEN has Contents: Read and write for Prototype_Mobi.')
       : 'Cannot read or save mobile feedback in GitHub right now.' });
   }
 };
