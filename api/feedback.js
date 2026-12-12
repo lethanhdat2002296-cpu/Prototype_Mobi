@@ -3,7 +3,11 @@ const { randomUUID } = require('node:crypto');
 const storeUrl = 'https://api.github.com/repos/lethanhdat2002296-cpu/Prototype_Mobi/contents/review-feedback.json';
 const modules = new Set(['145', '146', '148', '149', '150', '151'].map(id => 'mobi-' + id));
 
-async function github(method, body, token = process.env.MOBILE_GITHUB_TOKEN) {
+function configuredToken() {
+  return (process.env.MOBILE_GITHUB_TOKEN ?? '').trim().replace(/^(['"])(.*)\1$/, '$2').replace(/^Bearer\s+/i, '').trim();
+}
+
+async function github(method, body, token = configuredToken()) {
   const response = await fetch(storeUrl, {
     method,
     headers: {
@@ -35,8 +39,12 @@ module.exports = async (req, res) => {
       const { data } = await readFeedback();
       return res.status(200).json({ comments: data.comments, approvalEnabled: false });
     }
-    if (!process.env.MOBILE_GITHUB_TOKEN) {
+    const token = configuredToken();
+    if (!token) {
       return res.status(503).json({ error: 'Missing MOBILE_GITHUB_TOKEN in prototypemobi Production.' });
+    }
+    if (/\s/.test(token)) {
+      return res.status(503).json({ error: 'MOBILE_GITHUB_TOKEN contains whitespace. Save only the token value in prototypemobi Production.' });
     }
 
     let input;
@@ -82,7 +90,7 @@ module.exports = async (req, res) => {
     const writeDenied = req.method === 'POST' && [401, 403, 404].includes(error.status);
     return res.status(502).json({ error: writeDenied
       ? (error.status === 401
-        ? 'GitHub rejected MOBILE_GITHUB_TOKEN. Replace the expired or revoked token in prototypemobi and redeploy.'
+        ? 'GitHub returned HTTP 401 for the token sent by this deployment. Check the saved MOBILE_GITHUB_TOKEN value in prototypemobi Production and redeploy.'
         : 'GitHub refused to save. Check that MOBILE_GITHUB_TOKEN has Contents: Read and write for Prototype_Mobi.')
       : 'Cannot read or save mobile feedback in GitHub right now.' });
   }
