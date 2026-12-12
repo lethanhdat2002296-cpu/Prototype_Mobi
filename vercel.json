@@ -1,8 +1,1 @@
-{
-  "rewrites": [
-    {
-      "source": "/api/feedback",
-      "destination": "https://prototypeweb-six.vercel.app/api/feedback?site=mobi"
-    }
-  ]
-}
+{}
