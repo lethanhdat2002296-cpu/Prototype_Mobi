@@ -28,6 +28,20 @@
       "action": "comment",
       "status": "pending",
       "at": "2026-12-12T23:47:48.442Z"
+    },
+    {
+      "id": "9df0490e-cc13-474e-9dde-df0badf66938",
+      "module": "mobi-148",
+      "story": "purpose",
+      "author": "Codex QA",
+      "text": "Temporary deployment verification",
+      "anchor": {
+        "start": 0,
+        "quote": "Mô tả bối cảnh"
+      },
+      "action": "comment",
+      "status": "pending",
+      "at": "2026-12-12T23:48:16.899Z"
     }
   ],
   "overrides": {},
