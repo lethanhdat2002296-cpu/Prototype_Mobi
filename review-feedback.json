@@ -14,6 +14,20 @@
         "start": 0,
         "quote": "Mô tả bối cảnh"
       }
+    },
+    {
+      "id": "89d8d434-eb1e-4efa-a62f-ec08d5ec49c5",
+      "module": "mobi-148",
+      "story": "scope",
+      "author": "a",
+      "text": "đá",
+      "anchor": {
+        "start": 97,
+        "quote": "Phạm v"
+      },
+      "action": "comment",
+      "status": "pending",
+      "at": "2026-12-12T23:47:48.442Z"
     }
   ],
   "overrides": {},
