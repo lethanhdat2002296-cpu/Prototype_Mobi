@@ -28,6 +28,20 @@
       "action": "comment",
       "status": "pending",
       "at": "2026-12-12T23:47:48.442Z"
+    },
+    {
+      "id": "798e0d15-645f-4aad-832e-da003b03bbc2",
+      "module": "mobi-151",
+      "story": "6.1 BBA-151: US-001 - Nhập nhiệt độ tại cổng",
+      "author": "Nhập nhiệt độ",
+      "text": "Hiển thị mặc định là 36.5, nhân viên cho thể chọn một mức khác trong khoảng 36.3 đến 40 hoặc tự nhập một mức.\n=> Không hiển thị sẵn nhiều mức",
+      "anchor": {
+        "start": 878,
+        "quote": "mở ở mức 36.5°C và hiển thị sẵn các mức 36.3–36.7°C để chọn nhanh. Thang chọn có thể bắt đầu từ 36°C và phải chọn được các mức trong khoảng 39–40°C."
+      },
+      "action": "comment",
+      "status": "pending",
+      "at": "2026-12-13T03:09:06.954Z"
     }
   ],
   "overrides": {},
