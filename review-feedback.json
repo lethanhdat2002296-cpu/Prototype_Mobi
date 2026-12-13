@@ -42,6 +42,20 @@
       "action": "comment",
       "status": "pending",
       "at": "2026-12-13T03:09:06.954Z"
+    },
+    {
+      "id": "c9f6ecfc-f840-484d-a96c-b3397856a32f",
+      "module": "mobi-151",
+      "story": "6.1 BBA-151: US-001 - Nhập nhiệt độ tại cổng",
+      "author": "Nhập nhiệt độ",
+      "text": "Cập nhật khung mức từ 36.0 đến 40.0 chứ không phải 36.3",
+      "anchor": {
+        "start": 1059,
+        "quote": "giá trị"
+      },
+      "action": "comment",
+      "status": "pending",
+      "at": "2026-12-13T03:10:36.426Z"
     }
   ],
   "overrides": {},
