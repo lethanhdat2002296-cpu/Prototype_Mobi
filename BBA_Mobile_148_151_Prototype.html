@@ -32,9 +32,126 @@ fieldset.meal-choice{min-width:0;margin:0;padding:0;border:0}
 .meal-choice legend{margin-bottom:6px;font-weight:650}
 .routine-steps{margin:0;font-size:.77rem;color:#626968}
 .routine-summary{margin:0;font-size:.82rem}
+
+/* Sprint chrome */
+body{background:#f7f7f8}
+.page{max-width:1240px;margin:0 auto;padding:22px 30px 4px;font-family:Inter,system-ui,sans-serif}
+.crumb{font-size:.85rem;color:#8a8a8a;margin:0 0 18px}.crumb span{margin:0 6px}.crumb b{color:#2b2b2b;font-weight:650}
+.sprint-head{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;flex-wrap:wrap}
+.sprint-title{display:flex;gap:16px;align-items:center}
+.sprint-icon{width:56px;height:56px;flex:none;border-radius:50%;background:#fde4e8;color:#e0283f;display:grid;place-items:center;font-size:26px;font-weight:700}
+.sprint-title h1{font-size:2.3rem;letter-spacing:-.03em;color:#1f1f1f}
+.sprint-title p{color:#555;margin-top:6px;font-size:1.02rem}
+.sprint-switch{display:flex;align-items:center;gap:4px;border:1px solid #e4e4e6;background:#fafafa;border-radius:10px;padding:4px}
+.sprint-switch span{padding:0 12px 0 8px;color:#555;font-weight:600}
+.sprint-switch button{border:0;background:none;min-width:42px;height:32px;border-radius:7px;font-weight:700;color:#555}
+.sprint-switch button[aria-pressed=true]{background:#e3263f;color:#fff}
+.module-tabs{display:inline-flex;gap:4px;margin-top:22px;padding:4px;background:#efeff0;border:1px solid #e4e4e6;border-radius:10px;flex-wrap:wrap;max-width:100%}
+.module-tabs button{border:0;background:none;padding:8px 16px;border-radius:7px;color:#474747;font-size:.98rem}
+.module-tabs button[aria-pressed=true]{background:#fff;color:#151515;box-shadow:0 1px 3px #0000001c}
+.module-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:20px;padding-bottom:4px}
+.module-head h2{font-size:1.3rem;color:#1f1f1f;letter-spacing:-.01em}
+.module-head .review-entry{border:2px solid #1b1b1b;border-radius:8px;background:#fff;color:#c8102e;font-weight:700;padding:8px 14px;min-height:40px}
+.shell{max-width:1240px;grid-template-columns:393px minmax(260px,380px);justify-content:start;gap:40px;padding:14px 30px 40px}
+.feedback{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:60;max-width:440px;width:max-content;margin:0;padding:0}
+.feedback .callout{background:#1f1f1f;color:#fff;box-shadow:0 8px 24px #0003;padding:11px 16px}
+@media(max-width:1000px){.shell{grid-template-columns:minmax(0,393px);justify-content:center}.side{display:grid;position:static}}
+@media(max-width:690px){.page{padding:14px 14px 0}.sprint-title h1{font-size:1.7rem}.sprint-icon{width:44px;height:44px;font-size:20px}.sprint-title p{font-size:.9rem}
+ .module-tabs{display:flex;overflow-x:auto;flex-wrap:nowrap}.module-tabs button{white-space:nowrap}.shell{padding:10px 0 30px}.side{padding:16px 12px}}
+/* Sprint 6 · Authorised pickup (Parents App) */
+.ap-phone{position:relative;overflow:hidden}
+.ap-phone .parent-page h2{font-size:22px}
+.ap-lead{color:#5d6264;font-size:14px;line-height:1.45;margin-top:-6px}
+.ap-title{display:flex;justify-content:space-between;align-items:center}
+.ap-new{border:0;background:#b31d3a;color:#fff;border-radius:20px;padding:7px 14px;font-weight:750;font-size:14px}
+.ap-h3{font-size:15px;color:#37352f;display:flex;gap:6px;align-items:center}.ap-h3 span{background:#ececec;border-radius:10px;padding:0 7px;font-size:12px}
+.ap-section{display:grid;gap:8px}
+.ap-note-text{font-size:12.5px;color:#7a6a3a;margin-top:-4px}
+.ap-person,.ap-row,.ap-req{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:#fff;border:0;border-radius:20px;padding:12px 14px;box-shadow:0 1px 5px #0000000d}
+.ap-person>span:nth-child(2),.ap-row>span:nth-child(2){flex:1;min-width:0}
+.ap-person b,.ap-row b,.ap-req b{display:block;font-size:15.5px;line-height:1.3}
+.ap-person small,.ap-row small,.ap-req small{display:block;color:#727779;font-size:13px;line-height:1.35}
+.ap-person.flash{outline:2px solid #f1b42f;animation:apflash 1.6s ease}
+@keyframes apflash{from{background:#fff3cf}to{background:#fff}}
+.ap-photo{width:48px;height:48px;border-radius:50%;object-fit:cover;flex:none;background:#f1f1f1}
+.ap-photo.sm{width:34px;height:34px}.ap-photo.lg{width:76px;height:76px}.ap-photo.xl{width:104px;height:104px;border:4px solid #fff;box-shadow:0 3px 12px #0000001a}
+.ap-initial{display:grid;place-items:center;font-weight:800;color:#b31d3a;background:#fff1e2}
+.ap-status{flex:none;border-radius:20px;padding:3px 10px;font-size:12px;font-weight:750;white-space:nowrap}
+.ap-status.approved{background:#e4f4ea;color:#1d6b3e}.ap-status.pending{background:#fff1cf;color:#7a4c00}
+.ap-status.rejected{background:#fde5e8;color:#a5172f}.ap-status.removed{background:#ececec;color:#5a5a5a}
+.ap-chev{color:#a5a9ab;font-size:22px}
+.ap-shortcut{background:#fff8dc}
+.ap-note-icon{width:42px;height:42px;flex:none;border-radius:14px;background:#fff1e2;display:grid;place-items:center;font-size:20px}
+.ap-seg{display:grid;grid-template-columns:repeat(3,1fr);background:#efefef;border-radius:14px;padding:3px}
+.ap-seg button{border:0;background:none;border-radius:11px;padding:8px 0;font-weight:750;color:#5d6264}
+.ap-seg button[aria-pressed=true]{background:#fff;color:#b31d3a;box-shadow:0 1px 3px #0000001a}
+.ap-req{display:grid;gap:4px}.ap-req-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:2px}
+.ap-type{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#b31d3a}.ap-type.leave{color:#2f6690}
+.ap-empty{display:grid;justify-items:center;text-align:center;gap:6px;background:#fff;border-radius:24px;padding:26px 18px}
+.ap-empty span{font-size:34px}.ap-empty p{color:#727779;font-size:14px}
+.ap-empty-text{color:#727779;text-align:center;padding:24px 0}
+.ap-foot{font-size:12.5px;color:#7d8285;text-align:center}
+.ap-profile{display:grid;justify-items:center;text-align:center;gap:6px}
+.ap-profile p{color:#5d6264}
+.ap-callout{border-radius:16px;padding:11px 14px;font-size:14px;line-height:1.45}
+.ap-callout.ok{background:#e4f4ea;color:#1d5a37}.ap-callout.wait{background:#fff4d8;color:#6e4a06}
+.ap-callout.bad{background:#fde8eb;color:#8e1b31}.ap-callout.off{background:#efefef;color:#4d4d4d}
+.ap-info{margin:0;background:#fff;border-radius:20px;padding:4px 16px;box-shadow:0 1px 5px #0000000d}
+.ap-info div{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid #f0f0f0}.ap-info div:last-child{border:0}
+.ap-info dt{color:#727779}.ap-info dd{margin:0;font-weight:750;letter-spacing:.02em}
+.ap-timeline{background:#fff;border-radius:20px;padding:14px 16px;box-shadow:0 1px 5px #0000000d}
+.ap-timeline ol{list-style:none;margin:10px 0 0;padding:0 0 0 14px;border-left:2px solid #f0d9de;display:grid;gap:10px}
+.ap-timeline li{position:relative}.ap-timeline li:before{content:'';position:absolute;left:-20px;top:5px;width:10px;height:10px;border-radius:50%;background:#b31d3a}
+.ap-timeline b{display:block;font-size:14px}.ap-timeline small{color:#727779;font-size:12.5px}
+.btn.ap-danger{color:#a5172f;border-color:#f0c5cd;background:#fff}
+.btn.ap-danger-solid{background:#b31d3a;border-color:#b31d3a;color:#fff}
+.ap-form h2{margin-bottom:2px}
+.ap-fields{display:grid;gap:4px}
+.ap-field{display:grid;gap:6px;font-weight:750;font-size:14px;margin-top:10px}
+.ap-field i,.ap-photo-pick i{color:#b31d3a;font-style:normal}
+.ap-field input,.ap-field select{width:100%;min-height:46px;border:1px solid #e2e4e3;border-radius:12px;background:#fff;padding:10px 12px;font-weight:400}
+.ap-field small{font-weight:400;color:#7d8285;font-size:12px}
+.ap-field [aria-invalid=true],.ap-photo-pick.invalid,.ap-terms.invalid{border-color:#c62744;background:#fffafa}
+.ap-phone-in{display:flex}.ap-phone-in span{display:grid;place-items:center;padding:0 12px;border:1px solid #e2e4e3;border-right:0;border-radius:12px 0 0 12px;background:#f6f6f6;font-weight:700}
+.ap-phone-in input{border-radius:0 12px 12px 0}
+.ap-err{color:#b31d3a;font-size:12.5px;font-weight:650}.ap-err:empty{display:none}
+.ap-photo-pick{display:flex;gap:14px;align-items:center;background:#fff;border:1px solid #e2e4e3;border-radius:20px;padding:12px}
+.ap-photo-pick b{display:block}.ap-photo-pick small{color:#727779;font-size:12.5px}
+.ap-photo-empty{display:grid;place-items:center;font-size:26px;background:#f4f5f5;border:1.5px dashed #c9cccd}
+.ap-photo-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.ap-chip{border:1px solid #e2e4e3;background:#fff;border-radius:20px;padding:5px 11px;font-size:13px;font-weight:750;color:#b31d3a;cursor:pointer}
+.ap-chip input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.ap-chip:focus-within{outline:3px solid #498789}
+.ap-terms{display:flex;gap:10px;align-items:flex-start;background:#fff;border:1px solid #e2e4e3;border-radius:16px;padding:12px;margin-top:12px;font-size:13.5px;line-height:1.45}
+.ap-terms input{width:20px;height:20px;margin:1px 0 0;accent-color:#b31d3a;flex:none}
+.ap-link{border:0;background:none;padding:0;color:#b31d3a;font-weight:750;text-decoration:underline}
+.ap-suggest{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px}
+.ap-suggest button{display:flex;gap:8px;align-items:center;flex:none;max-width:230px;background:#fff;border:1px solid #e2e4e3;border-radius:16px;padding:7px 10px 7px 7px;text-align:left}
+.ap-suggest button[aria-pressed=true]{border-color:#b31d3a;background:#fff3f5}
+.ap-suggest .ap-photo{width:34px;height:34px}.ap-suggest b{display:block;font-size:13.5px}.ap-suggest small{display:block;color:#727779;font-size:11.5px}
+.ap-sheet-backdrop{position:absolute;inset:0;background:#0006;z-index:5}
+.ap-sheet{position:absolute;left:0;right:0;bottom:0;z-index:6;background:#fafafa;border-radius:28px 28px 0 0;padding:10px 18px 26px;display:grid;gap:12px;animation:apsheet .2s ease-out}
+.ap-sheet h3{font-size:19px}.ap-sheet p{color:#4d5153;font-size:14.5px;line-height:1.5}
+.ap-grab{justify-self:center;width:40px;height:5px;border-radius:3px;background:#d5d7d8}
+.ap-sheet-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ap-terms-list{margin:0;padding-left:20px;display:grid;gap:6px;font-size:14px;color:#37352f}
+@keyframes apsheet{from{transform:translateY(40%);opacity:.3}to{transform:none;opacity:1}}
+.ap-push{position:absolute;z-index:7;top:54px;left:10px;right:10px;display:grid;gap:2px;text-align:left;background:#fffffff2;border:0;border-radius:20px;padding:12px 14px;box-shadow:0 12px 30px #0003;animation:apsheet .25s ease-out}
+.ap-push-app{font-size:11.5px;color:#727779;text-transform:uppercase;letter-spacing:.04em}
+.ap-push b{font-size:15px}.ap-push span:last-child{font-size:13.5px;color:#37352f}
+.ap-row.current{outline:2px solid #f0c5cd}
+.ap-note.unread{background:#fff8dc}
+.ap-steps li.now{background:#fff3f5;border-radius:8px;padding:4px 6px;margin-left:-6px;color:#7f1d30}
+.ap-sim h3{margin-top:-4px}
+.ap-sim-row{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid #f0f0f0}
+.ap-sim-row>span:nth-child(2){flex:1;min-width:0}.ap-sim-row b{display:block;font-size:.9rem}.ap-sim-row small{display:block;color:#6d7270;font-size:.8rem}
+.ap-sim-actions{display:flex;gap:6px}.ap-sim-actions .btn{min-height:34px;padding:5px 10px;font-size:.82rem;border-radius:9px}
+.ap-log{display:grid;gap:1px;padding:8px 0;border-top:1px solid #f0f0f0}.ap-log b{font-size:.88rem}.ap-log small{color:#6d7270;font-size:.8rem}
+.ap-log-to{font-size:.7rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:#2f6690}.ap-log-to.parent{color:#b31d3a}
+.side .small{font-size:.8rem}
 </style></head>
-<body><div class="shell">
-<aside class="rail"><div class="brand"><span class="brandmark" aria-hidden="true">✦</span>Busy Bees Asia</div><nav id="roles" class="role-nav" aria-label="Chọn giao diện demo"></nav><button type="button" class="btn review-entry" data-action="requirements">US · FR · BR · VAL ↗</button></aside>
+<body><div class="page"><p class="crumb" id="crumb"></p><header class="sprint-head"><div class="sprint-title"><span class="sprint-icon" aria-hidden="true">☷</span><div><h1 id="sprint-name">Sprint 6</h1><p id="sprint-desc"></p></div></div><div class="sprint-switch" role="group" aria-label="Chọn Sprint"><span>Sprint</span><button type="button" data-action="sprint" data-id="5">5</button><button type="button" data-action="sprint" data-id="6">6</button></div></header><nav id="modules" class="module-tabs" aria-label="Màn hình trong Sprint"></nav><div class="module-head"><h2 id="module-title"></h2><button type="button" class="review-entry" data-action="requirements">US · FR · BR · VAL</button></div></div>
+<div class="shell">
 <main id="app" class="device" aria-label="Giao diện mobile"></main>
 <aside id="guide" class="side" aria-label="Luồng thao tác"></aside>
 </div><div class="feedback"><p id="toast" aria-live="polite" class="callout"></p></div>
@@ -143,9 +260,9 @@ function showToast(text){
  $('toast').textContent=text;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').textContent='',3300);
 }
 function render(){
+ renderChrome();if(sprint==='6'){renderSprint6();return;}
  const meta=roleMeta();$('app').dataset.role=role;
  if(role==='parent'){meta.title='Một ngày của '+child(parentId).name.split(' ')[0];meta.desc=child(parentId).name+' · '+classes[child(parentId).class].name;}
- $('roles').innerHTML=Object.entries(roles).map(([key,r])=>'<button type="button" class="role" data-action="role" data-id="'+key+'" aria-pressed="'+(role===key)+'"><span class="role-icon">'+r.short+'</span><span><b>'+r.label+'</b><small>'+r.app+'</small></span></button>').join('');
  const page=role==='teacher'?renderTeacher():role==='parent'?renderParent():renderGate();
  if(role==='parent'){$('app').innerHTML=renderParentFrame(page);$('guide').innerHTML=guideFor();return;}
  $('app').innerHTML='<header class="screen-head"><p class="label">'+meta.app+'</p><h1>'+meta.title+'</h1><p>'+meta.desc+'</p></header>'+
@@ -683,10 +800,10 @@ const renderReviewComments=(()=>{
 })();
 
 function renderRequirements(){
- const choices=reviewByRole[role];if(!choices.includes(reviewIndex))reviewIndex=choices[0];
+ const choices=reviewChoices();if(!choices.includes(reviewIndex))reviewIndex=choices[0];
  const d=REQUIREMENTS_DATA[reviewIndex];
  $('review-subtitle').textContent=d.title;
- const titles=['BBA-148','BBA-149','BBA-150','BBA-151','BBA-146','BBA-145'];
+ const titles=['BBA-148','BBA-149','BBA-150','BBA-151','BBA-146','BBA-145','BBA-181','BBA-182'];
  const tabs='<nav class="review-tabs" aria-label="Tài liệu yêu cầu">'+choices.map(i=>'<button type="button" class="btn" data-action="review-doc" data-id="'+i+'" aria-pressed="'+(i===reviewIndex)+'">'+titles[i]+'</button>').join('')+'</nav>';
  const stories=d.stories.map(s=>'<section class="review-story" data-story="'+escape(s.heading)+'"><h3>'+escape(s.heading)+'</h3>'+['US','FR','BR','VAL'].map(key=>s[key].length?'<div class="review-group"><b>'+key+'</b>'+s[key].map(line=>'<p>'+escape(line).replace(/\u000b/g,'<br>')+'</p>').join('')+'</div>':'').join('')+'</section>').join('');
  $('review-body').innerHTML=tabs+'<div class="review-content"><a class="review-source" href="'+escape(d.url)+'" target="_blank" rel="noopener noreferrer">Open original document ↗</a>'+renderReviewOverview(reviewOverview[reviewIndex])+stories+'</div>';
@@ -695,8 +812,11 @@ function renderRequirements(){
 document.addEventListener('click',e=>{
  const button=e.target.closest('[data-action]');
  if(!button)return;
- const {action,id}=button.dataset;
- if(action==='requirements'){reviewIndex=reviewByRole[role][0];renderRequirements();$('requirements-dialog').showModal();return;}
+ let {action,id}=button.dataset;
+ if(action==='sprint'){sprint=id;localStorage.setItem('bba-sprint',id);apSheet=null;gateDraft=null;bulk=null;render();scrollTo(0,0);return;}
+ if(action==='module'){if(sprint==='6'){s6tab=id;render();return;}action='role';}
+ if(action.startsWith('ap-')){if(sprint==='6')apAction(action,id);return;}
+ if(action==='requirements'){reviewIndex=reviewChoices()[0];renderRequirements();$('requirements-dialog').showModal();return;}
  if(action==='review-close'){$('requirements-dialog').close();return;}
  if(action==='review-doc'){reviewIndex=Number(id);renderRequirements();return;}
  if(action==='dismiss-alert'){parentAlert=false;render();return;}
@@ -787,5 +907,323 @@ document.addEventListener('change',async e=>{
   catch(err){if(bulk===b){bulk.error=err.message;render();}}
  }
 });
+/* ===== Sprint switch + Sprint 6 · Authorised pickup (FRS-S6-05 · BBA-181, BBA-182) ===== */
+let sprint=localStorage.getItem('bba-sprint')==='5'?'5':'6';
+let s6tab='pickup';
+const sprints={
+ '5':{desc:'Màn hình mobile theo FRS Sprint 5. Mỗi tab mở ứng dụng của vai trò tương ứng.',tabs:[['teacher','Ghi sinh hoạt · Teacher App'],['parent','Theo dõi con · Parent App'],['gate','Điểm danh tại cổng · Kiosk']]},
+ '6':{desc:'Màn hình mobile theo FRS Sprint 6. Mỗi tab mở màn hình trong module của nó.',tabs:[['pickup','Authorised pickup']]}
+};
+const reviewBySprint6={pickup:[6,7]};
+const reviewChoices=()=>sprint==='6'?reviewBySprint6[s6tab]:reviewByRole[role];
+REQUIREMENTS_DATA.push(
+ {title:'[FRS-S6-05] Ủy quyền đón trẻ - BBA-181_BBA-169_BBA-182_v0.1.docx · BBA-181',url:'https://docs.google.com/document/d/1IYUi8t5wpcPb8g5IxiuhIL1h2y0KDOD9/edit',stories:[
+  {heading:'6.1 BBA-181: US-001 - Xem danh sách người đón trên Parents App',
+   US:['Là phụ huynh, tôi muốn xem ai đang được đón con tôi và yêu cầu nào đang chờ, để biết người đón nào đã dùng được.'],
+   FR:['FR ID','Yêu cầu chức năng','FR-001','Hệ thống phải hiển thị danh sách người đón đã duyệt và đang chờ của trẻ, kèm trạng thái.','FR-002','Hệ thống phải hiển thị kết quả yêu cầu: Approved, hoặc Rejected kèm lý do.','FR-003','Hệ thống phải hiển thị yêu cầu người đón trong danh sách yêu cầu của phụ huynh, lọc được theo loại Pickup.'],
+   BR:['BR ID','Quy tắc','BR-001','Trạng thái người đón: Pending (chờ centre quyết định), Approved, Rejected, Removed. Parents App hiển thị Approved và Pending; người Rejected và Removed được gợi ý khi thêm lại (SRS Parents App 4.2). Phụ huynh chỉ thấy trẻ được cấp quyền.'],
+   VAL:[]},
+  {heading:'6.2 BBA-181: US-002 - Gửi yêu cầu thêm người đón',
+   US:['Là phụ huynh, tôi muốn thêm người được đón con tôi kèm ảnh và giấy tờ, để centre duyệt và người đó được đón trẻ.'],
+   FR:['FR ID','Yêu cầu chức năng','FR-004','Hệ thống phải cho phụ huynh nhập ảnh, họ tên, quan hệ, số giấy tờ, số điện thoại và tick đồng ý điều khoản, rồi gửi yêu cầu.','FR-005','Hệ thống phải lưu yêu cầu ở trạng thái Pending và thông báo Centre Director, School Admin.','FR-006','Hệ thống phải gợi ý người đã gỡ hoặc bị từ chối để gửi lại thành yêu cầu mới.'],
+   BR:['BR ID','Quy tắc','BR-002','Thông tin người đón: ảnh, họ tên, quan hệ, số NRIC/FIN (Singapore) hoặc MyKad (Malaysia), số điện thoại. Phụ huynh tick đồng ý điều khoản, không ký (SRS Parents App 4.2; Parent App To-Be). Số giấy tờ lưu đầy đủ, hiển thị che còn 4 ký tự cuối (BBA-512).','BR-003','Không giới hạn số người đón. Ủy quyền không có ngày hiệu lực, kéo dài tới khi gỡ. Không có người đón một lần (BR-PAR-026, BR-CHF-041).','BR-004','Mỗi người đón mới cần Centre Director hoặc School Admin duyệt (BR-PAR-027). Người Pending chưa xuất hiện trong danh sách giáo viên dùng và danh sách chọn khi check-out (BR-CHF-038). Việc người Pending có được đón trước khi duyệt theo OQ-01.','BR-005','Người đã gỡ hoặc bị từ chối được thêm lại bằng một yêu cầu mới (BR-CHF-040).'],
+   VAL:['VAL ID','Điều kiện','Phản hồi của hệ thống','VAL-001','Thiếu ảnh, họ tên, quan hệ, số giấy tờ hoặc số điện thoại; số giấy tờ hoặc số điện thoại sai định dạng; chưa tick điều khoản.','Không gửi. Hiển thị lỗi dưới trường cần sửa.']}
+ ]},
+ {title:'[FRS-S6-05] Ủy quyền đón trẻ - BBA-181_BBA-169_BBA-182_v0.1.docx · BBA-182',url:'https://docs.google.com/document/d/1IYUi8t5wpcPb8g5IxiuhIL1h2y0KDOD9/edit',stories:[
+  {heading:'6.5 BBA-182: US-005 - Thu hồi người đón',
+   US:['Là phụ huynh, tôi muốn gỡ một người khỏi danh sách đón ngay lập tức, để người đó không còn đón được con tôi.'],
+   FR:['FR ID','Yêu cầu chức năng','FR-013','Hệ thống phải cho phụ huynh gỡ người đón sau khi xác nhận.','FR-014','Hệ thống phải gỡ người đó khỏi danh sách dùng khi check-out ngay, và thông báo Centre Director, School Admin.'],
+   BR:['BR ID','Quy tắc','BR-011','Phụ huynh gỡ người đón bất cứ lúc nào, không cần duyệt, hiệu lực ngay; centre được thông báo (BR-CHF-039, BR-PAR-028). Người đã gỡ được thêm lại bằng yêu cầu mới (BR-005).'],
+   VAL:[]}
+ ]}
+);
+reviewOverview.push(
+ ['Phụ huynh cần thêm người được đón con và theo dõi kết quả duyệt của centre. Người đón là mục duy nhất trên hồ sơ trẻ cần centre duyệt (BBA-544). Ủy quyền không có ngày hiệu lực, kéo dài tới khi phụ huynh gỡ.',
+  'Parents App: xem danh sách người đón Approved và Pending, xem kết quả yêu cầu (Approved, Rejected kèm lý do), lọc Requests theo Pickup, gửi yêu cầu thêm người đón, thêm lại người đã gỡ hoặc bị từ chối.',
+  'Duyệt / từ chối trên SMS web (BBA-169, đã dựng trên web). Xác minh người đón và ảnh bàn giao khi check-out. Hộp duyệt trên Centre Director App (Phase 2). Người đón một lần, nhận diện khuôn mặt.'],
+ ['Phụ huynh cần gỡ một người khỏi danh sách đón bất cứ lúc nào, có hiệu lực ngay và centre được báo.',
+  'Parents App: gỡ người đón Approved hoặc Pending sau khi xác nhận; gỡ khỏi danh sách giáo viên và danh sách chọn khi check-out ngay; thông báo in-app (web) tới Centre Director và School Admin.',
+  'Duyệt yêu cầu (BBA-169). Xác minh người đón khi check-out.']
+);
+
+const AP_TODAY='14/12/2026', AP_PARENT='Alicia Tan';
+const apCentre={director:'Ms Rachel Goh · Centre Director',admin:'Mr Daniel Koh · School Admin'};
+const apRelations=['Mother','Father','Grandmother','Grandfather','Aunt','Uncle','Older sibling (18+)','Domestic helper','Family friend','Other'];
+const apIdRules={Singapore:{type:'NRIC/FIN',placeholder:'S1234567D',re:/^[STFGM]\d{7}[A-Z]$/i},Malaysia:{type:'MyKad',placeholder:'900101-14-5678',re:/^\d{6}-?\d{2}-?\d{4}$/}};
+const apPhoneRules={Singapore:{code:'+65',placeholder:'9123 4567',re:/^[3689]\d{7}$/,hint:'an 8-digit Singapore number'},Malaysia:{code:'+60',placeholder:'12 345 6789',re:/^1\d{8,9}$/,hint:'a Malaysian mobile number'}};
+const apNow=()=>AP_TODAY+' '+centreTime();
+const apSortKey=t=>{const [d,h='']=String(t).split(' '),[dd,mm,yy]=d.split('/');return yy+mm+dd+h;};
+function apFace(bg,shirt,hair='#3b2a22',skin='#eec3a1'){
+ const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><rect width="120" height="120" fill="'+bg+'"/>'+
+  '<path d="M16 122c3-25 20-38 44-38s41 13 44 38z" fill="'+shirt+'"/><rect x="52" y="66" width="16" height="20" rx="7" fill="'+skin+'"/>'+
+  '<circle cx="60" cy="50" r="23" fill="'+skin+'"/><path d="M36 50c-2-20 10-31 24-31s27 10 24 31c-5-10-13-15-24-15s-19 5-24 15z" fill="'+hair+'"/></svg>';
+ return 'data:image/svg+xml,'+encodeURIComponent(svg);
+}
+let apSerial=100;
+const apPerson=o=>({id:++apSerial,idType:'NRIC/FIN',submittedBy:AP_PARENT,decidedBy:'',decidedAt:'',reason:'',removedBy:'',removedAt:'',previous:null,...o});
+const apData={
+ people:[
+  apPerson({kid:'emma',name:'Lim Siew Hua',relation:'Grandmother',idNo:'S5512378H',phone:'91234567',status:'Approved',submittedAt:'02/12/2026 09:10',decidedBy:apCentre.director,decidedAt:'02/12/2026 14:22',photo:apFace('#fbe3e7','#b31d3a','#c9c9c9')}),
+  apPerson({kid:'emma',name:'Tan Wei Ming',relation:'Uncle',idNo:'S8834561B',phone:'87654321',status:'Pending',submittedAt:'12/12/2026 08:45',photo:apFace('#e1effa','#2f6690','#1f1a17','#e2b48f')}),
+  apPerson({kid:'emma',name:'Ng Mei Fen',relation:'Aunt',idNo:'S8011223C',phone:'90012233',status:'Removed',submittedAt:'20/11/2026 10:02',decidedBy:apCentre.admin,decidedAt:'20/11/2026 15:40',removedBy:AP_PARENT,removedAt:'10/12/2026 19:05',photo:apFace('#e9f5ec','#3d7d58','#4a2f25')}),
+  apPerson({kid:'emma',name:'Lee Kok Wah',relation:'Family friend',idNo:'S7900456K',phone:'97765544',status:'Rejected',submittedAt:'09/12/2026 07:58',decidedBy:apCentre.admin,decidedAt:'11/12/2026 10:15',reason:'Face not clearly visible in the photo.',photo:apFace('#f3eee2','#7a5b2e','#2a2420','#d9a77f')}),
+  apPerson({kid:'mia',name:'Siti Rahmah',relation:'Domestic helper',idNo:'G1234567X',phone:'81239876',status:'Approved',submittedAt:'05/11/2026 08:30',decidedBy:apCentre.director,decidedAt:'05/11/2026 11:02',photo:apFace('#efe7fa','#6a4c93','#2b2228','#c99673')})
+ ],
+ leaves:[
+  {kid:'emma',title:'Leave · 18–19 Dec',detail:'Family trip',status:'Approved',submittedAt:'01/12/2026 20:10'},
+  {kid:'emma',title:'Leave · 24 Dec',detail:'Medical appointment',status:'Pending',submittedAt:'13/12/2026 21:30'},
+  {kid:'mia',title:'Leave · 22 Dec',detail:'Family event',status:'Pending',submittedAt:'12/12/2026 18:40'}
+ ],
+ notices:[
+  {to:'parent',kid:'emma',id:104,title:'Pickup request not approved',text:'Lee Kok Wah · Reason: Face not clearly visible in the photo.',at:'11/12/2026 10:15',read:true},
+  {to:'centre',kid:'emma',id:103,title:'Pickup person removed',text:'Emma Tan · Ng Mei Fen (Aunt)',at:'10/12/2026 19:05'},
+  {to:'centre',kid:'emma',id:102,title:'New pickup request',text:'Emma Tan · Tan Wei Ming (Uncle)',at:'12/12/2026 08:45'}
+ ]
+};
+let apKid=familyChildren.includes(parentId)?parentId:'emma',apView='pickup',apSel=null,apBack='pickup',apFilter='all',apDraft=null,apSheet=null,apPush=null,apFlash=null,pushTimer;
+const apGet=id=>apData.people.find(p=>p.id===Number(id));
+const apFirst=kid=>child(kid).name.split(' ')[0];
+const apCountry=kid=>child(kid).country||'Singapore';
+const apMask=v=>{const s=String(v).replace(/[\s-]/g,'');return '•'.repeat(Math.max(0,s.length-4))+s.slice(-4);};
+const apPhone=(p)=>apPhoneRules[apCountry(p.kid)].code+' '+String(p.phone).replace(/(\d{4})(?=\d)/,'$1 ');
+const apStatusText={Approved:'Approved',Pending:'Pending',Rejected:'Rejected',Removed:'Removed'};
+const apStatus=s=>'<span class="ap-status '+s.toLowerCase()+'">'+apStatusText[s]+'</span>';
+const apImg=(p,size='')=>'<img class="ap-photo '+size+'" alt="Photo of '+escape(p.name)+'" src="'+escape(p.photo)+'">';
+const apUnread=()=>apData.notices.filter(n=>n.to==='parent'&&n.kid===apKid&&!n.read).length;
+function apSuggestions(kid){
+ const active=new Set(apData.people.filter(p=>p.kid===kid&&['Approved','Pending'].includes(p.status)).map(p=>p.idNo.toUpperCase()));
+ const seen=new Set();
+ return apData.people.filter(p=>p.kid===kid&&['Rejected','Removed'].includes(p.status)).reverse()
+  .filter(p=>{const key=p.idNo.toUpperCase();if(active.has(key)||seen.has(key))return false;seen.add(key);return true;});
+}
+function renderChrome(){
+ const s=sprints[sprint],current=sprint==='5'?role:s6tab,label=s.tabs.find(t=>t[0]===current)[1];
+ $('sprint-name').textContent='Sprint '+sprint;
+ $('sprint-desc').textContent=s.desc;
+ $('crumb').innerHTML='Busy Bees Asia · Mobile prototype <span>/</span> <b>Sprint '+sprint+' · '+escape(label)+'</b>';
+ document.querySelectorAll('[data-action=sprint]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.id===sprint)));
+ $('modules').innerHTML=s.tabs.map(([id,text])=>'<button type="button" data-action="module" data-id="'+id+'" aria-pressed="'+(id===current)+'">'+escape(text)+'</button>').join('');
+ $('module-title').textContent=label;
+ document.body.dataset.sprint=sprint;
+}
+function renderSprint6(){
+ $('app').dataset.role='parent';
+ $('app').innerHTML=apFrame(apScreen());
+ $('guide').innerHTML=apSide();
+}
+function apFrame(page){
+ const k=child(apKid),unread=apUnread(),nav=[['home','Home','house'],['messages','Messages','comment'],['requests','Requests','file'],['profile','Profile','person']];
+ const active=['requests','pickup','detail','add'].includes(apView)?'requests':apView;
+ return '<div class="parent-mobile ap-phone"><div class="parent-status"><span>9:41</span><span class="status-island"></span><span>▥ ▰</span></div>'+
+ (apPush?'<button type="button" class="ap-push" data-action="ap-open" data-id="'+apPush.id+'"><span class="ap-push-app">BBA Parents · now</span><b>'+escape(apPush.title)+'</b><span>'+escape(apPush.text)+'</span></button>':'')+
+ '<header class="parent-top"><button type="button" class="parent-identity" data-action="ap-go" data-id="children">'+
+ (k.id==='emma'?parentAsset('avatar'):'<span class="parent-avatar">'+k.name[0]+'</span>')+'<span><b>'+escape(k.name)+' <span class="arrow">⌄</span></b><small>'+escape(k.brand||'Small Wonder')+' Preschool</small></span></button>'+
+ '<button type="button" class="parent-top-icon" data-action="ap-go" data-id="notifications" aria-label="Notifications">'+parentAsset('bell')+(unread?'<span class="count">'+unread+'</span>':'')+'</button>'+
+ '<button type="button" class="parent-top-icon" data-action="ap-go" data-id="profile" aria-label="Settings">'+parentAsset('gear')+'</button></header>'+
+ '<main class="parent-main">'+page+'</main><nav class="parent-bottom" aria-label="Parent App">'+nav.map(([id,label,icon])=>'<button type="button" data-action="ap-go" data-id="'+id+'" class="'+(active===id?'active':'')+'">'+parentAsset(icon)+label+'</button>').join('')+'</nav>'+
+ (apSheet?apSheetHtml():'')+'</div>';
+}
+function apScreen(){
+ if(apView==='requests')return apRequests();
+ if(apView==='detail'&&apGet(apSel))return apDetail(apGet(apSel));
+ if(apView==='add'&&apDraft)return apAddForm();
+ if(apView==='children')return '<div class="parent-page"><h2>My children</h2><p class="ap-lead">Choose a child. You only see children you have access to.</p>'+familyChildren.map(id=>{const c=child(id);
+  return '<button type="button" class="ap-row'+(id===apKid?' current':'')+'" data-action="ap-child" data-id="'+id+'">'+(id==='emma'?'<img class="ap-photo" alt="" src="'+FIGMA_ASSETS.avatar+'">':'<span class="ap-photo ap-initial">'+c.name[0]+'</span>')+'<span><b>'+escape(c.name)+'</b><small>'+escape(classes[c.class].name)+' · '+escape(c.centre||'Tampines')+'</small></span><span class="ap-chev">›</span></button>';}).join('')+'</div>';
+ if(apView==='notifications'){
+  const list=apData.notices.filter(n=>n.to==='parent'&&n.kid===apKid);
+  return '<div class="parent-page"><h2>Notifications</h2>'+(list.length?list.map(n=>'<button type="button" class="ap-row ap-note'+(n.read?'':' unread')+'" data-action="ap-open" data-id="'+n.id+'"><span class="ap-note-icon">🔔</span><span><b>'+escape(n.title)+'</b><small>'+escape(n.text)+'</small><small>'+escape(n.at)+'</small></span></button>').join(''):'<p class="ap-empty-text">No notifications yet.</p>')+'</div>';
+ }
+ if(apView==='home')return '<div class="parent-page"><h2>Good morning, Alicia</h2><p class="ap-lead">Sprint 6 covers Requests › Authorised pickup. Other home content is in Sprint 5.</p>'+apShortcut()+
+  '<button type="button" class="ap-row" data-action="ap-go" data-id="requests"><span class="ap-note-icon">📄</span><span><b>Requests</b><small>Leave and pickup requests for '+escape(apFirst(apKid))+'</small></span><span class="ap-chev">›</span></button></div>';
+ if(['messages','profile'].includes(apView))return '<div class="parent-page"><h2>'+(apView==='messages'?'Messages':'Profile')+'</h2><p class="ap-empty-text">Not part of the Sprint 6 Authorised pickup screens.</p></div>';
+ return apPickupList();
+}
+function apShortcut(){
+ const mine=apData.people.filter(p=>p.kid===apKid),a=mine.filter(p=>p.status==='Approved').length,w=mine.filter(p=>p.status==='Pending').length;
+ return '<button type="button" class="ap-row ap-shortcut" data-action="ap-go" data-id="pickup"><span class="ap-note-icon">🧑‍🤝‍🧑</span><span><b>Authorised pickup</b><small>'+a+' approved · '+w+' waiting for centre</small></span><span class="ap-chev">›</span></button>';
+}
+function apRequests(){
+ const pickups=apData.people.filter(p=>p.kid===apKid).map(p=>({kind:'Pickup',id:p.id,title:'Add '+p.name,sub:p.relation,status:p.status,at:p.submittedAt}));
+ const leaves=apData.leaves.filter(l=>l.kid===apKid).map(l=>({kind:'Leave',title:l.title,sub:l.detail,status:l.status,at:l.submittedAt}));
+ const list=[...pickups,...leaves].filter(r=>apFilter==='all'||r.kind.toLowerCase()===apFilter).sort((a,b)=>apSortKey(b.at).localeCompare(apSortKey(a.at)));
+ return '<div class="parent-page"><div class="ap-title"><h2>Requests</h2><button type="button" class="ap-new" data-action="ap-sheet" data-id="new">+ New</button></div>'+apShortcut()+
+ '<div class="ap-seg" role="group" aria-label="Request type">'+[['all','All'],['leave','Leave'],['pickup','Pickup']].map(([id,label])=>'<button type="button" data-action="ap-filter" data-id="'+id+'" aria-pressed="'+(apFilter===id)+'">'+label+'</button>').join('')+'</div>'+
+ (list.length?list.map(r=>'<button type="button" class="ap-req" data-action="'+(r.kind==='Pickup'?'ap-open':'ap-leave')+'" data-id="'+(r.id||'')+'"><span class="ap-req-top"><span class="ap-type '+r.kind.toLowerCase()+'">'+r.kind+'</span>'+apStatus(r.status)+'</span><b>'+escape(r.title)+'</b><small>'+escape(r.sub)+' · Sent '+escape(r.at)+'</small></button>').join(''):'<p class="ap-empty-text">No requests of this type.</p>')+'</div>';
+}
+function apPersonCard(p){
+ return '<button type="button" class="ap-person'+(apFlash===p.id?' flash':'')+'" data-action="ap-open" data-id="'+p.id+'">'+apImg(p)+'<span><b>'+escape(p.name)+'</b><small>'+escape(p.relation)+' · '+escape(apPhone(p))+'</small></span>'+apStatus(p.status)+'</button>';
+}
+function apPickupList(){
+ const k=child(apKid),mine=apData.people.filter(p=>p.kid===apKid);
+ const approved=mine.filter(p=>p.status==='Approved'),pending=mine.filter(p=>p.status==='Pending');
+ const section=(title,list,note)=>list.length?'<section class="ap-section"><h3 class="ap-h3">'+title+' <span>'+list.length+'</span></h3>'+(note?'<p class="ap-note-text">'+note+'</p>':'')+list.map(apPersonCard).join('')+'</section>':'';
+ return '<div class="parent-page"><button type="button" class="parent-return" data-action="ap-go" data-id="requests">← Requests</button>'+
+ '<h2>Authorised pickup</h2><p class="ap-lead">People who can pick up '+escape(apFirst(apKid))+'. Every new person needs centre approval first.</p>'+
+ (approved.length||pending.length?section('Approved',approved,'')+section('Waiting for centre approval',pending,'Not in the teacher’s pickup list until approved.'):
+  '<div class="ap-empty"><span>🧑‍🤝‍🧑</span><b>No pickup people yet</b><p>Add someone who can pick up '+escape(apFirst(apKid))+' from '+escape(k.centre||'the centre')+'.</p></div>')+
+ '<button type="button" class="btn primary wide" data-action="ap-add">+ Add pickup person</button>'+
+ '<p class="ap-foot">No limit on the number of people. Access stays until you remove it.</p></div>';
+}
+function apDetail(p){
+ const first=apFirst(p.kid),rule=apIdRules[apCountry(p.kid)];
+ const callouts={Approved:['ok','Can pick up '+first+' now. Teachers see this person at check-out.'],Pending:['wait','Waiting for the Centre Director or School Admin. Not in the teacher’s pickup list yet.'],
+  Rejected:['bad','Not approved. Reason: '+p.reason],Removed:['off','Removed. This person can no longer pick up '+first+'.']};
+ const [tone,text]=callouts[p.status];
+ const steps=[['Request sent',p.submittedBy+' · '+p.submittedAt]];
+ if(p.decidedAt)steps.push([p.status==='Rejected'?'Rejected':'Approved',p.decidedBy+' · '+p.decidedAt+(p.reason?' · '+p.reason:'')]);
+ else if(p.status!=='Removed')steps.push(['Centre review','Waiting']);
+ if(p.removedAt)steps.push(['Removed',p.removedBy+' · '+p.removedAt]);
+ const canAgain=['Rejected','Removed'].includes(p.status)&&apSuggestions(p.kid).some(x=>x.id===p.id);
+ return '<div class="parent-page"><button type="button" class="parent-return" data-action="ap-go" data-id="'+apBack+'">← '+(apBack==='requests'?'Requests':apBack==='notifications'?'Notifications':'Authorised pickup')+'</button>'+
+ '<div class="ap-profile">'+apImg(p,'xl')+'<h2>'+escape(p.name)+'</h2><p>'+escape(p.relation)+' of '+escape(first)+'</p>'+apStatus(p.status)+'</div>'+
+ '<p class="ap-callout '+tone+'">'+escape(text)+'</p>'+
+ '<dl class="ap-info"><div><dt>'+rule.type+'</dt><dd>'+apMask(p.idNo)+'</dd></div><div><dt>Phone</dt><dd>'+escape(apPhone(p))+'</dd></div><div><dt>Child</dt><dd>'+escape(child(p.kid).name)+'</dd></div></dl>'+
+ '<section class="ap-timeline"><h3 class="ap-h3">Request</h3><ol>'+steps.map(([a,b])=>'<li><b>'+escape(a)+'</b><small>'+escape(b)+'</small></li>').join('')+'</ol></section>'+
+ (['Approved','Pending'].includes(p.status)?'<button type="button" class="btn ap-danger wide" data-action="ap-sheet" data-id="remove">'+(p.status==='Pending'?'Remove request':'Remove from pickup list')+'</button>':'')+
+ (canAgain?'<button type="button" class="btn primary wide" data-action="ap-readd" data-id="'+p.id+'">Add again</button>':'')+'</div>';
+}
+function apAddForm(){
+ const d=apDraft,k=child(apKid),country=apCountry(apKid),rule=apIdRules[country],ph=apPhoneRules[country],sugg=apSuggestions(apKid);
+ const err=n=>'<small class="ap-err" data-err="'+n+'" role="alert">'+escape(d.errors[n]||'')+'</small>';
+ const inv=n=>d.errors[n]?' aria-invalid="true"':'';
+ return '<div class="parent-page ap-form"><button type="button" class="parent-return" data-action="ap-go" data-id="pickup">← Authorised pickup</button>'+
+ '<h2>Add pickup person</h2><p class="ap-lead">For '+escape(k.name)+' · '+escape(k.centre||'Tampines')+'. The centre reviews every new person.</p>'+
+ (sugg.length?'<section class="ap-section"><h3 class="ap-h3">Add someone again</h3><div class="ap-suggest">'+sugg.map(p=>'<button type="button" data-action="ap-prefill" data-id="'+p.id+'" aria-pressed="'+(d.previous===p.id)+'">'+apImg(p)+'<span><b>'+escape(p.name)+'</b><small>'+escape(p.relation)+' · '+p.status+'</small></span></button>').join('')+'</div></section>':'')+
+ (d.previous?'<p class="ap-callout wait">Filled from your earlier request. Check the details, then send it as a new request.</p>':'')+
+ '<form id="ap-form" class="ap-fields" novalidate onsubmit="return false">'+
+ '<div class="ap-photo-pick'+(d.errors.photo?' invalid':'')+'">'+(d.photo?'<img class="ap-photo lg" alt="Selected photo" src="'+escape(d.photo)+'">':'<span class="ap-photo lg ap-photo-empty" aria-hidden="true">📷</span>')+
+ '<div><b>Photo <i>*</i></b><small>A clear photo of the face</small><div class="ap-photo-actions"><label class="ap-chip">Take photo<input type="file" accept="image/*" capture="user" name="ap-photo"></label><label class="ap-chip">Choose<input type="file" accept="image/*" name="ap-photo"></label><button type="button" class="ap-chip" data-action="ap-sample-photo">Sample</button></div></div></div>'+err('photo')+
+ '<label class="ap-field"><span>Full name <i>*</i></span><input name="ap-name" autocomplete="off" value="'+escape(d.name)+'" placeholder="As shown on ID"'+inv('name')+'></label>'+err('name')+
+ '<label class="ap-field"><span>Relationship to '+escape(apFirst(apKid))+' <i>*</i></span><select name="ap-relation"'+inv('relation')+'><option value="">Choose</option>'+apRelations.map(r=>'<option'+(d.relation===r?' selected':'')+'>'+r+'</option>').join('')+'</select></label>'+err('relation')+
+ '<label class="ap-field"><span>'+rule.type+' number <i>*</i></span><input name="ap-id" autocomplete="off" value="'+escape(d.idNo)+'" placeholder="'+rule.placeholder+'"'+inv('idNo')+'><small>Only the last 4 characters are shown after saving.</small></label>'+err('idNo')+
+ '<label class="ap-field"><span>Phone number <i>*</i></span><span class="ap-phone-in"><span>'+ph.code+'</span><input name="ap-phone" type="tel" inputmode="tel" value="'+escape(d.phone)+'" placeholder="'+ph.placeholder+'"'+inv('phone')+'></span></label>'+err('phone')+
+ '<label class="ap-terms'+(d.errors.terms?' invalid':'')+'"><input type="checkbox" name="ap-terms"'+(d.terms?' checked':'')+'><span>I authorise this person to pick up '+escape(apFirst(apKid))+' and agree to the <button type="button" class="ap-link" data-action="ap-sheet" data-id="terms">pickup terms</button>.</span></label>'+err('terms')+
+ '</form><button type="button" class="btn primary wide" data-action="ap-submit">Send for approval</button></div>';
+}
+function apSheetHtml(){
+ const s=apSheet;let body='',label='';
+ if(s.kind==='remove'){
+  const p=apGet(apSel),first=apFirst(p.kid);label='Confirm removal';
+  body='<h3>'+(p.status==='Pending'?'Remove request for ':'Remove ')+escape(p.name)+'?</h3><p>'+(p.status==='Pending'?'The centre will no longer see this request.':escape(p.name)+' will no longer be able to pick up '+escape(first)+'. This takes effect immediately and the centre will be notified.')+' You can add this person again later with a new request.</p>'+
+  '<div class="ap-sheet-actions"><button type="button" class="btn" data-action="ap-sheet-close">Cancel</button><button type="button" class="btn ap-danger-solid" data-action="ap-remove" data-id="'+p.id+'">Remove</button></div>';
+ }else if(s.kind==='new'){
+  label='New request';
+  body='<h3>New request</h3><button type="button" class="ap-row" data-action="ap-leave-new"><span class="ap-note-icon">🗓️</span><span><b>Leave</b><small>Tell the centre your child will be absent</small></span><span class="ap-chev">›</span></button>'+
+  '<button type="button" class="ap-row" data-action="ap-add"><span class="ap-note-icon">🧑‍🤝‍🧑</span><span><b>Authorised pickup person</b><small>Add someone who can pick up '+escape(apFirst(apKid))+'</small></span><span class="ap-chev">›</span></button>'+
+  '<button type="button" class="btn wide" data-action="ap-sheet-close">Cancel</button>';
+ }else{
+  label='Pickup terms';
+  body='<h3>Pickup terms</h3><p class="ap-callout wait">Draft wording. Final text pending BBA (OQ-04).</p><ul class="ap-terms-list"><li>I am a guardian of this child and can nominate pickup people.</li><li>The details and photo I provide are correct.</li><li>The centre may refuse to release my child if the person cannot be verified.</li><li>I will remove this person when they should no longer pick up my child.</li></ul><button type="button" class="btn primary wide" data-action="ap-sheet-close">Close</button>';
+ }
+ return '<div class="ap-sheet-backdrop" data-action="ap-sheet-close"></div><div class="ap-sheet" role="dialog" aria-modal="true" aria-label="'+label+'"><span class="ap-grab" aria-hidden="true"></span>'+body+'</div>';
+}
+function apSide(){
+ const k=child(apKid),step={pickup:0,requests:0,detail:apGet(apSel)&&['Approved','Pending'].includes(apGet(apSel).status)?3:0,add:1}[apView]??-1;
+ const steps=['Mở <b>Requests › Authorised pickup</b>: xem người đón Approved và Pending; lọc Requests theo Pickup (US-001).',
+  'Chọn <b>+ Add pickup person</b>: ảnh, họ tên, quan hệ, NRIC/FIN, điện thoại, tick điều khoản. Thêm lại người đã gỡ / bị từ chối từ gợi ý (US-002).',
+  'Dùng khung <b>Mô phỏng centre</b> để duyệt / từ chối. Phụ huynh nhận push + in-app và xem kết quả (FR-002).',
+  'Mở một người đón và chọn <b>Remove</b>: xác nhận, hiệu lực ngay, centre được báo (US-005).'];
+ const pending=apData.people.filter(p=>p.status==='Pending'&&familyChildren.includes(p.kid));
+ const approved=apData.people.filter(p=>p.kid===apKid&&p.status==='Approved');
+ const log=apData.notices.slice().sort((a,b)=>apSortKey(b.at).localeCompare(apSortKey(a.at))).slice(0,5);
+ return '<section class="card"><p class="label">BBA-181 · BBA-182</p><h2>Ủy quyền đón trẻ</h2><ol class="ap-steps">'+steps.map((s,i)=>'<li'+(i===step?' class="now"':'')+'>'+s+'</li>').join('')+'</ol></section>'+
+ '<section class="card ap-sim"><p class="label">Mô phỏng centre · SMS web</p><h3>Yêu cầu chờ duyệt</h3><p class="muted">Màn duyệt thuộc BBA-169 (đã dựng trên web). Khung này chỉ để chạy luồng trên app.</p>'+
+ (pending.length?pending.map(p=>'<div class="ap-sim-row">'+apImg(p,'sm')+'<span><b>'+escape(p.name)+'</b><small>'+escape(p.relation)+' · '+escape(child(p.kid).name)+'</small></span><span class="ap-sim-actions"><button type="button" class="btn" data-action="ap-approve" data-id="'+p.id+'">Duyệt</button><button type="button" class="btn ap-danger" data-action="ap-reject" data-id="'+p.id+'">Từ chối</button></span></div>').join(''):'<p class="muted">Không có yêu cầu chờ duyệt.</p>')+'</section>'+
+ '<section class="card"><p class="label">Giáo viên & check-out thấy</p><h3>'+escape(k.name)+'</h3>'+
+ (approved.length?approved.map(p=>'<div class="ap-sim-row">'+apImg(p,'sm')+'<span><b>'+escape(p.name)+'</b><small>'+escape(p.relation)+'</small></span></div>').join(''):'<p class="muted">Chưa có người đón Approved.</p>')+
+ '<p class="muted small">Chỉ người Approved (BR-004). Pending, Rejected, Removed không hiển thị.</p></section>'+
+ '<section class="card"><p class="label">Thông báo đã gửi</p>'+log.map(n=>'<div class="ap-log"><span class="ap-log-to '+n.to+'">'+(n.to==='centre'?'CD · SA · In-app web':'Phụ huynh · Push + in-app')+'</span><b>'+escape(n.title)+'</b><small>'+escape(n.text)+' · '+escape(n.at)+'</small></div>').join('')+'</section>';
+}
+function apSyncDraft(){
+ const f=$('ap-form');if(!f||!apDraft)return;
+ apDraft.name=f.elements['ap-name'].value;apDraft.relation=f.elements['ap-relation'].value;apDraft.idNo=f.elements['ap-id'].value;
+ apDraft.phone=f.elements['ap-phone'].value;apDraft.terms=f.elements['ap-terms'].checked;
+}
+function apValidate(d,kid){
+ const country=apCountry(kid),rule=apIdRules[country],ph=apPhoneRules[country],e={};
+ const idNo=d.idNo.replace(/[\s-]/g,''),phone=d.phone.replace(/[\s-]/g,'').replace(/^\+?(65|60)/,'');
+ if(!d.photo)e.photo='Add a photo of this person.';
+ if(!d.name.trim())e.name='Enter the full name.';
+ if(!d.relation)e.relation='Choose the relationship.';
+ if(!idNo)e.idNo='Enter the '+rule.type+' number.';else if(!rule.re.test(idNo))e.idNo='Check the '+rule.type+' number, e.g. '+rule.placeholder+'.';
+ if(!phone)e.phone='Enter the phone number.';else if(!ph.re.test(phone))e.phone='Enter '+ph.hint+'.';
+ if(!d.terms)e.terms='Tick to agree to the pickup terms.';
+ return e;
+}
+const apNewDraft=(from=null)=>({name:from?.name||'',relation:from?.relation||'',idNo:from?.idNo||'',phone:from?.phone||'',photo:from?.photo||'',terms:false,previous:from?.id||null,errors:{}});
+function apGo(view){apView=view;apSheet=null;apFlash=null;if(view!=='add')apDraft=null;if(view==='notifications')apData.notices.forEach(n=>{if(n.to==='parent'&&n.kid===apKid)n.read=true;});render();}
+function apSubmit(){
+ apSyncDraft();const d=apDraft,k=child(apKid);
+ d.errors=apValidate(d,apKid);
+ if(Object.keys(d.errors).length){render();const first=$('app').querySelector('.ap-err:not(:empty)');first?.scrollIntoView({block:'center',behavior:'smooth'});return;}
+ const p=apPerson({kid:apKid,name:d.name.trim().replace(/\s+/g,' '),relation:d.relation,idType:apIdRules[apCountry(apKid)].type,idNo:d.idNo.replace(/\s/g,'').toUpperCase(),phone:d.phone.replace(/[\s-]/g,'').replace(/^\+?(65|60)/,''),photo:d.photo,status:'Pending',submittedAt:apNow(),previous:d.previous,terms:true});
+ apData.people.push(p);
+ apData.notices.push({to:'centre',kid:apKid,id:p.id,title:'New pickup request',text:k.name+' · '+p.name+' ('+p.relation+')',at:p.submittedAt});
+ apDraft=null;apView='pickup';apFlash=p.id;render();showToast('Request sent. The centre will review '+p.name+'.');
+}
+function apDecide(id,approve,reason=''){
+ const p=apGet(id);
+ if(!p||p.status!=='Pending'){showToast('Yêu cầu không còn Pending · trạng thái hiện tại: '+(p?.status||'—'));render();return;}
+ p.status=approve?'Approved':'Rejected';p.decidedBy=apCentre.director;p.decidedAt=apNow();p.reason=reason;
+ const title=approve?'Pickup request approved':'Pickup request not approved';
+ const text=approve?p.name+' can now pick up '+apFirst(p.kid)+'.':p.name+' · Reason: '+reason;
+ apData.notices.push({to:'parent',kid:p.kid,id:p.id,title,text,at:p.decidedAt,read:false});
+ apPush={id:p.id,title,text};clearTimeout(pushTimer);
+ pushTimer=setTimeout(()=>{apPush=null;if(sprint==='6')render();},6000);
+ render();
+}
+function apAction(action,id){
+ switch(action){
+  case 'ap-go':apGo(id);break;
+  case 'ap-child':apKid=id;apGo('pickup');break;
+  case 'ap-filter':apFilter=id;render();break;
+  case 'ap-open':{
+   const p=apGet(id);if(!p)break;
+   if(p.kid!==apKid)apKid=p.kid;
+   apBack=['requests','notifications'].includes(apView)?apView:'pickup';apSel=p.id;apView='detail';apSheet=null;apPush=null;
+   apData.notices.forEach(n=>{if(n.to==='parent'&&n.id===p.id)n.read=true;});render();break;}
+  case 'ap-leave':showToast('Leave requests are outside FRS-S6-05.');break;
+  case 'ap-leave-new':apSheet=null;render();showToast('Leave request is outside FRS-S6-05.');break;
+  case 'ap-add':apDraft=apNewDraft();apView='add';apSheet=null;render();break;
+  case 'ap-readd':{const p=apGet(id);apKid=p.kid;apDraft=apNewDraft(p);apView='add';render();break;}
+  case 'ap-prefill':{apSyncDraft();const p=apGet(id);apDraft=apDraft.previous===p.id?apNewDraft():apNewDraft(p);render();break;}
+  case 'ap-sample-photo':apSyncDraft();apDraft.photo=apFace('#fff1d6','#c0612b','#2c211c');delete apDraft.errors.photo;render();break;
+  case 'ap-submit':apSubmit();break;
+  case 'ap-sheet':apSyncDraft();apSheet={kind:id};render();break;
+  case 'ap-sheet-close':apSheet=null;render();break;
+  case 'ap-remove':{
+   const p=apGet(id);apSheet=null;
+   if(!p||!['Approved','Pending'].includes(p.status)){render();break;}
+   p.status='Removed';p.removedBy=AP_PARENT;p.removedAt=apNow();
+   apData.notices.push({to:'centre',kid:p.kid,id:p.id,title:'Pickup person removed',text:child(p.kid).name+' · '+p.name+' ('+p.relation+')',at:p.removedAt});
+   apView='pickup';render();showToast(p.name+' was removed. This takes effect now.');break;}
+  case 'ap-approve':apDecide(id,true);break;
+  case 'ap-reject':{
+   const p=apGet(id);if(!p)break;
+   dialog('Từ chối yêu cầu · '+p.name,'<p class="muted">Mô phỏng SMS web (BBA-169). Lý do được gửi cho phụ huynh.</p>'+field('Lý do từ chối *','<textarea name="reason" rows="3">Face not clearly visible in the photo.</textarea>'),'Từ chối',data=>{
+    const reason=String(data.get('reason')||'').trim();
+    if(!reason)throw Error('Nhập lý do từ chối.');
+    apDecide(id,false,reason);
+   });break;}
+ }
+}
+document.addEventListener('input',e=>{
+ const f=e.target;
+ if(sprint!=='6'||!apDraft||!f.name?.startsWith('ap-')||f.type==='file')return;
+ apSyncDraft();
+ const key={'ap-name':'name','ap-relation':'relation','ap-id':'idNo','ap-phone':'phone','ap-terms':'terms'}[f.name];
+ if(key&&apDraft.errors[key]){delete apDraft.errors[key];const el=$('app').querySelector('[data-err="'+key+'"]');if(el)el.textContent='';f.removeAttribute('aria-invalid');f.closest('.ap-terms')?.classList.remove('invalid');}
+});
+document.addEventListener('change',async e=>{
+ const f=e.target;
+ if(sprint!=='6'||!apDraft)return;
+ if(f.name==='ap-terms'||f.name==='ap-relation'){f.dispatchEvent(new Event('input',{bubbles:true}));return;}
+ if(f.name==='ap-photo'&&f.files?.[0]){
+  apSyncDraft();const d=apDraft;
+  try{const photo=await readImage(f.files[0]);if(apDraft===d){d.photo=photo;delete d.errors.photo;render();}}
+  catch(err){if(apDraft===d){d.errors.photo=err.message;render();}}
+ }
+});
+
 render();
 </script></body></html>
