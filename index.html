@@ -402,7 +402,7 @@ function gateForm(){
  (Number(d.temp)>THRESHOLD?'Trên ngưỡng '+tempText(THRESHOLD)+' · Sẽ thông báo khi lưu.':'')+'</p></section>'+
  (d.kind==='out'?'<section class="card"><h3>Người đón đã được duyệt <span aria-hidden="true">*</span></h3>'+
   (eligible.length?eligible.map(g=>'<label class="row"><input class="check" type="radio" name="pickup" value="'+g.id+'" '+(d.pickup===g.id?'checked':'')+'>'+
-   avatar(g.name,true)+'<span><b>'+escape(g.name)+'</b><br><small>'+escape(g.relation)+' · Đã duyệt</small></span></label>').join(''):empty('Chưa có người đón nào được duyệt.'))+
+   (familyChildren.includes(d.kid)?apImg(g,'sm'):avatar(g.name,true))+'<span><b>'+escape(g.name)+'</b><br><small>'+escape(g.relation)+' · Đã duyệt</small></span></label>').join(''):empty('Chưa có người đón nào được duyệt.'))+
   btn('Người đến đón chưa có trong danh sách','unlisted','','plain')+
   (d.unlisted?message('Tạm dừng check-out. Centre liên hệ phụ huynh để bổ sung người đón và duyệt trước khi giao trẻ.','warn'):'')+'</section>':'')+
  '<section class="card"><div class="row between"><h3>Ảnh bàn giao <span aria-hidden="true">*</span></h3>'+pill(d.photo?'Đã có ảnh':'Chưa có ảnh',d.photo?'':'amber')+'</div>'+
@@ -585,7 +585,7 @@ function temperatureError(value){
 }
 function saveGate(){
  const d=gateDraft;if(!d)return;
- const eligible=pickupByChild[d.kid]??[];
+ const eligible=apEligible(d.kid);
  const pickup=d.kind==='out'?eligible.find(p=>p.id===d.pickup):null;
  const failure=temperatureError(d.temp)||(d.kind==='out'&&!pickup?'Chọn người đón đã được duyệt trước khi lưu.':'')||
   (!d.photo?'Chụp ảnh bàn giao trước khi lưu.':'');
@@ -636,7 +636,7 @@ const renderReviewComments=(()=>{
    return node;
  };
  async function request(payload){
-   const response=await fetch('/api/feedback',payload?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)}:{cache:'no-store'});
+   const response=await fetch(location.pathname==='/parents.html'?'/mobile-feedback':'/api/feedback',payload?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)}:{cache:'no-store'});
    const data=await response.json();
    if(!response.ok)throw Error(data.error||'Không thể tải hoặc lưu góp ý.');
    return data;
@@ -805,7 +805,7 @@ function renderRequirements(){
  $('review-subtitle').textContent=d.title;
  const titles=['BBA-148','BBA-149','BBA-150','BBA-151','BBA-146','BBA-145','BBA-181','BBA-182'];
  const tabs='<nav class="review-tabs" aria-label="Tài liệu yêu cầu">'+choices.map(i=>'<button type="button" class="btn" data-action="review-doc" data-id="'+i+'" aria-pressed="'+(i===reviewIndex)+'">'+titles[i]+'</button>').join('')+'</nav>';
- const stories=d.stories.map(s=>'<section class="review-story" data-story="'+escape(s.heading)+'"><h3>'+escape(s.heading)+'</h3>'+['US','FR','BR','VAL'].map(key=>s[key].length?'<div class="review-group"><b>'+key+'</b>'+s[key].map(line=>'<p>'+escape(line).replace(/\u000b/g,'<br>')+'</p>').join('')+'</div>':'').join('')+'</section>').join('');
+ const stories=d.stories.map(s=>'<section class="review-story" data-story="'+escape(s.heading)+'"><h3>'+escape(s.heading)+'</h3>'+['US','FR','BR','VAL','AC'].map(key=>s[key]?.length?'<div class="review-group"><b>'+key+'</b>'+s[key].map(line=>'<p>'+escape(line).replace(/\u000b/g,'<br>')+'</p>').join('')+'</div>':'').join('')+'</section>').join('');
  $('review-body').innerHTML=tabs+'<div class="review-content"><a class="review-source" href="'+escape(d.url)+'" target="_blank" rel="noopener noreferrer">Open original document ↗</a>'+renderReviewOverview(reviewOverview[reviewIndex])+stories+'</div>';
  renderReviewComments('mobi-'+titles[reviewIndex].slice(4));
 }
@@ -908,7 +908,7 @@ document.addEventListener('change',async e=>{
  }
 });
 /* ===== Sprint switch + Sprint 6 · Authorised pickup (FRS-S6-05 · BBA-181, BBA-182) ===== */
-let sprint=localStorage.getItem('bba-sprint')==='5'?'5':'6';
+let sprint=new URLSearchParams(location.search).has('pickup')?'6':localStorage.getItem('bba-sprint')==='5'?'5':'6';
 let s6tab='pickup';
 const sprints={
  '5':{desc:'Màn hình mobile theo FRS Sprint 5. Mỗi tab mở ứng dụng của vai trò tương ứng.',tabs:[['teacher','Ghi sinh hoạt · Teacher App'],['parent','Theo dõi con · Parent App'],['gate','Điểm danh tại cổng · Kiosk']]},
@@ -916,27 +916,7 @@ const sprints={
 };
 const reviewBySprint6={pickup:[6,7]};
 const reviewChoices=()=>sprint==='6'?reviewBySprint6[s6tab]:reviewByRole[role];
-REQUIREMENTS_DATA.push(
- {title:'[FRS-S6-05] Ủy quyền đón trẻ - BBA-181_BBA-169_BBA-182_v0.1.docx · BBA-181',url:'https://docs.google.com/document/d/1IYUi8t5wpcPb8g5IxiuhIL1h2y0KDOD9/edit',stories:[
-  {heading:'6.1 BBA-181: US-001 - Xem danh sách người đón trên Parents App',
-   US:['Là phụ huynh, tôi muốn xem ai đang được đón con tôi và yêu cầu nào đang chờ, để biết người đón nào đã dùng được.'],
-   FR:['FR ID','Yêu cầu chức năng','FR-001','Hệ thống phải hiển thị danh sách người đón đã duyệt và đang chờ của trẻ, kèm trạng thái.','FR-002','Hệ thống phải hiển thị kết quả yêu cầu: Approved, hoặc Rejected kèm lý do.','FR-003','Hệ thống phải hiển thị yêu cầu người đón trong danh sách yêu cầu của phụ huynh, lọc được theo loại Pickup.'],
-   BR:['BR ID','Quy tắc','BR-001','Trạng thái người đón: Pending (chờ centre quyết định), Approved, Rejected, Removed. Parents App hiển thị Approved và Pending; người Rejected và Removed được gợi ý khi thêm lại (SRS Parents App 4.2). Phụ huynh chỉ thấy trẻ được cấp quyền.'],
-   VAL:[]},
-  {heading:'6.2 BBA-181: US-002 - Gửi yêu cầu thêm người đón',
-   US:['Là phụ huynh, tôi muốn thêm người được đón con tôi kèm ảnh và giấy tờ, để centre duyệt và người đó được đón trẻ.'],
-   FR:['FR ID','Yêu cầu chức năng','FR-004','Hệ thống phải cho phụ huynh nhập ảnh, họ tên, quan hệ, số giấy tờ, số điện thoại và tick đồng ý điều khoản, rồi gửi yêu cầu.','FR-005','Hệ thống phải lưu yêu cầu ở trạng thái Pending và thông báo Centre Director, School Admin.','FR-006','Hệ thống phải gợi ý người đã gỡ hoặc bị từ chối để gửi lại thành yêu cầu mới.'],
-   BR:['BR ID','Quy tắc','BR-002','Thông tin người đón: ảnh, họ tên, quan hệ, số NRIC/FIN (Singapore) hoặc MyKad (Malaysia), số điện thoại. Phụ huynh tick đồng ý điều khoản, không ký (SRS Parents App 4.2; Parent App To-Be). Số giấy tờ lưu đầy đủ, hiển thị che còn 4 ký tự cuối (BBA-512).','BR-003','Không giới hạn số người đón. Ủy quyền không có ngày hiệu lực, kéo dài tới khi gỡ. Không có người đón một lần (BR-PAR-026, BR-CHF-041).','BR-004','Mỗi người đón mới cần Centre Director hoặc School Admin duyệt (BR-PAR-027). Người Pending chưa xuất hiện trong danh sách giáo viên dùng và danh sách chọn khi check-out (BR-CHF-038). Việc người Pending có được đón trước khi duyệt theo OQ-01.','BR-005','Người đã gỡ hoặc bị từ chối được thêm lại bằng một yêu cầu mới (BR-CHF-040).'],
-   VAL:['VAL ID','Điều kiện','Phản hồi của hệ thống','VAL-001','Thiếu ảnh, họ tên, quan hệ, số giấy tờ hoặc số điện thoại; số giấy tờ hoặc số điện thoại sai định dạng; chưa tick điều khoản.','Không gửi. Hiển thị lỗi dưới trường cần sửa.']}
- ]},
- {title:'[FRS-S6-05] Ủy quyền đón trẻ - BBA-181_BBA-169_BBA-182_v0.1.docx · BBA-182',url:'https://docs.google.com/document/d/1IYUi8t5wpcPb8g5IxiuhIL1h2y0KDOD9/edit',stories:[
-  {heading:'6.5 BBA-182: US-005 - Thu hồi người đón',
-   US:['Là phụ huynh, tôi muốn gỡ một người khỏi danh sách đón ngay lập tức, để người đó không còn đón được con tôi.'],
-   FR:['FR ID','Yêu cầu chức năng','FR-013','Hệ thống phải cho phụ huynh gỡ người đón sau khi xác nhận.','FR-014','Hệ thống phải gỡ người đó khỏi danh sách dùng khi check-out ngay, và thông báo Centre Director, School Admin.'],
-   BR:['BR ID','Quy tắc','BR-011','Phụ huynh gỡ người đón bất cứ lúc nào, không cần duyệt, hiệu lực ngay; centre được thông báo (BR-CHF-039, BR-PAR-028). Người đã gỡ được thêm lại bằng yêu cầu mới (BR-005).'],
-   VAL:[]}
- ]}
-);
+REQUIREMENTS_DATA.push({"title":"[FRS-S6-05] Ủy quyền đón trẻ · BBA-181 / BBA-169 / BBA-182","url":"https://docs.google.com/document/d/1qBXMiYDNtloipcjhTqIebutB92tyv4cq/edit#heading=h.45gbgs488y6f","overview":["Người đón trẻ là mục duy nhất trên hồ sơ trẻ cần centre duyệt (BBA-544). Phụ huynh thêm người đón trong Parents App từ Requests hoặc từ hồ sơ trẻ, mỗi yêu cầu cho một trẻ (BBA-181). Centre Director hoặc School Admin duyệt hoặc từ chối trên SMS web (BBA-169). Chỉ người đã duyệt xuất hiện trong danh sách giáo viên dùng và danh sách chọn khi check-out (BR-ATT-005). Phụ huynh gỡ người đón bất cứ lúc nào, có hiệu lực ngay và centre được báo (BBA-182).","Parents App: xem danh sách người đón và trạng thái, gửi yêu cầu thêm người đón từ Requests hoặc hồ sơ trẻ, thêm lại người đã gỡ / bị từ chối, xem kết quả, gỡ người đón (BBA-181, BBA-182). SMS web: danh sách yêu cầu, tìm, lọc, sắp xếp, duyệt, từ chối có lý do, duyệt hàng loạt, thêm, sửa, xoá người đón thay phụ huynh, danh sách người đón đã duyệt trên hồ sơ trẻ, lịch sử, xuất theo lớp; thông báo (BBA-169).","Xác minh người đón khi check-out. Ghi nhận bàn giao và ảnh bàn giao. Hộp duyệt trên Centre Director App (Phase 2). Người đón một lần, nhận diện khuôn mặt (ngoài Phase 1). Cấu hình luồng duyệt chung. Quan hệ phụ huynh – trẻ và quyền theo cặp."],"stories":[{"heading":"6.1 BBA-181: US-001 - Parents App: Xem danh sách người đón","US":["Là phụ huynh, tôi muốn xem ai đang được đón con tôi và yêu cầu nào đang chờ, để biết người đón nào đã dùng được."],"FR":["FR ID","Yêu cầu chức năng","FR-001","Hệ thống phải hiển thị danh sách người đón đã duyệt và đang chờ của trẻ, kèm trạng thái.","FR-002","Hệ thống phải hiển thị kết quả yêu cầu: Approved, hoặc Rejected kèm lý do.","FR-003","Hệ thống phải hiển thị yêu cầu người đón trong danh sách yêu cầu của phụ huynh, lọc được theo loại Pickup."],"BR":["BR ID","Quy tắc","BR-001","Trạng thái người đón: Pending (chờ centre quyết định), Approved, Rejected, Removed. Parents App hiển thị Approved và Pending; người Rejected và Removed được gợi ý khi thêm lại (SRS Parents App 4.2). Phụ huynh chỉ thấy trẻ được cấp quyền. Danh sách gồm cả người đón do centre thêm trên SMS web (US-005)."],"VAL":["Không có."],"AC":["AC ID","Given","When","Then","Quy tắc liên quan","AC-001","Trẻ Emma có bà Lim Approved, ông Tan Pending, cô Ng Removed.","Phụ huynh mở Authorised pickup của Emma.","Danh sách có bà Lim (Approved) và ông Tan (Pending); không có cô Ng.","FR-001, BR-001, DATA-001","AC-002","Yêu cầu của ông Tan bị từ chối với lý do \"Ảnh không rõ mặt\".","Phụ huynh mở yêu cầu.","Trạng thái Rejected, lý do, người quyết định và thời điểm hiển thị.","FR-002","AC-003","Phụ huynh có một yêu cầu nghỉ phép và một yêu cầu người đón.","Lọc Requests theo Pickup.","Chỉ yêu cầu người đón hiển thị.","FR-003"]},{"heading":"6.2 BBA-181: US-002 - Parents App: Gửi yêu cầu thêm người đón","US":["Là phụ huynh, tôi muốn thêm người được đón con tôi kèm ảnh và giấy tờ, để centre duyệt và người đó được đón trẻ."],"FR":["FR ID","Yêu cầu chức năng","FR-004","Hệ thống phải cho phụ huynh thêm người đón từ Requests và từ hồ sơ trẻ.","FR-005","Hệ thống phải cho phụ huynh nhập ảnh, họ tên, quan hệ, số giấy tờ, số điện thoại và tick đồng ý điều khoản, rồi gửi yêu cầu.","FR-006","Hệ thống phải lưu yêu cầu ở trạng thái Pending và thông báo Centre Director, School Admin.","FR-007","Hệ thống phải gợi ý người đã gỡ hoặc bị từ chối để gửi lại thành yêu cầu mới."],"BR":["BR ID","Quy tắc","BR-002","Mỗi yêu cầu người đón gắn với một trẻ. Phụ huynh có nhiều trẻ dùng chung một người đón phải gửi yêu cầu riêng cho từng trẻ. Thêm từ hồ sơ trẻ thì trẻ đó được chọn sẵn; thêm từ Requests thì phụ huynh chọn một trẻ.","BR-003","Thông tin người đón: ảnh, họ tên, quan hệ, số NRIC/FIN (Singapore) hoặc MyKad (Malaysia), số điện thoại. Phụ huynh tick đồng ý điều khoản, không ký (SRS Parents App 4.2; Parent App To-Be). Số giấy tờ lưu đầy đủ, hiển thị che còn 4 ký tự cuối (BBA-512).","BR-004","Không giới hạn số người đón. Ủy quyền không có ngày hiệu lực, kéo dài tới khi gỡ. Không có người đón một lần (BR-PAR-026, BR-CHF-041).","BR-005","Mỗi người đón mới do phụ huynh gửi cần Centre Director hoặc School Admin duyệt (BR-PAR-027). Người Pending chưa xuất hiện trong danh sách giáo viên dùng và danh sách chọn khi check-out (BR-CHF-038).","BR-006","Người đã gỡ hoặc bị từ chối được thêm lại bằng một yêu cầu mới (BR-CHF-040).","BR-007","Một trẻ không có hai người đón Pending hoặc Approved cùng số giấy tờ. Quy tắc áp dụng cho cả Parents App và SMS web."],"VAL":["VAL ID","Điều kiện","Phản hồi của hệ thống","VAL-001","Chưa chọn trẻ; thiếu ảnh, họ tên, quan hệ, số giấy tờ hoặc số điện thoại; số giấy tờ hoặc số điện thoại sai định dạng; chưa tick điều khoản; số giấy tờ trùng người đón Pending hoặc Approved của trẻ (BR-007).","Không gửi. Hiển thị lỗi dưới trường cần sửa; với số giấy tờ trùng, hiển thị \"Người này đã có trong danh sách người đón của trẻ.\""],"AC":["AC ID","Given","When","Then","Quy tắc liên quan","AC-004","Phụ huynh của Emma, centre Singapore.","Nhập đủ ảnh, họ tên, quan hệ, NRIC, điện thoại, tick điều khoản và gửi.","Yêu cầu Pending hiển thị trong danh sách; Centre Director và School Admin nhận thông báo in-app trên web.","FR-005, FR-006, BR-003, DATA-002","AC-005","Như AC-004.","Gửi mà chưa tick điều khoản.","Không gửi; lỗi hiển thị dưới ô điều khoản.","VAL-001","AC-006","Emma đã có 5 người Approved.","Gửi người thứ 6.","Yêu cầu được nhận, không có giới hạn số người.","BR-004","AC-007","Ông Tan bị từ chối.","Chọn ông Tan trong danh sách gợi ý và gửi lại.","Một yêu cầu mới Pending được tạo; yêu cầu cũ giữ trạng thái Rejected.","FR-007, BR-006","AC-008","Ông Tan đang Pending.","Giáo viên mở danh sách người đón của Emma.","Ông Tan không có trong danh sách.","BR-005","AC-009","Phụ huynh đang xem hồ sơ của Emma.","Chọn Thêm người đón.","Form mở với Trẻ là Emma.","FR-004, BR-002","AC-010","Phụ huynh có hai trẻ Emma và Liam.","Từ Requests thêm bà Lim, chọn trẻ Emma và gửi.","Chỉ Emma có yêu cầu bà Lim Pending; danh sách người đón của Liam không có bà Lim. Muốn bà Lim đón Liam, phụ huynh gửi thêm một yêu cầu cho Liam.","FR-004, BR-002","AC-011","Bà Lim (NRIC S1234567A) đang Approved cho Emma.","Phụ huynh gửi yêu cầu mới cho Emma với NRIC S1234567A.","Không gửi; hiển thị \"Người này đã có trong danh sách người đón của trẻ.\"","BR-007, VAL-001"]}]},{"title":"[FRS-S6-05] Ủy quyền đón trẻ · BBA-181 / BBA-169 / BBA-182","url":"https://docs.google.com/document/d/1qBXMiYDNtloipcjhTqIebutB92tyv4cq/edit#heading=h.45gbgs488y6f","overview":["Người đón trẻ là mục duy nhất trên hồ sơ trẻ cần centre duyệt (BBA-544). Phụ huynh thêm người đón trong Parents App từ Requests hoặc từ hồ sơ trẻ, mỗi yêu cầu cho một trẻ (BBA-181). Centre Director hoặc School Admin duyệt hoặc từ chối trên SMS web (BBA-169). Chỉ người đã duyệt xuất hiện trong danh sách giáo viên dùng và danh sách chọn khi check-out (BR-ATT-005). Phụ huynh gỡ người đón bất cứ lúc nào, có hiệu lực ngay và centre được báo (BBA-182).","Parents App: xem danh sách người đón và trạng thái, gửi yêu cầu thêm người đón từ Requests hoặc hồ sơ trẻ, thêm lại người đã gỡ / bị từ chối, xem kết quả, gỡ người đón (BBA-181, BBA-182). SMS web: danh sách yêu cầu, tìm, lọc, sắp xếp, duyệt, từ chối có lý do, duyệt hàng loạt, thêm, sửa, xoá người đón thay phụ huynh, danh sách người đón đã duyệt trên hồ sơ trẻ, lịch sử, xuất theo lớp; thông báo (BBA-169).","Xác minh người đón khi check-out. Ghi nhận bàn giao và ảnh bàn giao. Hộp duyệt trên Centre Director App (Phase 2). Người đón một lần, nhận diện khuôn mặt (ngoài Phase 1). Cấu hình luồng duyệt chung. Quan hệ phụ huynh – trẻ và quyền theo cặp."],"stories":[{"heading":"6.3 BBA-182: US-003 - Parents App: Thu hồi người đón","US":["Là phụ huynh, tôi muốn gỡ một người khỏi danh sách đón ngay lập tức, để người đó không còn đón được con tôi."],"FR":["FR ID","Yêu cầu chức năng","FR-008","Hệ thống phải cho phụ huynh gỡ người đón sau khi xác nhận.","FR-009","Hệ thống phải gỡ người đó khỏi danh sách dùng khi check-out ngay, và thông báo Centre Director, School Admin."],"BR":["BR ID","Quy tắc","BR-008","Phụ huynh gỡ người đón bất cứ lúc nào, không cần duyệt, hiệu lực ngay; centre được thông báo (BR-CHF-039, BR-PAR-028). Người đã gỡ được thêm lại bằng yêu cầu mới (BR-006). Phụ huynh gỡ được cả người đón do centre thêm trên SMS web."],"VAL":["Không có."],"AC":["AC ID","Given","When","Then","Quy tắc liên quan","AC-012","Bà Lim Approved cho Emma.","Phụ huynh gỡ bà Lim và xác nhận.","Bà Lim rời danh sách ngay; khi check-out không chọn được bà Lim; Centre Director và School Admin nhận thông báo.","FR-008, FR-009, BR-008, DATA-003","AC-013","Như AC-012.","Phụ huynh chọn Huỷ ở hộp xác nhận.","Bà Lim vẫn Approved.","FR-008","AC-014","Ông Tan Pending.","Phụ huynh gỡ ông Tan.","Yêu cầu chuyển Removed và không còn trong danh sách chờ duyệt của centre.","FR-008, BR-008"]}]});
 reviewOverview.push(
  ['Phụ huynh cần thêm người được đón con và theo dõi kết quả duyệt của centre. Người đón là mục duy nhất trên hồ sơ trẻ cần centre duyệt (BBA-544). Ủy quyền không có ngày hiệu lực, kéo dài tới khi phụ huynh gỡ.',
   'Parents App: xem danh sách người đón Approved và Pending, xem kết quả yêu cầu (Approved, Rejected kèm lý do), lọc Requests theo Pickup, gửi yêu cầu thêm người đón, thêm lại người đã gỡ hoặc bị từ chối.',
@@ -946,9 +926,9 @@ reviewOverview.push(
   'Duyệt yêu cầu (BBA-169). Xác minh người đón khi check-out.']
 );
 
-const AP_TODAY='14/12/2026', AP_PARENT='Alicia Tan';
+const AP_TODAY='14/12/2026', AP_PARENT='Rachel Tan';
 const apCentre={director:'Ms Rachel Goh · Centre Director',admin:'Mr Daniel Koh · School Admin'};
-const apRelations=['Mother','Father','Grandmother','Grandfather','Aunt','Uncle','Older sibling (18+)','Domestic helper','Family friend','Other'];
+const apRelations=['Mother','Father','Grandmother','Grandfather','Aunt','Uncle','Sibling','Helper','Guardian','Older sibling (18+)','Domestic helper','Family friend','Other'];
 const apIdRules={Singapore:{type:'NRIC/FIN',placeholder:'S1234567D',re:/^[STFGM]\d{7}[A-Z]$/i},Malaysia:{type:'MyKad',placeholder:'900101-14-5678',re:/^\d{6}-?\d{2}-?\d{4}$/}};
 const apPhoneRules={Singapore:{code:'+65',placeholder:'9123 4567',re:/^[3689]\d{7}$/,hint:'an 8-digit Singapore number'},Malaysia:{code:'+60',placeholder:'12 345 6789',re:/^1\d{8,9}$/,hint:'a Malaysian mobile number'}};
 const apNow=()=>AP_TODAY+' '+centreTime();
@@ -959,36 +939,22 @@ function apFace(bg,shirt,hair='#3b2a22',skin='#eec3a1'){
   '<circle cx="60" cy="50" r="23" fill="'+skin+'"/><path d="M36 50c-2-20 10-31 24-31s27 10 24 31c-5-10-13-15-24-15s-19 5-24 15z" fill="'+hair+'"/></svg>';
  return 'data:image/svg+xml,'+encodeURIComponent(svg);
 }
-let apSerial=100;
-const apPerson=o=>({id:++apSerial,idType:'NRIC/FIN',submittedBy:AP_PARENT,decidedBy:'',decidedAt:'',reason:'',removedBy:'',removedAt:'',previous:null,...o});
-const apData={
- people:[
-  apPerson({kid:'emma',name:'Lim Siew Hua',relation:'Grandmother',idNo:'S5512378H',phone:'91234567',status:'Approved',submittedAt:'02/12/2026 09:10',decidedBy:apCentre.director,decidedAt:'02/12/2026 14:22',photo:apFace('#fbe3e7','#b31d3a','#c9c9c9')}),
-  apPerson({kid:'emma',name:'Tan Wei Ming',relation:'Uncle',idNo:'S8834561B',phone:'87654321',status:'Pending',submittedAt:'12/12/2026 08:45',photo:apFace('#e1effa','#2f6690','#1f1a17','#e2b48f')}),
-  apPerson({kid:'emma',name:'Ng Mei Fen',relation:'Aunt',idNo:'S8011223C',phone:'90012233',status:'Removed',submittedAt:'20/11/2026 10:02',decidedBy:apCentre.admin,decidedAt:'20/11/2026 15:40',removedBy:AP_PARENT,removedAt:'10/12/2026 19:05',photo:apFace('#e9f5ec','#3d7d58','#4a2f25')}),
-  apPerson({kid:'emma',name:'Lee Kok Wah',relation:'Family friend',idNo:'S7900456K',phone:'97765544',status:'Rejected',submittedAt:'09/12/2026 07:58',decidedBy:apCentre.admin,decidedAt:'11/12/2026 10:15',reason:'Face not clearly visible in the photo.',photo:apFace('#f3eee2','#7a5b2e','#2a2420','#d9a77f')}),
-  apPerson({kid:'mia',name:'Siti Rahmah',relation:'Domestic helper',idNo:'G1234567X',phone:'81239876',status:'Approved',submittedAt:'05/11/2026 08:30',decidedBy:apCentre.director,decidedAt:'05/11/2026 11:02',photo:apFace('#efe7fa','#6a4c93','#2b2228','#c99673')})
- ],
- leaves:[
+const apData={people:[],leaves:[
   {kid:'emma',title:'Leave · 18–19 Dec',detail:'Family trip',status:'Approved',submittedAt:'01/12/2026 20:10'},
   {kid:'emma',title:'Leave · 24 Dec',detail:'Medical appointment',status:'Pending',submittedAt:'13/12/2026 21:30'},
   {kid:'mia',title:'Leave · 22 Dec',detail:'Family event',status:'Pending',submittedAt:'12/12/2026 18:40'}
  ],
- notices:[
-  {to:'parent',kid:'emma',id:104,title:'Pickup request not approved',text:'Lee Kok Wah · Reason: Face not clearly visible in the photo.',at:'11/12/2026 10:15',read:true},
-  {to:'centre',kid:'emma',id:103,title:'Pickup person removed',text:'Emma Tan · Ng Mei Fen (Aunt)',at:'10/12/2026 19:05'},
-  {to:'centre',kid:'emma',id:102,title:'New pickup request',text:'Emma Tan · Tan Wei Ming (Uncle)',at:'12/12/2026 08:45'}
- ]
+ notices:[]
 };
 let apKid=familyChildren.includes(parentId)?parentId:'emma',apView='pickup',apSel=null,apBack='pickup',apFilter='all',apDraft=null,apSheet=null,apPush=null,apFlash=null,pushTimer;
 const apGet=id=>apData.people.find(p=>p.id===Number(id));
 const apFirst=kid=>child(kid).name.split(' ')[0];
 const apCountry=kid=>child(kid).country||'Singapore';
 const apMask=v=>{const s=String(v).replace(/[\s-]/g,'');return '•'.repeat(Math.max(0,s.length-4))+s.slice(-4);};
-const apPhone=(p)=>apPhoneRules[apCountry(p.kid)].code+' '+String(p.phone).replace(/(\d{4})(?=\d)/,'$1 ');
+const apPhone=(p)=>p.phone.startsWith('+')?p.phone:apPhoneRules[apCountry(p.kid)].code+' '+String(p.phone).replace(/(\d{4})(?=\d)/,'$1 ');
 const apStatusText={Approved:'Approved',Pending:'Pending',Rejected:'Rejected',Removed:'Removed'};
 const apStatus=s=>'<span class="ap-status '+s.toLowerCase()+'">'+apStatusText[s]+'</span>';
-const apImg=(p,size='')=>'<img class="ap-photo '+size+'" alt="Photo of '+escape(p.name)+'" src="'+escape(p.photo)+'">';
+const apImg=(p,size='')=>!p.photo?'<span class="ap-photo ap-initial" style="font-size:11px;text-align:center">No photo</span>':'<img class="ap-photo '+size+'" alt="Photo of '+escape(p.name)+'" src="'+escape(p.photo)+'">';
 const apUnread=()=>apData.notices.filter(n=>n.to==='parent'&&n.kid===apKid&&!n.read).length;
 function apSuggestions(kid){
  const active=new Set(apData.people.filter(p=>p.kid===kid&&['Approved','Pending'].includes(p.status)).map(p=>p.idNo.toUpperCase()));
@@ -996,6 +962,157 @@ function apSuggestions(kid){
  return apData.people.filter(p=>p.kid===kid&&['Rejected','Removed'].includes(p.status)).reverse()
   .filter(p=>{const key=p.idNo.toUpperCase();if(active.has(key)||seen.has(key))return false;seen.add(key);return true;});
 }
+const store=(key,seed)=>JSON.parse(localStorage.getItem(key)||'null')||seed;
+// Shared demo data: authorised pickup requests (BBA-181, BBA-169, BBA-182).
+// Read by Authorised pickup and by the Pickup tab of the child record.
+'use strict';
+const PICKUP_KEY = 's6-pickup-v1';
+const PICKUP_CENTRES = ['Small Wonder Tampines', 'Small Wonder Bukit Timah'];
+const PICKUP_CHILDREN = [
+  { id: 'miatan', name: 'Mia Tan', centre: 'Small Wonder Tampines', klass: 'Infant care · Little Sprouts', parent: 'Rachel Tan' },
+  { id: 'adam', name: 'Adam Rahman', centre: 'Small Wonder Kuala Lumpur', klass: 'K1 · Stars', parent: 'Nur Rahman' },
+  { id: 'emma', name: 'Emma Tan', centre: 'Small Wonder Tampines', klass: 'K1 · Sunflowers', parent: 'Rachel Tan' },
+  { id: 'ethan', name: 'Ethan Tan', centre: 'Small Wonder Tampines', klass: 'N2 · Sunbeams', parent: 'Serena Lim' },
+  { id: 'mia', name: 'Mia Wong', centre: 'Small Wonder Tampines', klass: 'K1 · Sunflowers', parent: 'Daniel Wong' },
+  { id: 'noah', name: 'Noah Lee', centre: 'Small Wonder Tampines', klass: 'K1 · Sunflowers', parent: 'Grace Lee' },
+  { id: 'liam', name: 'Liam Ng', centre: 'Small Wonder Tampines', klass: 'N2 · Sunbeams', parent: 'Kelvin Ng' },
+  { id: 'chloe', name: 'Chloe Lim', centre: 'Small Wonder Tampines', klass: 'N1 · Bumblebees', parent: 'Joanne Lim' },
+  { id: 'ava', name: 'Ava Koh', centre: 'Small Wonder Bukit Timah', klass: 'K2 · Explorers', parent: 'Melissa Koh' },
+  { id: 'ben', name: 'Ben Ong', centre: 'Small Wonder Bukit Timah', klass: 'K2 · Explorers', parent: 'Jason Ong' },
+  { id: 'zoe', name: 'Zoe Chua', centre: 'Small Wonder Bukit Timah', klass: 'N2 · Rainbows', parent: 'Ivy Chua' }
+];
+function pickupSeed() {
+  const p = (id, child, name, relation, idNo, phone, at, status, extra = {}) =>
+    ({ id, child, name, relation, idType: idNo.startsWith('9') ? 'MyKad' : 'NRIC', idNo, phone, submittedAt: at, status, decidedBy: '', decidedAt: '', reason: '', ...extra });
+  const requests = [
+    p('r1', 'emma', 'Lim Siew Hoon', 'Grandmother', 'S5012345A', '+65 9123 4501', '2026-11-03T08:15:00', 'Approved', { decidedBy: 'Centre Director · Tampines', decidedAt: '2026-11-03T10:02:00' }),
+    p('r2', 'emma', 'Tan Wei Ming', 'Uncle', 'S8123456B', '+65 9234 5502', '2026-12-01T19:40:00', 'Pending'),
+    p('r3', 'emma', 'Ng Mei Ling', 'Helper', 'G1234567X', '+65 9345 6603', '2026-10-12T09:00:00', 'Removed', { decidedBy: 'Centre Director · Tampines', decidedAt: '2026-10-12T11:00:00', removedAt: '2026-11-20T07:45:00' }),
+    p('r4', 'ethan', 'Lim Boon Kiat', 'Grandfather', 'S4812345C', '+65 9456 7704', '2026-12-02T07:55:00', 'Pending'),
+    p('r5', 'ethan', 'Serena Lim', 'Mother', 'S8812345D', '+65 9567 8805', '2026-08-01T09:30:00', 'Approved', { decidedBy: 'School Admin · Tampines', decidedAt: '2026-08-01T12:10:00' }),
+    p('r6', 'mia', 'Wong Ah Kow', 'Grandfather', 'S4412345E', '+65 9678 9906', '2026-12-03T18:20:00', 'Pending'),
+    p('r7', 'mia', 'Chan Li Na', 'Aunt', 'S8512345F', '+65 9789 1107', '2026-11-18T13:05:00', 'Rejected', { decidedBy: 'Centre Director · Tampines', decidedAt: '2026-11-19T09:10:00', reason: 'Photo does not show the face clearly.' }),
+    p('r8', 'noah', 'Lee Chong Wei', 'Father', 'S8012345G', '+65 9890 2208', '2026-07-21T08:00:00', 'Approved', { decidedBy: 'School Admin · Tampines', decidedAt: '2026-07-21T09:00:00' }),
+    p('r9', 'noah', 'Maria Santos', 'Helper', 'G7654321K', '+65 8123 3309', '2026-12-04T08:40:00', 'Pending'),
+    p('r10', 'liam', 'Ng Kok Leong', 'Grandfather', 'S4912345H', '+65 8234 4410', '2026-12-05T17:10:00', 'Pending'),
+    p('r11', 'liam', 'Kelvin Ng', 'Father', 'S8212345J', '+65 8345 5511', '2026-06-30T10:00:00', 'Approved', { decidedBy: 'Centre Director · Tampines', decidedAt: '2026-06-30T15:00:00' }),
+    p('r12', 'chloe', 'Joanne Lim', 'Mother', 'S9012345K', '+65 8456 6612', '2026-11-11T09:20:00', 'Approved', { decidedBy: 'School Admin · Tampines', decidedAt: '2026-11-11T11:40:00' }),
+    p('r13', 'chloe', 'Lim Ah Hock', 'Grandfather', 'S4712345L', '+65 8567 7713', '2026-12-06T09:00:00', 'Pending'),
+    p('r14', 'ava', 'Koh Siew Lan', 'Grandmother', 'S5112345M', '+65 8678 8814', '2026-12-02T12:00:00', 'Pending'),
+    p('r15', 'ava', 'Melissa Koh', 'Mother', 'S8712345N', '+65 8789 9915', '2026-05-02T08:00:00', 'Approved', { decidedBy: 'Centre Director · Bukit Timah', decidedAt: '2026-05-02T09:30:00' }),
+    p('r16', 'ben', 'Ong Teck Seng', 'Grandfather', 'S4612345P', '+65 8890 1116', '2026-12-07T08:30:00', 'Pending'),
+    p('r17', 'zoe', 'Ivy Chua', 'Mother', 'S8912345Q', '+65 8901 2217', '2026-09-09T09:00:00', 'Approved', { decidedBy: 'Centre Director · Bukit Timah', decidedAt: '2026-09-09T10:15:00' })
+  ];
+  // Extra older approved records so the list spans more than one page.
+  const extra = [['emma', 'Tan Kah Hui', 'Grandfather'], ['ethan', 'Lim Poh Choo', 'Grandmother'], ['mia', 'Daniel Wong', 'Father'], ['mia', 'Wong Mei Fen', 'Mother'], ['noah', 'Grace Lee', 'Mother'], ['liam', 'Tan Hui Min', 'Mother'], ['chloe', 'Marcus Lim', 'Father'], ['emma', 'Rachel Tan', 'Mother'], ['ethan', 'Alvin Tan', 'Father'], ['noah', 'Lee Ah Ma', 'Grandmother']];
+  extra.forEach(([child, name, relation], i) => requests.push(p('r' + (18 + i), child, name, relation, 'S7' + (100000 + i * 731) + 'Z', '+65 9' + (100 + i) + ' ' + (4000 + i * 37), '2026-0' + (1 + (i % 6)) + '-1' + i + 'T08:00:00', 'Approved', { decidedBy: 'School Admin · Tampines', decidedAt: '2026-0' + (1 + (i % 6)) + '-1' + i + 'T10:00:00' })));
+  const history = [];
+  for (const r of requests) {
+    history.push({ req: r.id, action: 'Added', by: 'Parent · ' + PICKUP_CHILDREN.find(c => c.id === r.child).parent, at: r.submittedAt, reason: '' });
+    if (r.status !== 'Pending') history.push({ req: r.id, action: r.status === 'Rejected' ? 'Rejected' : 'Approved', by: r.decidedBy, at: r.decidedAt, reason: r.reason });
+    if (r.status === 'Removed') history.push({ req: r.id, action: 'Removed', by: 'Parent · ' + PICKUP_CHILDREN.find(c => c.id === r.child).parent, at: r.removedAt, reason: '' });
+  }
+  history.sort((a, b) => b.at.localeCompare(a.at));
+  return { requests, history, exports: [], next: 40 };
+}
+// Illustrations only for the original fictional parent submissions.
+function samplePortrait(r){
+  const i=Number(r.id.slice(1)),hair=r.relation.startsWith('Grand')?'#77716d':'#352932';
+  const shirt=['#486891','#637449','#74537a','#92524a'][i%4];
+  const bg=['#e7edf8','#e4efe3','#eee4f1','#f7eae4'][i%4];
+  const skin=['#dfaa84','#edc4a5','#c78361'][i%3];
+  const long=['Mother','Grandmother','Aunt','Helper'].includes(r.relation);
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80">
+    <rect width="80" height="80" fill="${bg}"/>
+    <rect x="17" y="9" width="46" height="${long?54:33}" rx="20" fill="${hair}"/>
+    <path d="M7 82Q9 58 40 58T73 82" fill="${shirt}"/>
+    <rect x="33" y="46" width="14" height="20" rx="7" fill="${skin}"/>
+    <ellipse cx="40" cy="37" rx="19" ry="22" fill="${skin}"/>
+    <path d="M20 32Q20 8 41 10Q61 10 60 32Q50 30 44 21Q36 30 20 32" fill="${hair}"/>
+    <g fill="#332e30"><circle cx="32" cy="37" r="2"/><circle cx="48" cy="37" r="2"/></g>
+    <g fill="none" stroke="#533237" stroke-width="1.5"><path d="M35 47Q40 51 45 47"/>
+    ${i%2?'<circle cx="32" cy="37" r="6"/><circle cx="48" cy="37" r="6"/><path d="M38 37h4"/>':''}</g></svg>`;
+  return 'data:image/svg+xml,'+encodeURIComponent(svg);
+}
+function loadPickup(){
+  const data=store(PICKUP_KEY,pickupSeed());
+  for(const r of data.requests)if(!r.photo&&!r.source&&Number(r.id.slice(1))<40)r.photo=samplePortrait(r);
+  return data;
+}
+const childOf = id => PICKUP_CHILDREN.find(c => c.id === id);
+// Shared by SMS and the bundled Parents App prototype.
+const pickupActive=r=>r && ['Pending','Approved'].includes(r.status);
+const pickupSource=h=>h.source || (h.by.startsWith('Parent ·')?'Parents App':'SMS web');
+function recordPickup(data,r,action,by,app=false,reason=''){
+  const at=new Date().toISOString(),source=app?'Parents App':'SMS web';
+  data.history.unshift({req:r.id,action,by,at,source,reason});
+  const result=['Approved','Rejected'].includes(action);
+  if(app||result){
+    (data.alerts??=[]).unshift({req:r.id,action,at,reason,recipient:result?'parent':'centre',channel:result?'Push + in-app':'In-app'});
+  }
+}
+function commitPickup(data){
+  try{localStorage.setItem(PICKUP_KEY,JSON.stringify(data));return true}
+  catch{alert('Unable to save. Check available browser storage.');return false}
+}
+function addPickup(data,fields,by,app=false,original=''){
+  const now=new Date().toISOString();
+  const r={...fields,id:'r'+data.next++,submittedAt:now,submittedBy:by,source:app?'Parents App':'SMS web',original,terms:app,status:app?'Pending':'Approved',decidedAt:app?'':now,decidedBy:app?'':by,reason:''};
+  data.requests.unshift(r);recordPickup(data,r,'Added',by,app);
+  return r;
+}
+
+// Match the two mobile family members by identity, not by the legacy 'mia' key.
+const apWebId=k=>k==='mia'?'miatan':k;
+const apDate=iso=>iso?new Date(iso).toLocaleString('en-GB',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}).replace(',',''):'';
+function refreshFamily(){
+ const data=loadPickup(),read=new Set(apData.notices.filter(n=>n.read).map(n=>n.key));
+ apData.people=data.requests.filter(r=>familyChildren.some(k=>apWebId(k)===r.child)).map(r=>({
+   ...r,kid:r.child==='miatan'?'mia':r.child,id:Number(r.id.slice(1)),key:r.id,
+   submittedBy:r.submittedBy||childOf(r.child).parent,removedBy:r.removedBy||childOf(r.child).parent,
+   phone:r.phone.replace(/[ -]/g,'').replace(/^\+65/,''),
+   submittedAt:apDate(r.submittedAt),decidedAt:apDate(r.decidedAt),removedAt:apDate(r.removedAt)
+ })).sort((a,b)=>a.id-b.id);
+ apData.notices=(data.alerts||[]).flatMap(a=>{
+   const p=apData.people.find(x=>x.key===a.req);
+   if(!p)return [];
+   const key=a.req+a.at;
+   return [{key,kid:p.kid,id:p.id,to:a.recipient,at:apDate(a.at),read:read.has(key),
+     title:({Added:'New pickup request',Removed:'Pickup person removed',Approved:'Pickup request approved',Rejected:'Pickup request not approved'})[a.action],
+     text:p.name+' · '+child(p.kid).name+(a.reason?' · '+a.reason:'')}];
+ });
+}
+function updatePerson(p,action,reason=''){
+ const data=loadPickup(),r=data.requests.find(x=>x.id===p.key&&x.child===apWebId(p.kid));
+ const parent=action==='Removed',by=parent?'Parent · '+AP_PARENT:apCentre.director;
+ if(!pickupActive(r)||!parent&&r.status!=='Pending'){refreshFamily();apSheet=null;render();showToast('Request changed. Review the latest status.');return false}
+ const now=new Date().toISOString();
+ Object.assign(r,parent?{removedAt:now,removedBy:by}:{decidedAt:now,decidedBy:by,reason},{status:action});
+ recordPickup(data,r,action,by,parent,reason);
+ if(!commitPickup(data))return false;
+ refreshFamily();return true;
+}
+function apEligible(id){
+ return familyChildren.includes(id)?apData.people.filter(p=>p.kid===id&&p.status==='Approved').map(p=>({id:p.key,name:p.name,relation:p.relation,photo:p.photo})):pickupByChild[id]||[];
+}
+async function apReadPhoto(file){
+ const img=await createImageBitmap(file),canvas=document.createElement('canvas'),ratio=Math.min(1,360/Math.max(img.width,img.height));
+ canvas.width=img.width*ratio;canvas.height=img.height*ratio;canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);img.close();
+ return canvas.toDataURL('image/jpeg',.8);
+}
+refreshFamily();
+window.addEventListener('storage',e=>{
+ if(e.key!==PICKUP_KEY)return;
+ const key=apData.notices[0]?.key;
+ refreshFamily();
+ const latest=apData.notices[0];
+ if(latest?.to==='parent'&&key!==latest.key){
+   apPush=latest;clearTimeout(pushTimer);
+   pushTimer=setTimeout(()=>{apPush=null;if(sprint==='6'&&!apDraft)render()},6000);
+ }
+ if(!apDraft&&(sprint==='6'||role==='gate'))render();
+});
+
 function renderChrome(){
  const s=sprints[sprint],current=sprint==='5'?role:s6tab,label=s.tabs.find(t=>t[0]===current)[1];
  $('sprint-name').textContent='Sprint '+sprint;
@@ -1033,9 +1150,11 @@ function apScreen(){
   const list=apData.notices.filter(n=>n.to==='parent'&&n.kid===apKid);
   return '<div class="parent-page"><h2>Notifications</h2>'+(list.length?list.map(n=>'<button type="button" class="ap-row ap-note'+(n.read?'':' unread')+'" data-action="ap-open" data-id="'+n.id+'"><span class="ap-note-icon">🔔</span><span><b>'+escape(n.title)+'</b><small>'+escape(n.text)+'</small><small>'+escape(n.at)+'</small></span></button>').join(''):'<p class="ap-empty-text">No notifications yet.</p>')+'</div>';
  }
- if(apView==='home')return '<div class="parent-page"><h2>Good morning, Alicia</h2><p class="ap-lead">Sprint 6 covers Requests › Authorised pickup. Other home content is in Sprint 5.</p>'+apShortcut()+
+ if(apView==='home')return '<div class="parent-page"><h2>Good morning, Rachel</h2><p class="ap-lead">Sprint 6 covers Requests › Authorised pickup. Other home content is in Sprint 5.</p>'+apShortcut()+
   '<button type="button" class="ap-row" data-action="ap-go" data-id="requests"><span class="ap-note-icon">📄</span><span><b>Requests</b><small>Leave and pickup requests for '+escape(apFirst(apKid))+'</small></span><span class="ap-chev">›</span></button></div>';
- if(['messages','profile'].includes(apView))return '<div class="parent-page"><h2>'+(apView==='messages'?'Messages':'Profile')+'</h2><p class="ap-empty-text">Not part of the Sprint 6 Authorised pickup screens.</p></div>';
+ if(apView==='profile')return '<div class="parent-page"><h2>'+escape(child(apKid).name)+'</h2>'+apShortcut()+'</div>';
+ if(apView==='choose')return '<div class="parent-page"><button class="parent-return" data-action="ap-go" data-id="requests">← Requests</button><h2>Select child</h2>'+familyChildren.map(id=>'<button type="button" class="ap-row" data-action="ap-for" data-id="'+id+'">'+escape(child(id).name)+' ›</button>').join('')+'</div>';
+ if(apView==='messages')return '<div class="parent-page"><h2>'+(apView==='messages'?'Messages':'Profile')+'</h2><p class="ap-empty-text">Not part of the Sprint 6 Authorised pickup screens.</p></div>';
  return apPickupList();
 }
 function apShortcut(){
@@ -1058,9 +1177,9 @@ function apPickupList(){
  const approved=mine.filter(p=>p.status==='Approved'),pending=mine.filter(p=>p.status==='Pending');
  const section=(title,list,note)=>list.length?'<section class="ap-section"><h3 class="ap-h3">'+title+' <span>'+list.length+'</span></h3>'+(note?'<p class="ap-note-text">'+note+'</p>':'')+list.map(apPersonCard).join('')+'</section>':'';
  return '<div class="parent-page"><button type="button" class="parent-return" data-action="ap-go" data-id="requests">← Requests</button>'+
- '<h2>Authorised pickup</h2><p class="ap-lead">People who can pick up '+escape(apFirst(apKid))+'. Every new person needs centre approval first.</p>'+
+ '<h2>Authorised pickup</h2><p class="ap-lead">People who can pick up '+escape(apFirst(apKid))+'. Parent requests need centre approval. People added by the centre are approved immediately.</p>'+
  (approved.length||pending.length?section('Approved',approved,'')+section('Waiting for centre approval',pending,'Not in the teacher’s pickup list until approved.'):
-  '<div class="ap-empty"><span>🧑‍🤝‍🧑</span><b>No pickup people yet</b><p>Add someone who can pick up '+escape(apFirst(apKid))+' from '+escape(k.centre||'the centre')+'.</p></div>')+
+  '<div class="ap-empty"><span>🧑‍🤝‍🧑</span><b>No pickup people yet</b><p>Choose one child for this request from '+escape(k.centre||'the centre')+'.</p></div>')+
  '<button type="button" class="btn primary wide" data-action="ap-add">+ Add pickup person</button>'+
  '<p class="ap-foot">No limit on the number of people. Access stays until you remove it.</p></div>';
 }
@@ -1069,7 +1188,7 @@ function apDetail(p){
  const callouts={Approved:['ok','Can pick up '+first+' now. Teachers see this person at check-out.'],Pending:['wait','Waiting for the Centre Director or School Admin. Not in the teacher’s pickup list yet.'],
   Rejected:['bad','Not approved. Reason: '+p.reason],Removed:['off','Removed. This person can no longer pick up '+first+'.']};
  const [tone,text]=callouts[p.status];
- const steps=[['Request sent',p.submittedBy+' · '+p.submittedAt]];
+ const steps=[[p.source==='SMS web'?'Added by centre':'Request sent',p.submittedBy+' · '+p.submittedAt]];
  if(p.decidedAt)steps.push([p.status==='Rejected'?'Rejected':'Approved',p.decidedBy+' · '+p.decidedAt+(p.reason?' · '+p.reason:'')]);
  else if(p.status!=='Removed')steps.push(['Centre review','Waiting']);
  if(p.removedAt)steps.push(['Removed',p.removedBy+' · '+p.removedAt]);
@@ -1095,7 +1214,7 @@ function apAddForm(){
  '<div><b>Photo <i>*</i></b><small>A clear photo of the face</small><div class="ap-photo-actions"><label class="ap-chip">Take photo<input type="file" accept="image/*" capture="user" name="ap-photo"></label><label class="ap-chip">Choose<input type="file" accept="image/*" name="ap-photo"></label><button type="button" class="ap-chip" data-action="ap-sample-photo">Sample</button></div></div></div>'+err('photo')+
  '<label class="ap-field"><span>Full name <i>*</i></span><input name="ap-name" autocomplete="off" value="'+escape(d.name)+'" placeholder="As shown on ID"'+inv('name')+'></label>'+err('name')+
  '<label class="ap-field"><span>Relationship to '+escape(apFirst(apKid))+' <i>*</i></span><select name="ap-relation"'+inv('relation')+'><option value="">Choose</option>'+apRelations.map(r=>'<option'+(d.relation===r?' selected':'')+'>'+r+'</option>').join('')+'</select></label>'+err('relation')+
- '<label class="ap-field"><span>'+rule.type+' number <i>*</i></span><input name="ap-id" autocomplete="off" value="'+escape(d.idNo)+'" placeholder="'+rule.placeholder+'"'+inv('idNo')+'><small>Only the last 4 characters are shown after saving.</small></label>'+err('idNo')+
+ '<label class="ap-field"><span>'+rule.type+' number <i>*</i></span><input name="ap-id" type="password" autocomplete="off" value="'+escape(d.idNo)+'" placeholder="'+rule.placeholder+'"'+inv('idNo')+'><small>Only the last 4 characters are shown after saving.</small></label>'+err('idNo')+
  '<label class="ap-field"><span>Phone number <i>*</i></span><span class="ap-phone-in"><span>'+ph.code+'</span><input name="ap-phone" type="tel" inputmode="tel" value="'+escape(d.phone)+'" placeholder="'+ph.placeholder+'"'+inv('phone')+'></span></label>'+err('phone')+
  '<label class="ap-terms'+(d.errors.terms?' invalid':'')+'"><input type="checkbox" name="ap-terms"'+(d.terms?' checked':'')+'><span>I authorise this person to pick up '+escape(apFirst(apKid))+' and agree to the <button type="button" class="ap-link" data-action="ap-sheet" data-id="terms">pickup terms</button>.</span></label>'+err('terms')+
  '</form><button type="button" class="btn primary wide" data-action="ap-submit">Send for approval</button></div>';
@@ -1104,7 +1223,7 @@ function apSheetHtml(){
  const s=apSheet;let body='',label='';
  if(s.kind==='remove'){
   const p=apGet(apSel),first=apFirst(p.kid);label='Confirm removal';
-  body='<h3>'+(p.status==='Pending'?'Remove request for ':'Remove ')+escape(p.name)+'?</h3><p>'+(p.status==='Pending'?'The centre will no longer see this request.':escape(p.name)+' will no longer be able to pick up '+escape(first)+'. This takes effect immediately and the centre will be notified.')+' You can add this person again later with a new request.</p>'+
+  body='<h3>'+(p.status==='Pending'?'Remove request for ':'Remove ')+escape(p.name)+'?</h3><p>'+(p.status==='Pending'?'The centre will be notified and can no longer approve this request.':escape(p.name)+' will no longer be able to pick up '+escape(first)+'. This takes effect immediately and the centre will be notified.')+' You can add this person again later with a new request.</p>'+
   '<div class="ap-sheet-actions"><button type="button" class="btn" data-action="ap-sheet-close">Cancel</button><button type="button" class="btn ap-danger-solid" data-action="ap-remove" data-id="'+p.id+'">Remove</button></div>';
  }else if(s.kind==='new'){
   label='New request';
@@ -1113,7 +1232,7 @@ function apSheetHtml(){
   '<button type="button" class="btn wide" data-action="ap-sheet-close">Cancel</button>';
  }else{
   label='Pickup terms';
-  body='<h3>Pickup terms</h3><p class="ap-callout wait">Draft wording. Final text pending BBA (OQ-04).</p><ul class="ap-terms-list"><li>I am a guardian of this child and can nominate pickup people.</li><li>The details and photo I provide are correct.</li><li>The centre may refuse to release my child if the person cannot be verified.</li><li>I will remove this person when they should no longer pick up my child.</li></ul><button type="button" class="btn primary wide" data-action="ap-sheet-close">Close</button>';
+  body='<h3>Pickup terms</h3><p class="ap-callout wait">Sample terms for this prototype.</p><ul class="ap-terms-list"><li>I am a guardian of this child and can nominate pickup people.</li><li>The details and photo I provide are correct.</li><li>The centre may refuse to release my child if the person cannot be verified.</li><li>I will remove this person when they should no longer pick up my child.</li></ul><button type="button" class="btn primary wide" data-action="ap-sheet-close">Close</button>';
  }
  return '<div class="ap-sheet-backdrop" data-action="ap-sheet-close"></div><div class="ap-sheet" role="dialog" aria-modal="true" aria-label="'+label+'"><span class="ap-grab" aria-hidden="true"></span>'+body+'</div>';
 }
@@ -1122,16 +1241,16 @@ function apSide(){
  const steps=['Mở <b>Requests › Authorised pickup</b>: xem người đón Approved và Pending; lọc Requests theo Pickup (US-001).',
   'Chọn <b>+ Add pickup person</b>: ảnh, họ tên, quan hệ, NRIC/FIN, điện thoại, tick điều khoản. Thêm lại người đã gỡ / bị từ chối từ gợi ý (US-002).',
   'Dùng khung <b>Mô phỏng centre</b> để duyệt / từ chối. Phụ huynh nhận push + in-app và xem kết quả (FR-002).',
-  'Mở một người đón và chọn <b>Remove</b>: xác nhận, hiệu lực ngay, centre được báo (US-005).'];
+  'Mở một người đón và chọn <b>Remove</b>: xác nhận, hiệu lực ngay, centre được báo (US-003).'];
  const pending=apData.people.filter(p=>p.status==='Pending'&&familyChildren.includes(p.kid));
  const approved=apData.people.filter(p=>p.kid===apKid&&p.status==='Approved');
  const log=apData.notices.slice().sort((a,b)=>apSortKey(b.at).localeCompare(apSortKey(a.at))).slice(0,5);
  return '<section class="card"><p class="label">BBA-181 · BBA-182</p><h2>Ủy quyền đón trẻ</h2><ol class="ap-steps">'+steps.map((s,i)=>'<li'+(i===step?' class="now"':'')+'>'+s+'</li>').join('')+'</ol></section>'+
- '<section class="card ap-sim"><p class="label">Mô phỏng centre · SMS web</p><h3>Yêu cầu chờ duyệt</h3><p class="muted">Màn duyệt thuộc BBA-169 (đã dựng trên web). Khung này chỉ để chạy luồng trên app.</p>'+
+ '<section class="card ap-sim"><p class="label">Mô phỏng centre · SMS web</p><h3>Yêu cầu chờ duyệt</h3><p class="muted">Chỉ dùng dữ liệu mẫu. <a target="_blank" rel="noopener" href="'+(location.pathname==='/parents.html'?'/?sprint=6&tab=pickup':'/sprint6/pickup.html')+'">Mở SMS Web để duyệt ↗</a></p>'+
  (pending.length?pending.map(p=>'<div class="ap-sim-row">'+apImg(p,'sm')+'<span><b>'+escape(p.name)+'</b><small>'+escape(p.relation)+' · '+escape(child(p.kid).name)+'</small></span><span class="ap-sim-actions"><button type="button" class="btn" data-action="ap-approve" data-id="'+p.id+'">Duyệt</button><button type="button" class="btn ap-danger" data-action="ap-reject" data-id="'+p.id+'">Từ chối</button></span></div>').join(''):'<p class="muted">Không có yêu cầu chờ duyệt.</p>')+'</section>'+
  '<section class="card"><p class="label">Giáo viên & check-out thấy</p><h3>'+escape(k.name)+'</h3>'+
  (approved.length?approved.map(p=>'<div class="ap-sim-row">'+apImg(p,'sm')+'<span><b>'+escape(p.name)+'</b><small>'+escape(p.relation)+'</small></span></div>').join(''):'<p class="muted">Chưa có người đón Approved.</p>')+
- '<p class="muted small">Chỉ người Approved (BR-004). Pending, Rejected, Removed không hiển thị.</p></section>'+
+ '<p class="muted small">Chỉ người Approved (BR-016). Pending, Rejected, Removed không hiển thị.</p></section>'+
  '<section class="card"><p class="label">Thông báo đã gửi</p>'+log.map(n=>'<div class="ap-log"><span class="ap-log-to '+n.to+'">'+(n.to==='centre'?'CD · SA · In-app web':'Phụ huynh · Push + in-app')+'</span><b>'+escape(n.title)+'</b><small>'+escape(n.text)+' · '+escape(n.at)+'</small></div>').join('')+'</section>';
 }
 function apSyncDraft(){
@@ -1147,35 +1266,33 @@ function apValidate(d,kid){
  if(!d.relation)e.relation='Choose the relationship.';
  if(!idNo)e.idNo='Enter the '+rule.type+' number.';else if(!rule.re.test(idNo))e.idNo='Check the '+rule.type+' number, e.g. '+rule.placeholder+'.';
  if(!phone)e.phone='Enter the phone number.';else if(!ph.re.test(phone))e.phone='Enter '+ph.hint+'.';
+ if(apData.people.some(p=>p.kid===kid&&pickupActive(p)&&p.idNo.toUpperCase()===idNo.toUpperCase()))e.idNo='This person is already on the pickup list for this child.';
  if(!d.terms)e.terms='Tick to agree to the pickup terms.';
  return e;
 }
 const apNewDraft=(from=null)=>({name:from?.name||'',relation:from?.relation||'',idNo:from?.idNo||'',phone:from?.phone||'',photo:from?.photo||'',terms:false,previous:from?.id||null,errors:{}});
 function apGo(view){apView=view;apSheet=null;apFlash=null;if(view!=='add')apDraft=null;if(view==='notifications')apData.notices.forEach(n=>{if(n.to==='parent'&&n.kid===apKid)n.read=true;});render();}
 function apSubmit(){
- apSyncDraft();const d=apDraft,k=child(apKid);
+ apSyncDraft();refreshFamily();const d=apDraft,k=child(apKid);
  d.errors=apValidate(d,apKid);
  if(Object.keys(d.errors).length){render();const first=$('app').querySelector('.ap-err:not(:empty)');first?.scrollIntoView({block:'center',behavior:'smooth'});return;}
- const p=apPerson({kid:apKid,name:d.name.trim().replace(/\s+/g,' '),relation:d.relation,idType:apIdRules[apCountry(apKid)].type,idNo:d.idNo.replace(/\s/g,'').toUpperCase(),phone:d.phone.replace(/[\s-]/g,'').replace(/^\+?(65|60)/,''),photo:d.photo,status:'Pending',submittedAt:apNow(),previous:d.previous,terms:true});
- apData.people.push(p);
- apData.notices.push({to:'centre',kid:apKid,id:p.id,title:'New pickup request',text:k.name+' · '+p.name+' ('+p.relation+')',at:p.submittedAt});
- apDraft=null;apView='pickup';apFlash=p.id;render();showToast('Request sent. The centre will review '+p.name+'.');
+ const data=loadPickup(),fields={child:apWebId(apKid),name:d.name.trim(),relation:d.relation,idType:apIdRules[apCountry(apKid)].type,idNo:d.idNo.replace(/[ -]/g,'').toUpperCase(),phone:'+65 '+d.phone.replace(/[ -]/g,'').replace(/^\+?65/,''),photo:d.photo};
+ const p=addPickup(data,fields,'Parent · '+AP_PARENT,true,d.previous?'r'+d.previous:'');
+ if(!commitPickup(data))return;
+ refreshFamily();apDraft=null;apView='pickup';apFlash=Number(p.id.slice(1));render();showToast('Request sent. The centre will review '+p.name+'.');
 }
 function apDecide(id,approve,reason=''){
  const p=apGet(id);
  if(!p||p.status!=='Pending'){showToast('Yêu cầu không còn Pending · trạng thái hiện tại: '+(p?.status||'—'));render();return;}
- p.status=approve?'Approved':'Rejected';p.decidedBy=apCentre.director;p.decidedAt=apNow();p.reason=reason;
- const title=approve?'Pickup request approved':'Pickup request not approved';
- const text=approve?p.name+' can now pick up '+apFirst(p.kid)+'.':p.name+' · Reason: '+reason;
- apData.notices.push({to:'parent',kid:p.kid,id:p.id,title,text,at:p.decidedAt,read:false});
- apPush={id:p.id,title,text};clearTimeout(pushTimer);
+ if(!updatePerson(p,approve?'Approved':'Rejected',reason))return;
+ apPush=apData.notices[0];clearTimeout(pushTimer);
  pushTimer=setTimeout(()=>{apPush=null;if(sprint==='6')render();},6000);
  render();
 }
 function apAction(action,id){
  switch(action){
   case 'ap-go':apGo(id);break;
-  case 'ap-child':apKid=id;apGo('pickup');break;
+  case 'ap-child':if(!familyChildren.includes(id))break;apKid=id;apGo('pickup');break;
   case 'ap-filter':apFilter=id;render();break;
   case 'ap-open':{
    const p=apGet(id);if(!p)break;
@@ -1184,7 +1301,8 @@ function apAction(action,id){
    apData.notices.forEach(n=>{if(n.to==='parent'&&n.id===p.id)n.read=true;});render();break;}
   case 'ap-leave':showToast('Leave requests are outside FRS-S6-05.');break;
   case 'ap-leave-new':apSheet=null;render();showToast('Leave request is outside FRS-S6-05.');break;
-  case 'ap-add':apDraft=apNewDraft();apView='add';apSheet=null;render();break;
+  case 'ap-for':if(familyChildren.includes(id)){apKid=id;apDraft=apNewDraft();apView='add';render()}break;
+  case 'ap-add':if(apView==='requests'){apSheet=null;apGo('choose');break}apDraft=apNewDraft();apView='add';apSheet=null;render();break;
   case 'ap-readd':{const p=apGet(id);apKid=p.kid;apDraft=apNewDraft(p);apView='add';render();break;}
   case 'ap-prefill':{apSyncDraft();const p=apGet(id);apDraft=apDraft.previous===p.id?apNewDraft():apNewDraft(p);render();break;}
   case 'ap-sample-photo':apSyncDraft();apDraft.photo=apFace('#fff1d6','#c0612b','#2c211c');delete apDraft.errors.photo;render();break;
@@ -1194,8 +1312,7 @@ function apAction(action,id){
   case 'ap-remove':{
    const p=apGet(id);apSheet=null;
    if(!p||!['Approved','Pending'].includes(p.status)){render();break;}
-   p.status='Removed';p.removedBy=AP_PARENT;p.removedAt=apNow();
-   apData.notices.push({to:'centre',kid:p.kid,id:p.id,title:'Pickup person removed',text:child(p.kid).name+' · '+p.name+' ('+p.relation+')',at:p.removedAt});
+   if(!updatePerson(p,'Removed'))break;
    apView='pickup';render();showToast(p.name+' was removed. This takes effect now.');break;}
   case 'ap-approve':apDecide(id,true);break;
   case 'ap-reject':{
@@ -1220,7 +1337,7 @@ document.addEventListener('change',async e=>{
  if(f.name==='ap-terms'||f.name==='ap-relation'){f.dispatchEvent(new Event('input',{bubbles:true}));return;}
  if(f.name==='ap-photo'&&f.files?.[0]){
   apSyncDraft();const d=apDraft;
-  try{const photo=await readImage(f.files[0]);if(apDraft===d){d.photo=photo;delete d.errors.photo;render();}}
+  try{const photo=await apReadPhoto(f.files[0]);if(apDraft===d){d.photo=photo;delete d.errors.photo;render();}}
   catch(err){if(apDraft===d){d.errors.photo=err.message;render();}}
  }
 });

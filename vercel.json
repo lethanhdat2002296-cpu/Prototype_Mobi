@@ -1,1 +1,20 @@
-{}
+{
+  "rewrites": [
+    {
+      "source": "/sprint6/:path*",
+      "destination": "https://prototypeweb-six.vercel.app/sprint6/:path*"
+    },
+    {
+      "source": "/language.js",
+      "destination": "https://prototypeweb-six.vercel.app/language.js"
+    },
+    {
+      "source": "/parents.html",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/mobile-feedback",
+      "destination": "/api/feedback"
+    }
+  ]
+}
