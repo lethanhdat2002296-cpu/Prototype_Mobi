@@ -52,7 +52,8 @@ module.exports = async (req, res) => {
     catch { return res.status(400).json({ error: 'Invalid comment.' }); }
 
     const { module: moduleName, story, anchor, operation } = input || {};
-    const overview = story === 'purpose' || story === 'scope' ||
+    const overview = (moduleName === 'mobi-180' && ['related','roles','terms','types'].includes(story)) ||
+      story === 'purpose' || story === 'scope' ||
       (['mobi-181','mobi-182','mobi-169'].includes(moduleName) && ['related','roles','terms','notices','states'].includes(story));
     const storyCode = typeof story === 'string' && story.match(/^\d+\.\d+ BBA-(\d{3}): (US-\d{3})\b/);
     if (!['comment','editComment','confirmComment'].includes(operation) || !modules.has(moduleName) || typeof story !== 'string' || story.length > 240 ||
