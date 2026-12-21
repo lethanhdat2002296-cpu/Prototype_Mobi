@@ -404,7 +404,7 @@ function renderGate(){
     classes[k.class].name+'</small></div></div>'+btn(tab==='in'?'Check-in':'Check-out','gate-start',k.id,'primary')+'</div></article>').join(''):empty('Không có trẻ phù hợp.'));
 }
 function gateForm(){
- const d=gateDraft,k=child(d.kid),eligible=pickupByChild[k.id]??[];
+ const d=gateDraft,k=child(d.kid),eligible=apEligible(k.id);
  return btn('Về danh sách','gate-back','','plain')+
  '<div class="row between"><div class="row">'+avatar(k.name)+'<div><h2>'+escape(k.name)+'</h2><small>'+classes[k.class].name+'</small></div></div>'+pill(d.kind==='in'?'Check-in':'Check-out')+'</div>'+
  '<section class="card"><h3>Nhiệt độ <span aria-hidden="true">*</span></h3>'+
@@ -912,9 +912,9 @@ function renderRequirements(){
  const choices=reviewChoices();if(!choices.includes(reviewIndex))reviewIndex=choices[0];
  const d=REQUIREMENTS_DATA[reviewIndex];
  $('review-subtitle').textContent=d.title;
- const titles=['BBA-148','BBA-149','BBA-150','BBA-151','BBA-146','BBA-145','BBA-181','BBA-182'];
+ const titles=['BBA-148','BBA-149','BBA-150','BBA-151','BBA-146','BBA-145','BBA-181','BBA-182','BBA-169'];
  const tabs='<nav class="review-tabs" aria-label="Tài liệu yêu cầu">'+choices.map(i=>'<button type="button" class="btn" data-action="review-doc" data-id="'+i+'" aria-pressed="'+(i===reviewIndex)+'">'+titles[i]+'</button>').join('')+'</nav>';
- const stories=d.stories.map(s=>'<section class="review-story" data-story="'+escape(s.heading)+'"><h3>'+escape(s.heading)+'</h3>'+['US','FR','BR','VAL','AC'].map(key=>s[key]?.length?'<div class="review-group"><b>'+key+'</b>'+s[key].map(line=>'<p>'+escape(line).replace(/\u000b/g,'<br>')+'</p>').join('')+'</div>':'').join('')+'</section>').join('');
+ const stories=d.stories.map(s=>'<section class="review-story" data-story="'+escape(s.heading)+'"><h3>'+escape(s.heading)+'</h3>'+['US','FR','BR','VAL','DATA','AC'].map(key=>s[key]?.length?'<div class="review-group"><b>'+key+'</b>'+s[key].map(line=>'<p>'+escape(line).replace(/\u000b/g,'<br>')+'</p>').join('')+'</div>':'').join('')+'</section>').join('');
  $('review-body').innerHTML=tabs+'<div class="review-content"><a class="review-source" href="'+escape(d.url)+'" target="_blank" rel="noopener noreferrer">Open original document ↗</a>'+renderReviewOverview(reviewOverview[reviewIndex])+stories+'</div>';
  renderReviewComments('mobi-'+titles[reviewIndex].slice(4));
 }
@@ -1023,19 +1023,11 @@ const sprints={
  '5':{desc:'Màn hình mobile theo FRS Sprint 5. Mỗi tab mở ứng dụng của vai trò tương ứng.',tabs:[['teacher','Ghi sinh hoạt · Teacher App'],['parent','Theo dõi con · Parent App'],['gate','Điểm danh tại cổng · Kiosk']]},
  '6':{desc:'Màn hình mobile theo FRS Sprint 6. Mỗi tab mở màn hình trong module của nó.',tabs:[['pickup','Authorised pickup']]}
 };
-const reviewBySprint6={pickup:[6,7]};
+const reviewBySprint6={pickup:[6,7,8]};
 const reviewChoices=()=>sprint==='6'?reviewBySprint6[s6tab]:reviewByRole[role];
-REQUIREMENTS_DATA.push({"title":"[FRS-S6-05] Ủy quyền đón trẻ · BBA-181 / BBA-169 / BBA-182","url":"https://docs.google.com/document/d/1qBXMiYDNtloipcjhTqIebutB92tyv4cq/edit#heading=h.45gbgs488y6f","overview":["Người đón trẻ là mục duy nhất trên hồ sơ trẻ cần centre duyệt (BBA-544). Phụ huynh thêm người đón trong Parents App từ Requests hoặc từ hồ sơ trẻ, mỗi yêu cầu cho một trẻ (BBA-181). Centre Director hoặc School Admin duyệt hoặc từ chối trên SMS web (BBA-169). Chỉ người đã duyệt xuất hiện trong danh sách giáo viên dùng và danh sách chọn khi check-out (BR-ATT-005). Phụ huynh gỡ người đón bất cứ lúc nào, có hiệu lực ngay và centre được báo (BBA-182).","Parents App: xem danh sách người đón và trạng thái, gửi yêu cầu thêm người đón từ Requests hoặc hồ sơ trẻ, thêm lại người đã gỡ / bị từ chối, xem kết quả, gỡ người đón (BBA-181, BBA-182). SMS web: danh sách yêu cầu, tìm, lọc, sắp xếp, duyệt, từ chối có lý do, duyệt hàng loạt, thêm, sửa, xoá người đón thay phụ huynh, danh sách người đón đã duyệt trên hồ sơ trẻ, lịch sử, xuất theo lớp; thông báo (BBA-169).","Xác minh người đón khi check-out. Ghi nhận bàn giao và ảnh bàn giao. Hộp duyệt trên Centre Director App (Phase 2). Người đón một lần, nhận diện khuôn mặt (ngoài Phase 1). Cấu hình luồng duyệt chung. Quan hệ phụ huynh – trẻ và quyền theo cặp."],"stories":[{"heading":"6.1 BBA-181: US-001 - Parents App: Xem danh sách người đón","US":["Là phụ huynh, tôi muốn xem ai đang được đón con tôi và yêu cầu nào đang chờ, để biết người đón nào đã dùng được."],"FR":["FR ID","Yêu cầu chức năng","FR-001","Hệ thống phải hiển thị danh sách người đón đã duyệt và đang chờ của trẻ, kèm trạng thái.","FR-002","Hệ thống phải hiển thị kết quả yêu cầu: Approved, hoặc Rejected kèm lý do.","FR-003","Hệ thống phải hiển thị yêu cầu người đón trong danh sách yêu cầu của phụ huynh, lọc được theo loại Pickup."],"BR":["BR ID","Quy tắc","BR-001","Trạng thái người đón: Pending (chờ centre quyết định), Approved, Rejected, Removed. Parents App hiển thị Approved và Pending; người Rejected và Removed được gợi ý khi thêm lại (SRS Parents App 4.2). Phụ huynh chỉ thấy trẻ được cấp quyền. Danh sách gồm cả người đón do centre thêm trên SMS web (US-005)."],"VAL":["Không có."],"AC":["AC ID","Given","When","Then","Quy tắc liên quan","AC-001","Trẻ Emma có bà Lim Approved, ông Tan Pending, cô Ng Removed.","Phụ huynh mở Authorised pickup của Emma.","Danh sách có bà Lim (Approved) và ông Tan (Pending); không có cô Ng.","FR-001, BR-001, DATA-001","AC-002","Yêu cầu của ông Tan bị từ chối với lý do \"Ảnh không rõ mặt\".","Phụ huynh mở yêu cầu.","Trạng thái Rejected, lý do, người quyết định và thời điểm hiển thị.","FR-002","AC-003","Phụ huynh có một yêu cầu nghỉ phép và một yêu cầu người đón.","Lọc Requests theo Pickup.","Chỉ yêu cầu người đón hiển thị.","FR-003"]},{"heading":"6.2 BBA-181: US-002 - Parents App: Gửi yêu cầu thêm người đón","US":["Là phụ huynh, tôi muốn thêm người được đón con tôi kèm ảnh và giấy tờ, để centre duyệt và người đó được đón trẻ."],"FR":["FR ID","Yêu cầu chức năng","FR-004","Hệ thống phải cho phụ huynh thêm người đón từ Requests và từ hồ sơ trẻ.","FR-005","Hệ thống phải cho phụ huynh nhập ảnh, họ tên, quan hệ, số giấy tờ, số điện thoại và tick đồng ý điều khoản, rồi gửi yêu cầu.","FR-006","Hệ thống phải lưu yêu cầu ở trạng thái Pending và thông báo Centre Director, School Admin.","FR-007","Hệ thống phải gợi ý người đã gỡ hoặc bị từ chối để gửi lại thành yêu cầu mới."],"BR":["BR ID","Quy tắc","BR-002","Mỗi yêu cầu người đón gắn với một trẻ. Phụ huynh có nhiều trẻ dùng chung một người đón phải gửi yêu cầu riêng cho từng trẻ. Thêm từ hồ sơ trẻ thì trẻ đó được chọn sẵn; thêm từ Requests thì phụ huynh chọn một trẻ.","BR-003","Thông tin người đón: ảnh, họ tên, quan hệ, số NRIC/FIN (Singapore) hoặc MyKad (Malaysia), số điện thoại. Phụ huynh tick đồng ý điều khoản, không ký (SRS Parents App 4.2; Parent App To-Be). Số giấy tờ lưu đầy đủ, hiển thị che còn 4 ký tự cuối (BBA-512).","BR-004","Không giới hạn số người đón. Ủy quyền không có ngày hiệu lực, kéo dài tới khi gỡ. Không có người đón một lần (BR-PAR-026, BR-CHF-041).","BR-005","Mỗi người đón mới do phụ huynh gửi cần Centre Director hoặc School Admin duyệt (BR-PAR-027). Người Pending chưa xuất hiện trong danh sách giáo viên dùng và danh sách chọn khi check-out (BR-CHF-038).","BR-006","Người đã gỡ hoặc bị từ chối được thêm lại bằng một yêu cầu mới (BR-CHF-040).","BR-007","Một trẻ không có hai người đón Pending hoặc Approved cùng số giấy tờ. Quy tắc áp dụng cho cả Parents App và SMS web."],"VAL":["VAL ID","Điều kiện","Phản hồi của hệ thống","VAL-001","Chưa chọn trẻ; thiếu ảnh, họ tên, quan hệ, số giấy tờ hoặc số điện thoại; số giấy tờ hoặc số điện thoại sai định dạng; chưa tick điều khoản; số giấy tờ trùng người đón Pending hoặc Approved của trẻ (BR-007).","Không gửi. Hiển thị lỗi dưới trường cần sửa; với số giấy tờ trùng, hiển thị \"Người này đã có trong danh sách người đón của trẻ.\""],"AC":["AC ID","Given","When","Then","Quy tắc liên quan","AC-004","Phụ huynh của Emma, centre Singapore.","Nhập đủ ảnh, họ tên, quan hệ, NRIC, điện thoại, tick điều khoản và gửi.","Yêu cầu Pending hiển thị trong danh sách; Centre Director và School Admin nhận thông báo in-app trên web.","FR-005, FR-006, BR-003, DATA-002","AC-005","Như AC-004.","Gửi mà chưa tick điều khoản.","Không gửi; lỗi hiển thị dưới ô điều khoản.","VAL-001","AC-006","Emma đã có 5 người Approved.","Gửi người thứ 6.","Yêu cầu được nhận, không có giới hạn số người.","BR-004","AC-007","Ông Tan bị từ chối.","Chọn ông Tan trong danh sách gợi ý và gửi lại.","Một yêu cầu mới Pending được tạo; yêu cầu cũ giữ trạng thái Rejected.","FR-007, BR-006","AC-008","Ông Tan đang Pending.","Giáo viên mở danh sách người đón của Emma.","Ông Tan không có trong danh sách.","BR-005","AC-009","Phụ huynh đang xem hồ sơ của Emma.","Chọn Thêm người đón.","Form mở với Trẻ là Emma.","FR-004, BR-002","AC-010","Phụ huynh có hai trẻ Emma và Liam.","Từ Requests thêm bà Lim, chọn trẻ Emma và gửi.","Chỉ Emma có yêu cầu bà Lim Pending; danh sách người đón của Liam không có bà Lim. Muốn bà Lim đón Liam, phụ huynh gửi thêm một yêu cầu cho Liam.","FR-004, BR-002","AC-011","Bà Lim (NRIC S1234567A) đang Approved cho Emma.","Phụ huynh gửi yêu cầu mới cho Emma với NRIC S1234567A.","Không gửi; hiển thị \"Người này đã có trong danh sách người đón của trẻ.\"","BR-007, VAL-001"]}]},{"title":"[FRS-S6-05] Ủy quyền đón trẻ · BBA-181 / BBA-169 / BBA-182","url":"https://docs.google.com/document/d/1qBXMiYDNtloipcjhTqIebutB92tyv4cq/edit#heading=h.45gbgs488y6f","overview":["Người đón trẻ là mục duy nhất trên hồ sơ trẻ cần centre duyệt (BBA-544). Phụ huynh thêm người đón trong Parents App từ Requests hoặc từ hồ sơ trẻ, mỗi yêu cầu cho một trẻ (BBA-181). Centre Director hoặc School Admin duyệt hoặc từ chối trên SMS web (BBA-169). Chỉ người đã duyệt xuất hiện trong danh sách giáo viên dùng và danh sách chọn khi check-out (BR-ATT-005). Phụ huynh gỡ người đón bất cứ lúc nào, có hiệu lực ngay và centre được báo (BBA-182).","Parents App: xem danh sách người đón và trạng thái, gửi yêu cầu thêm người đón từ Requests hoặc hồ sơ trẻ, thêm lại người đã gỡ / bị từ chối, xem kết quả, gỡ người đón (BBA-181, BBA-182). SMS web: danh sách yêu cầu, tìm, lọc, sắp xếp, duyệt, từ chối có lý do, duyệt hàng loạt, thêm, sửa, xoá người đón thay phụ huynh, danh sách người đón đã duyệt trên hồ sơ trẻ, lịch sử, xuất theo lớp; thông báo (BBA-169).","Xác minh người đón khi check-out. Ghi nhận bàn giao và ảnh bàn giao. Hộp duyệt trên Centre Director App (Phase 2). Người đón một lần, nhận diện khuôn mặt (ngoài Phase 1). Cấu hình luồng duyệt chung. Quan hệ phụ huynh – trẻ và quyền theo cặp."],"stories":[{"heading":"6.3 BBA-182: US-003 - Parents App: Thu hồi người đón","US":["Là phụ huynh, tôi muốn gỡ một người khỏi danh sách đón ngay lập tức, để người đó không còn đón được con tôi."],"FR":["FR ID","Yêu cầu chức năng","FR-008","Hệ thống phải cho phụ huynh gỡ người đón sau khi xác nhận.","FR-009","Hệ thống phải gỡ người đó khỏi danh sách dùng khi check-out ngay, và thông báo Centre Director, School Admin."],"BR":["BR ID","Quy tắc","BR-008","Phụ huynh gỡ người đón bất cứ lúc nào, không cần duyệt, hiệu lực ngay; centre được thông báo (BR-CHF-039, BR-PAR-028). Người đã gỡ được thêm lại bằng yêu cầu mới (BR-006). Phụ huynh gỡ được cả người đón do centre thêm trên SMS web."],"VAL":["Không có."],"AC":["AC ID","Given","When","Then","Quy tắc liên quan","AC-012","Bà Lim Approved cho Emma.","Phụ huynh gỡ bà Lim và xác nhận.","Bà Lim rời danh sách ngay; khi check-out không chọn được bà Lim; Centre Director và School Admin nhận thông báo.","FR-008, FR-009, BR-008, DATA-003","AC-013","Như AC-012.","Phụ huynh chọn Huỷ ở hộp xác nhận.","Bà Lim vẫn Approved.","FR-008","AC-014","Ông Tan Pending.","Phụ huynh gỡ ông Tan.","Yêu cầu chuyển Removed và không còn trong danh sách chờ duyệt của centre.","FR-008, BR-008"]}]});
-reviewOverview.push(
- ['Phụ huynh cần thêm người được đón con và theo dõi kết quả duyệt của centre. Người đón là mục duy nhất trên hồ sơ trẻ cần centre duyệt (BBA-544). Ủy quyền không có ngày hiệu lực, kéo dài tới khi phụ huynh gỡ.',
-  'Parents App: xem danh sách người đón Approved và Pending, xem kết quả yêu cầu (Approved, Rejected kèm lý do), lọc Requests theo Pickup, gửi yêu cầu thêm người đón, thêm lại người đã gỡ hoặc bị từ chối.',
-  'Duyệt / từ chối trên SMS web (BBA-169, đã dựng trên web). Xác minh người đón và ảnh bàn giao khi check-out. Hộp duyệt trên Centre Director App (Phase 2). Người đón một lần, nhận diện khuôn mặt.'],
- ['Phụ huynh cần gỡ một người khỏi danh sách đón bất cứ lúc nào, có hiệu lực ngay và centre được báo.',
-  'Parents App: gỡ người đón Approved hoặc Pending sau khi xác nhận; gỡ khỏi danh sách giáo viên và danh sách chọn khi check-out ngay; thông báo in-app (web) tới Centre Director và School Admin.',
-  'Duyệt yêu cầu (BBA-169). Xác minh người đón khi check-out.']
-);
-
-const AP_TODAY='14/12/2026', AP_PARENT='Rachel Tan';
+REQUIREMENTS_DATA.push({"title":"[FRS-S6-05] Ủy quyền đón trẻ - BBA-181_BBA-169_BBA-182_v0.1.docx","url":"https://docs.google.com/document/d/1h-U2KtMgKrloPQLbylMHEVmSY2jDNEFB/edit#heading=h.45gbgs488y6f","overview":["Phụ huynh thêm người đón trên Parents App, từ Requests hoặc Profile của trẻ, mỗi yêu cầu cho một trẻ. Centre Director hoặc School Admin duyệt trên SMS web, trong My Approvals hoặc trên tab Relationship của hồ sơ trẻ; chỉ người đã duyệt được đón trẻ. Khi phụ huynh không tự thêm được, centre thêm, sửa, xóa người đón trên SMS web thay phụ huynh; xóa chỉ có hiệu lực khi phụ huynh xác nhận. Phụ huynh gỡ người đón bất cứ lúc nào, có hiệu lực ngay. Ủy quyền không có ngày hiệu lực và không có người đón một lần.","Parents App: xem danh sách người đón và trạng thái, gửi yêu cầu thêm người đón từ Requests hoặc hồ sơ trẻ, thêm lại người đã gỡ / bị từ chối, xem kết quả, gỡ người đón, xác nhận hoặc từ chối yêu cầu xóa người đón của centre (BBA-181, BBA-182).\nSMS web: duyệt, từ chối có lý do, duyệt hàng loạt trong My Approvals và trên tab Relationship của hồ sơ trẻ; danh sách người đón, tìm, lọc, sắp xếp, thêm, sửa, xóa người đón thay phụ huynh (xóa cần phụ huynh xác nhận) trên màn hình Children & families › Pickup và tab Relationship; người đón đã duyệt trên tab Relationship, lịch sử, xuất theo lớp; thông báo (BBA-169).","Xác minh người đón khi check-out. Ghi nhận bàn giao và ảnh bàn giao. Hộp duyệt trên Centre Director App (Phase 2). Người đón một lần, nhận diện khuôn mặt (ngoài Phase 1). Cấu hình luồng duyệt chung. Quan hệ phụ huynh – trẻ và quyền theo cặp."],"stories":[{"heading":"6.1 BBA-181: US-001 - Parents App: Xem danh sách người đón","US":["Là phụ huynh, tôi muốn xem ai đang được đón con tôi và yêu cầu nào đang chờ."],"FR":["FR ID","Yêu cầu chức năng","FR-001","Hệ thống phải hiển thị danh sách người đón đã duyệt và đang chờ của trẻ, kèm trạng thái, ở hai nơi: Requests và Profile của trẻ.","FR-002","Hệ thống phải hiển thị kết quả yêu cầu: Approved, hoặc Rejected kèm lý do.","FR-003","Hệ thống phải hiển thị yêu cầu người đón trong danh sách yêu cầu của phụ huynh, lọc được theo loại Pickup."],"BR":["BR ID","Quy tắc","BR-001","Trạng thái người đón: Pending (chờ centre quyết định), Approved, Rejected, Removed. Parents App hiển thị Approved và Pending; người Rejected và Removed được gợi ý khi thêm lại. Phụ huynh chỉ thấy trẻ được cấp quyền. Danh sách gồm cả người đón do centre thêm trên SMS web (US-005)."],"VAL":[],"DATA":["DATA-001","Đọc người đón của trẻ: ảnh, họ tên, quan hệ, số giấy tờ (đã che), điện thoại, trạng thái, người quyết định, thời điểm, lý do từ chối."],"AC":["AC ID","Given / When / Then","AC-001","Given: Trẻ Emma có bà Lim Approved, ông Tan Pending, cô Ng Removed.\nWhen: Phụ huynh mở Authorised pickup của Emma.\nThen: Danh sách có bà Lim (Approved) và ông Tan (Pending); không có cô Ng.\nQuy tắc: FR-001, BR-001, DATA-001","AC-002","Given: Yêu cầu của ông Tan bị từ chối với lý do \"Ảnh không rõ mặt\".\nWhen: Phụ huynh mở yêu cầu.\nThen: Trạng thái Rejected, lý do, người quyết định và thời điểm hiển thị.\nQuy tắc: FR-002","AC-003","Given: Phụ huynh có một yêu cầu nghỉ phép và một yêu cầu người đón.\nWhen: Lọc Requests theo Pickup.\nThen: Chỉ yêu cầu người đón hiển thị.\nQuy tắc: FR-003"]},{"heading":"6.2 BBA-181: US-002 - Parents App: Gửi yêu cầu thêm người đón","US":["Là phụ huynh, tôi muốn thêm người được đón con tôi kèm ảnh và giấy tờ, để centre duyệt và người đó được đón trẻ."],"FR":["FR ID","Yêu cầu chức năng","FR-004","Hệ thống phải cho phụ huynh thêm người đón từ Requests và từ hồ sơ trẻ.","FR-005","Hệ thống phải cho phụ huynh nhập ảnh, họ tên, quan hệ, số giấy tờ, số điện thoại và tick đồng ý điều khoản, rồi gửi yêu cầu.","FR-006","Hệ thống phải lưu yêu cầu ở trạng thái Pending và thông báo Centre Director, School Admin.","FR-007","Hệ thống phải gợi ý người đã gỡ hoặc bị từ chối để gửi lại thành yêu cầu mới."],"BR":["BR ID","Quy tắc","BR-002","Mỗi yêu cầu người đón gắn với một trẻ. Phụ huynh có nhiều trẻ dùng chung một người đón phải gửi yêu cầu riêng cho từng trẻ. Thêm từ hồ sơ trẻ thì trẻ đó được chọn sẵn; thêm từ Requests thì phụ huynh chọn một trẻ.","BR-003","Thông tin người đón: ảnh, họ tên, quan hệ, số NRIC/FIN (Singapore) hoặc MyKad (Malaysia), số điện thoại. Phụ huynh tick đồng ý điều khoản, không ký. Số giấy tờ lưu đầy đủ, hiển thị che còn 4 ký tự cuối.","BR-004","Không giới hạn số người đón. Ủy quyền không có ngày hiệu lực, kéo dài tới khi gỡ. Không có người đón một lần.","BR-005","Mỗi người đón mới do phụ huynh gửi cần Centre Director hoặc School Admin duyệt. Người Pending chưa xuất hiện trong danh sách giáo viên dùng và danh sách chọn khi check-out.","BR-006","Người đã gỡ hoặc bị từ chối được thêm lại bằng một yêu cầu mới.","BR-007","Một trẻ không có hai người đón Pending hoặc Approved cùng số giấy tờ. Quy tắc áp dụng cho cả Parents App và SMS web."],"VAL":["VAL ID","Điều kiện","Phản hồi của hệ thống","VAL-001","Chưa chọn trẻ; thiếu ảnh, họ tên, quan hệ, số giấy tờ hoặc số điện thoại; số giấy tờ hoặc số điện thoại sai định dạng; chưa tick điều khoản; số giấy tờ trùng người đón Pending hoặc Approved của trẻ (BR-007).","Không gửi. Hiển thị lỗi dưới trường cần sửa; với số giấy tờ trùng, hiển thị \"Người này đã có trong danh sách người đón của trẻ.\""],"DATA":["DATA-002","Lưu yêu cầu: trẻ, phụ huynh gửi, ảnh, họ tên, quan hệ, loại và số giấy tờ (đầy đủ), số điện thoại, đồng ý điều khoản, thời điểm gửi, trạng thái Pending, yêu cầu gốc nếu là thêm lại, nguồn tạo Parents App."],"AC":["AC ID","Given / When / Then","AC-004","Given: Phụ huynh của Emma, centre Singapore.\nWhen: Nhập đủ ảnh, họ tên, quan hệ, NRIC, điện thoại, tick điều khoản và gửi.\nThen: Yêu cầu Pending hiển thị trong danh sách; Centre Director và School Admin nhận thông báo in-app trên web.\nQuy tắc: FR-005, FR-006, BR-003, DATA-002","AC-005","Given: Như AC-004.\nWhen: Gửi mà chưa tick điều khoản.\nThen: Không gửi; lỗi hiển thị dưới ô điều khoản.\nQuy tắc: VAL-001","AC-006","Given: Emma đã có 5 người Approved.\nWhen: Gửi người thứ 6.\nThen: Yêu cầu được nhận, không có giới hạn số người.\nQuy tắc: BR-004","AC-007","Given: Ông Tan bị từ chối.\nWhen: Chọn ông Tan trong danh sách gợi ý và gửi lại.\nThen: Một yêu cầu mới Pending được tạo; yêu cầu cũ giữ trạng thái Rejected.\nQuy tắc: FR-007, BR-006","AC-008","Given: Ông Tan đang Pending.\nWhen: Giáo viên mở danh sách người đón của Emma.\nThen: Ông Tan không có trong danh sách.\nQuy tắc: BR-005","AC-009","Given: Phụ huynh đang xem hồ sơ của Emma.\nWhen: Chọn Thêm người đón.\nThen: Form mở với Trẻ là Emma.\nQuy tắc: FR-004, BR-002","AC-010","Given: Phụ huynh có hai trẻ Emma và Liam.\nWhen: Từ Requests thêm bà Lim, chọn trẻ Emma và gửi.\nThen: Chỉ Emma có yêu cầu bà Lim Pending; danh sách người đón của Liam không có bà Lim. Muốn bà Lim đón Liam, phụ huynh gửi thêm một yêu cầu cho Liam.\nQuy tắc: FR-004, BR-002","AC-011","Given: Bà Lim (NRIC S1234567A) đang Approved cho Emma.\nWhen: Phụ huynh gửi yêu cầu mới cho Emma với NRIC S1234567A.\nThen: Không gửi; hiển thị \"Người này đã có trong danh sách người đón của trẻ.\"\nQuy tắc: BR-007, VAL-001"]}]},{"title":"[FRS-S6-05] Ủy quyền đón trẻ - BBA-181_BBA-169_BBA-182_v0.1.docx","url":"https://docs.google.com/document/d/1h-U2KtMgKrloPQLbylMHEVmSY2jDNEFB/edit#heading=h.45gbgs488y6f","overview":["Phụ huynh thêm người đón trên Parents App, từ Requests hoặc Profile của trẻ, mỗi yêu cầu cho một trẻ. Centre Director hoặc School Admin duyệt trên SMS web, trong My Approvals hoặc trên tab Relationship của hồ sơ trẻ; chỉ người đã duyệt được đón trẻ. Khi phụ huynh không tự thêm được, centre thêm, sửa, xóa người đón trên SMS web thay phụ huynh; xóa chỉ có hiệu lực khi phụ huynh xác nhận. Phụ huynh gỡ người đón bất cứ lúc nào, có hiệu lực ngay. Ủy quyền không có ngày hiệu lực và không có người đón một lần.","Parents App: xem danh sách người đón và trạng thái, gửi yêu cầu thêm người đón từ Requests hoặc hồ sơ trẻ, thêm lại người đã gỡ / bị từ chối, xem kết quả, gỡ người đón, xác nhận hoặc từ chối yêu cầu xóa người đón của centre (BBA-181, BBA-182).\nSMS web: duyệt, từ chối có lý do, duyệt hàng loạt trong My Approvals và trên tab Relationship của hồ sơ trẻ; danh sách người đón, tìm, lọc, sắp xếp, thêm, sửa, xóa người đón thay phụ huynh (xóa cần phụ huynh xác nhận) trên màn hình Children & families › Pickup và tab Relationship; người đón đã duyệt trên tab Relationship, lịch sử, xuất theo lớp; thông báo (BBA-169).","Xác minh người đón khi check-out. Ghi nhận bàn giao và ảnh bàn giao. Hộp duyệt trên Centre Director App (Phase 2). Người đón một lần, nhận diện khuôn mặt (ngoài Phase 1). Cấu hình luồng duyệt chung. Quan hệ phụ huynh – trẻ và quyền theo cặp."],"stories":[{"heading":"6.3 BBA-182: US-003 - Parents App: Thu hồi người đón","US":["Là phụ huynh, tôi muốn gỡ một người khỏi danh sách đón ngay lập tức."],"FR":["FR ID","Yêu cầu chức năng","FR-008","Hệ thống phải cho phụ huynh gỡ người đón sau khi xác nhận.","FR-009","Hệ thống phải gỡ người đó khỏi danh sách dùng khi check-out ngay, và thông báo Centre Director, School Admin."],"BR":["BR ID","Quy tắc","BR-008","Phụ huynh gỡ người đón bất cứ lúc nào, không cần duyệt, hiệu lực ngay; centre được thông báo. Người đã gỡ được thêm lại bằng yêu cầu mới (BR-006). Phụ huynh gỡ được cả người đón do centre thêm trên SMS web."],"VAL":[],"DATA":["DATA-003","Lưu trạng thái Removed, phụ huynh gỡ, thời điểm. Ghi lịch sử theo DATA-006."],"AC":["AC ID","Given / When / Then","AC-012","Given: Bà Lim Approved cho Emma.\nWhen: Phụ huynh gỡ bà Lim và xác nhận.\nThen: Bà Lim rời danh sách ngay; khi check-out không chọn được bà Lim; Centre Director và School Admin nhận thông báo.\nQuy tắc: FR-008, FR-009, BR-008, DATA-003","AC-013","Given: Như AC-012.\nWhen: Phụ huynh chọn Huỷ ở hộp xác nhận.\nThen: Bà Lim vẫn Approved.\nQuy tắc: FR-008","AC-014","Given: Ông Tan Pending.\nWhen: Phụ huynh gỡ ông Tan.\nThen: Yêu cầu chuyển Removed và không còn trong danh sách chờ duyệt của centre.\nQuy tắc: FR-008, BR-008"]}]},{"title":"[FRS-S6-05] Ủy quyền đón trẻ - BBA-181_BBA-169_BBA-182_v0.1.docx","url":"https://docs.google.com/document/d/1h-U2KtMgKrloPQLbylMHEVmSY2jDNEFB/edit#heading=h.45gbgs488y6f","overview":["Phụ huynh thêm người đón trên Parents App, từ Requests hoặc Profile của trẻ, mỗi yêu cầu cho một trẻ. Centre Director hoặc School Admin duyệt trên SMS web, trong My Approvals hoặc trên tab Relationship của hồ sơ trẻ; chỉ người đã duyệt được đón trẻ. Khi phụ huynh không tự thêm được, centre thêm, sửa, xóa người đón trên SMS web thay phụ huynh; xóa chỉ có hiệu lực khi phụ huynh xác nhận. Phụ huynh gỡ người đón bất cứ lúc nào, có hiệu lực ngay. Ủy quyền không có ngày hiệu lực và không có người đón một lần.","Parents App: xem danh sách người đón và trạng thái, gửi yêu cầu thêm người đón từ Requests hoặc hồ sơ trẻ, thêm lại người đã gỡ / bị từ chối, xem kết quả, gỡ người đón, xác nhận hoặc từ chối yêu cầu xóa người đón của centre (BBA-181, BBA-182).\nSMS web: duyệt, từ chối có lý do, duyệt hàng loạt trong My Approvals và trên tab Relationship của hồ sơ trẻ; danh sách người đón, tìm, lọc, sắp xếp, thêm, sửa, xóa người đón thay phụ huynh (xóa cần phụ huynh xác nhận) trên màn hình Children & families › Pickup và tab Relationship; người đón đã duyệt trên tab Relationship, lịch sử, xuất theo lớp; thông báo (BBA-169).","Xác minh người đón khi check-out. Ghi nhận bàn giao và ảnh bàn giao. Hộp duyệt trên Centre Director App (Phase 2). Người đón một lần, nhận diện khuôn mặt (ngoài Phase 1). Cấu hình luồng duyệt chung. Quan hệ phụ huynh – trẻ và quyền theo cặp."],"stories":[{"heading":"6.4 BBA-169: US-004 - SMS web: Duyệt hoặc từ chối yêu cầu người đón","US":["Là Centre Director hoặc School Admin, tôi muốn xem các yêu cầu người đón trong My Approvals hoặc theo từng trẻ và duyệt hoặc từ chối có lý do, để chỉ người đã kiểm tra mới được đón trẻ."],"FR":["FR ID","Yêu cầu chức năng","FR-010","Hệ thống phải hiển thị yêu cầu người đón Pending trong My Approvals và trên tab Relationship của hồ sơ trẻ, với ảnh, họ tên, quan hệ, giấy tờ, điện thoại, trẻ và phụ huynh gửi.","FR-011","Hệ thống phải cho duyệt một yêu cầu, từ chối có lý do bắt buộc, và duyệt hàng loạt nhiều yêu cầu Pending.","FR-012","Hệ thống phải thông báo phụ huynh (push + in-app) khi yêu cầu được duyệt hoặc bị từ chối."],"BR":["BR ID","Quy tắc","BR-009","Centre Director và School Admin của centre nhận thông báo in-app (web) khi phụ huynh thêm người đón. My Approvals chỉ gồm yêu cầu của trẻ thuộc centre trong phạm vi người dùng, sắp xếp cũ nhất trước.","BR-010","Centre Director hoặc School Admin của centre duyệt. Duyệt xong, người đón có hiệu lực đón ngay.","BR-011","Từ chối bắt buộc có lý do. Phụ huynh thêm lại được bằng yêu cầu mới.","BR-012","Màn hình Children & families › Pickup chỉ có thêm, sửa, xóa người đón; không có duyệt hoặc từ chối. Duyệt và từ chối thực hiện trong My Approvals hoặc trên tab Relationship của hồ sơ trẻ; quyết định ở một nơi cập nhật ngay ở nơi còn lại."],"VAL":["VAL ID","Điều kiện","Phản hồi của hệ thống","VAL-002","Từ chối không nhập lý do; yêu cầu không còn Pending khi lưu; người dùng không có quyền duyệt ở centre của trẻ.","Không lưu. Hiển thị lỗi; với yêu cầu không còn Pending thì tải lại trạng thái hiện tại."],"DATA":["DATA-004","Lưu quyết định: trạng thái mới, người quyết định, thời điểm, lý do từ chối. Ghi thông báo đã gửi."],"AC":["AC ID","Given / When / Then","AC-015","Given: Bà Lim là yêu cầu Pending của Emma.\nWhen: School Admin chọn Approve.\nThen: Bà Lim chuyển Approved; giáo viên thấy bà Lim kèm ảnh trên danh sách người đón; phụ huynh nhận push và in-app.\nQuy tắc: FR-011, FR-012, BR-010, DATA-004","AC-016","Given: Ông Tan Pending.\nWhen: Centre Director chọn Reject không nhập lý do.\nThen: Không lưu; lỗi yêu cầu nhập lý do.\nQuy tắc: VAL-002, BR-011","AC-017","Given: Ông Tan Pending.\nWhen: Centre Director Reject với lý do \"Ảnh không rõ mặt\".\nThen: Ông Tan chuyển Rejected; phụ huynh nhận thông báo kèm lý do.\nQuy tắc: FR-011, FR-012, BR-011","AC-018","Given: Có 3 yêu cầu Pending ở centre A.\nWhen: Chọn cả 3 và Bulk approve.\nThen: Cả 3 chuyển Approved; mỗi phụ huynh nhận thông báo.\nQuy tắc: FR-011","AC-019","Given: Danh sách có yêu cầu gửi ngày 01/1, 03/1, 02/1.\nWhen: Mở My Approvals.\nThen: Thứ tự 01/1, 02/1, 03/1.\nQuy tắc: FR-010, BR-009","AC-020","Given: Phụ huynh gỡ yêu cầu ông Tan khi Centre Director đang mở.\nWhen: Centre Director chọn Approve.\nThen: Không lưu; trạng thái hiện tại (Removed) hiển thị.\nQuy tắc: VAL-002","AC-021","Given: Phụ huynh thêm người đón ở centre A.\nWhen: Hệ thống xử lý yêu cầu.\nThen: Centre Director và School Admin centre A nhận thông báo in-app; người dùng centre B không thấy yêu cầu.\nQuy tắc: BR-009","AC-022","Given: Emma có yêu cầu ông Tan Pending.\nWhen: Centre Director mở hồ sơ Emma › Relationship và chọn Approve ở ông Tan.\nThen: Ông Tan chuyển Approved; yêu cầu không còn trong My Approvals; phụ huynh nhận thông báo.\nQuy tắc: FR-010, FR-011, BR-012","AC-023","Given: Ông Tan Pending.\nWhen: Centre Director mở ông Tan trên màn hình Children & families › Pickup.\nThen: Không có Approve hoặc Reject; chỉ có Sửa và Xóa.\nQuy tắc: BR-012"]},{"heading":"6.5 BBA-169: US-005 - SMS web: Thêm, sửa, xóa người đón thay phụ huynh","US":["Là Centre Director hoặc School Admin, tôi muốn thêm, sửa và xóa người đón trên SMS web thay phụ huynh khi phụ huynh không tự làm được trên Parents App và gọi tới centre, để danh sách người đón của trẻ luôn đúng."],"FR":["FR ID","Yêu cầu chức năng","FR-013","Hệ thống phải hiển thị danh sách người đón trên màn hình Children & families › Pickup với trẻ, ảnh, họ tên, quan hệ, điện thoại, trạng thái, và cho tìm, lọc, sắp xếp, phân trang.","FR-014","Hệ thống phải cho thêm, sửa, xóa người đón trên màn hình Children & families › Pickup và trên tab Relationship của hồ sơ trẻ.","FR-015","Hệ thống phải cho thêm người đón cho một trẻ với họ tên, quan hệ, số giấy tờ, số điện thoại và ảnh.","FR-016","Hệ thống phải cho sửa thông tin người đón, gồm bổ sung ảnh.","FR-017","Hệ thống phải gửi yêu cầu xóa người đón tới phụ huynh trên Parents App, cho phụ huynh xác nhận hoặc từ chối, và chỉ xóa khi phụ huynh xác nhận."],"BR":["BR ID","Quy tắc","BR-013","Màn hình Children & families › Pickup chỉ gồm trẻ của centre trong phạm vi người dùng. Tìm theo tên người đón, tên trẻ, điện thoại; lọc theo centre và trạng thái; sắp xếp cũ nhất trước; phân trang 20 / 50 / 100 dòng.","BR-014","Centre Director và School Admin của centre thêm, sửa, xóa người đón thay phụ huynh khi phụ huynh không tự thực hiện được trên Parents App. Mọi thao tác được ghi lịch sử: thao tác, người thực hiện, thời điểm, nguồn SMS web; thao tác sửa ghi thêm giá trị cũ và mới.","BR-015","Người đón do Centre Director hoặc School Admin thêm có trạng thái Approved ngay, không qua bước duyệt, và xuất hiện trong danh sách giáo viên dùng và danh sách chọn khi check-out (BR-019). Không yêu cầu tick đồng ý điều khoản.","BR-016","Thêm trên SMS web bắt buộc trẻ, họ tên, quan hệ, số giấy tờ và số điện thoại. Ảnh không bắt buộc; người dùng bổ sung ảnh sau bằng chức năng sửa. Người đón chưa có ảnh hiển thị nhãn \"Chưa có ảnh\" trên danh sách người đón và màn đón của giáo viên.","BR-017","Sửa không đổi trạng thái người đón. Người đã xóa được thêm lại bằng thao tác thêm mới.","BR-018","Xóa người đón trên SMS web do Centre Director hoặc School Admin thực hiện cần phụ huynh xác nhận trên Parents App. Khi chưa có xác nhận, người đón giữ trạng thái hiện tại; người đang Approved vẫn được chọn khi check-out. Phụ huynh xác nhận thì người đón chuyển Removed; phụ huynh từ chối thì người đón giữ nguyên. Centre Director và School Admin được thông báo kết quả."],"VAL":["VAL ID","Điều kiện","Phản hồi của hệ thống","VAL-003","Thiếu trẻ, họ tên, quan hệ, số giấy tờ hoặc số điện thoại; số giấy tờ hoặc số điện thoại sai định dạng; số giấy tờ trùng người đón Pending hoặc Approved của trẻ (BR-007); người dùng không có quyền ở centre của trẻ.","Không lưu. Hiển thị lỗi dưới trường cần sửa; với số giấy tờ trùng, hiển thị \"Người này đã có trong danh sách người đón của trẻ.\""],"DATA":["DATA-005","Lưu người đón thêm trên SMS web: trẻ, ảnh nếu có, họ tên, quan hệ, loại và số giấy tờ (đầy đủ), số điện thoại, trạng thái Approved, nguồn tạo SMS web, người tạo, thời điểm. Ghi lịch sử mỗi lần thêm, sửa (giá trị cũ và mới), gửi yêu cầu xóa và kết quả xác nhận của phụ huynh theo DATA-006."],"AC":["AC ID","Given / When / Then","AC-024","Given: Phụ huynh của Emma gọi tới centre nhờ thêm bà Lim.\nWhen: Centre Director thêm bà Lim cho Emma với đủ ảnh, họ tên, quan hệ, NRIC, điện thoại và lưu.\nThen: Bà Lim có trạng thái Approved; giáo viên thấy bà Lim trên danh sách người đón; phụ huynh thấy bà Lim Approved trong Parents App; lịch sử ghi thao tác thêm, nguồn SMS web, người thực hiện, thời điểm.\nQuy tắc: FR-015, BR-014, BR-015, DATA-005","AC-025","Given: Như AC-024 nhưng chưa có ảnh của bà Lim.\nWhen: Centre Director để trống Ảnh và lưu; hôm sau mở Sửa, tải ảnh và lưu.\nThen: Lần đầu: bà Lim được lưu Approved với nhãn \"Chưa có ảnh\". Lần sau: ảnh hiển thị, nhãn mất; lịch sử ghi thao tác sửa.\nQuy tắc: FR-016, BR-016, BR-017","AC-026","Given: Centre Director đang thêm người đón cho Emma.\nWhen: Để trống Số điện thoại và lưu.\nThen: Không lưu; lỗi hiển thị dưới Số điện thoại.\nQuy tắc: VAL-003","AC-027","Given: Bà Lim Approved, số điện thoại 91234567.\nWhen: School Admin sửa số điện thoại thành 98765432 và lưu.\nThen: Bà Lim giữ Approved với số mới; lịch sử ghi 91234567 → 98765432, người sửa, thời điểm.\nQuy tắc: FR-016, BR-014, BR-017","AC-028","Given: Bà Lim Approved cho Emma.\nWhen: Centre Director chọn xóa bà Lim và xác nhận.\nThen: Bà Lim vẫn Approved với nhãn chờ phụ huynh xác nhận xóa và vẫn được chọn khi check-out; phụ huynh nhận thông báo yêu cầu xóa; lịch sử ghi yêu cầu xóa.\nQuy tắc: FR-017, BR-018, DATA-005","AC-029","Given: Bà Lim (NRIC S1234567A) đang Approved cho Emma.\nWhen: Centre Director thêm người đón mới cho Emma với NRIC S1234567A.\nThen: Không lưu; hiển thị \"Người này đã có trong danh sách người đón của trẻ.\"\nQuy tắc: BR-007, VAL-003","AC-030","Given: Danh sách có bà Lim, điện thoại 91234567.\nWhen: Tìm 91234567 trên màn hình Children & families › Pickup.\nThen: Kết quả chỉ có bà Lim.\nQuy tắc: FR-013, BR-013","AC-031","Given: Centre Director mở hồ sơ Emma › Relationship.\nWhen: Chọn Thêm người đón, nhập đủ thông tin và lưu.\nThen: Trẻ là Emma được chọn sẵn; người đón lưu Approved như khi thêm ở Children & families › Pickup.\nQuy tắc: FR-014, BR-015","AC-032","Given: Centre Director gửi yêu cầu xóa bà Lim (Approved) của Emma.\nWhen: Phụ huynh mở thông báo và chọn Xác nhận.\nThen: Bà Lim chuyển Removed; khi check-out không chọn được bà Lim; Centre Director và School Admin nhận thông báo.\nQuy tắc: FR-017, BR-018, DATA-005","AC-033","Given: Như AC-032.\nWhen: Phụ huynh chọn Từ chối.\nThen: Bà Lim giữ Approved và vẫn được chọn khi check-out; Centre Director và School Admin nhận thông báo phụ huynh từ chối.\nQuy tắc: FR-017, BR-018"]},{"heading":"6.6 BBA-169: US-006 - SMS web: Danh sách người đón đã duyệt, lịch sử và xuất theo lớp","US":["Là Centre Director, tôi muốn xem người đón đã duyệt trên hồ sơ trẻ, lịch sử thêm / duyệt / từ chối / gỡ, và xuất danh sách theo lớp, để giáo viên dùng khi trả trẻ và centre có bằng chứng khi cần."],"FR":["FR ID","Yêu cầu chức năng","FR-018","Hệ thống phải hiển thị người đón đã duyệt kèm ảnh trên tab Relationship của hồ sơ trẻ và trên màn đón của giáo viên.","FR-019","Hệ thống phải hiển thị lịch sử: ai thêm, sửa, duyệt, từ chối, gỡ, yêu cầu xóa, xác nhận hoặc từ chối xóa, khi nào và từ nguồn nào.","FR-020","Hệ thống phải xuất danh sách người đón đã duyệt theo lớp."],"BR":["BR ID","Quy tắc","BR-019","Chỉ người Approved xuất hiện trong danh sách giáo viên dùng; Pending và Removed không bao giờ hiển thị cho giáo viên. Check-out chỉ chọn người trong danh sách Approved.","BR-020","Xuất danh sách theo lớp dùng cho Teacher và School Admin. Số giấy tờ trong file xuất đã che; file không chứa trường người dùng không được xem."],"VAL":[],"DATA":["DATA-006","Ghi lịch sử mỗi thao tác: thêm, sửa, duyệt, từ chối, gỡ, yêu cầu xóa, xác nhận hoặc từ chối xóa; người thực hiện, thời điểm, nguồn (Parents App hoặc SMS web), lý do; giá trị cũ và mới khi sửa. Ghi log việc xuất file."],"AC":["AC ID","Given / When / Then","AC-034","Given: Emma có bà Lim Approved, ông Tan Pending.\nWhen: Giáo viên mở hồ sơ Emma › Relationship.\nThen: Chỉ bà Lim hiển thị kèm ảnh.\nQuy tắc: FR-018, BR-019","AC-035","Given: Bà Lim được thêm, duyệt, sau đó bị gỡ.\nWhen: Mở lịch sử.\nThen: Ba dòng thêm, duyệt, gỡ với người thực hiện và thời điểm.\nQuy tắc: FR-019, DATA-006","AC-036","Given: Lớp K1 có 10 trẻ.\nWhen: School Admin xuất danh sách người đón lớp K1.\nThen: File có người đón Approved của từng trẻ, số giấy tờ đã che.\nQuy tắc: FR-020, BR-020"]}]});
+reviewOverview.push(...REQUIREMENTS_DATA.slice(6).map(d=>d.overview));
+const AP_TODAY='14/12/2026', AP_PARENT_DEFAULT='Rachel Tan';
 const apCentre={director:'Ms Rachel Goh · Centre Director',admin:'Mr Daniel Koh · School Admin'};
 const apRelations=['Mother','Father','Grandmother','Grandfather','Aunt','Uncle','Sibling','Helper','Guardian','Older sibling (18+)','Domestic helper','Family friend','Other'];
 const apIdRules={Singapore:{type:'NRIC/FIN',placeholder:'S1234567D',re:/^[STFGM]\d{7}[A-Z]$/i},Malaysia:{type:'MyKad',placeholder:'900101-14-5678',re:/^\d{6}-?\d{2}-?\d{4}$/}};
@@ -1055,10 +1047,10 @@ const apData={people:[],leaves:[
  ],
  notices:[]
 };
-let apKid=familyChildren.includes(parentId)?parentId:'emma',apView='pickup',apSel=null,apBack='pickup',apFilter='all',apDraft=null,apSheet=null,apPush=null,apFlash=null,pushTimer;
+let apKid=parentId,apView='pickup',apSel=null,apBack='pickup',apFilter='all',apDraft=null,apSheet=null,apPush=null,apFlash=null,pushTimer;
 const apGet=id=>apData.people.find(p=>p.id===Number(id));
-const apFirst=kid=>child(kid).name.split(' ')[0];
-const apCountry=kid=>child(kid).country||'Singapore';
+const apFirst=kid=>apChild(kid).name.split(' ')[0];
+const apCountry=kid=>apChild(kid).country||'Singapore';
 const apMask=v=>{const s=String(v).replace(/[\s-]/g,'');return '•'.repeat(Math.max(0,s.length-4))+s.slice(-4);};
 const apPhone=(p)=>p.phone.startsWith('+')?p.phone:apPhoneRules[apCountry(p.kid)].code+' '+String(p.phone).replace(/(\d{4})(?=\d)/,'$1 ');
 const apStatusText={Approved:'Approved',Pending:'Pending',Rejected:'Rejected',Removed:'Removed'};
@@ -1073,11 +1065,13 @@ function apSuggestions(kid){
 }
 const store=(key,seed)=>JSON.parse(localStorage.getItem(key)||'null')||seed;
 // Shared demo data: authorised pickup requests (BBA-181, BBA-169, BBA-182).
-// Read by Authorised pickup and by the Pickup tab of the child record.
+// Read by Authorised pickup and by the Relationship tab of the child record.
 'use strict';
 const PICKUP_KEY = 's6-pickup-v1';
 const PICKUP_CENTRES = ['Small Wonder Tampines', 'Small Wonder Bukit Timah'];
 const PICKUP_CHILDREN = [
+  { id: 'ava-tam', name:'Ava Koh', centre:'Small Wonder Tampines', klass:'N2 · Sunbeams', parent:'Melissa Koh' },
+  { id: 'baby', name:'Baby of Joanne Lim', centre:'Small Wonder Tampines', klass:'Infant care · Little Sprouts', parent:'Joanne Lim' },
   { id: 'miatan', name: 'Mia Tan', centre: 'Small Wonder Tampines', klass: 'Infant care · Little Sprouts', parent: 'Rachel Tan' },
   { id: 'adam', name: 'Adam Rahman', centre: 'Small Wonder Kuala Lumpur', klass: 'K1 · Stars', parent: 'Nur Rahman' },
   { id: 'emma', name: 'Emma Tan', centre: 'Small Wonder Tampines', klass: 'K1 · Sunflowers', parent: 'Rachel Tan' },
@@ -1149,16 +1143,30 @@ function loadPickup(){
   return data;
 }
 const childOf = id => PICKUP_CHILDREN.find(c => c.id === id);
-// Shared by SMS and the bundled Parents App prototype.
+
 const pickupActive=r=>r && ['Pending','Approved'].includes(r.status);
-const pickupSource=h=>h.source || (h.by.startsWith('Parent ·')?'Parents App':'SMS web');
 function recordPickup(data,r,action,by,app=false,reason=''){
   const at=new Date().toISOString(),source=app?'Parents App':'SMS web';
   data.history.unshift({req:r.id,action,by,at,source,reason});
-  const result=['Approved','Rejected'].includes(action);
+  const result=['Approved','Rejected','Removal requested'].includes(action);
   if(app||result){
-    (data.alerts??=[]).unshift({req:r.id,action,at,reason,recipient:result?'parent':'centre',channel:result?'Push + in-app':'In-app'});
+    const recipient=result?'parent':'centre',channel=result?'Push + in-app':'In-app';
+    (data.alerts??=[]).unshift({req:r.id,action,at,reason,recipient,channel});
   }
+}
+function requestRemoval(data,r,by){
+  if(!pickupActive(r)||r.removal)return false;
+  r.removal={by,at:new Date().toISOString(),id:crypto.randomUUID()};
+  recordPickup(data,r,'Removal requested',by);
+  return true;
+}
+function respondRemoval(data,r,token,by,confirm){
+  if(!pickupActive(r)||!token||r.removal?.id!==token)return false;
+  r.lastRemoval={...r.removal,confirmed:confirm,answeredAt:new Date().toISOString(),answeredBy:by};
+  delete r.removal;
+  if(confirm)Object.assign(r,{status:'Removed',removedBy:by,removedAt:r.lastRemoval.answeredAt});
+  recordPickup(data,r,confirm?'Removal confirmed':'Removal declined',by,true);
+  return true;
 }
 function commitPickup(data){
   try{localStorage.setItem(PICKUP_KEY,JSON.stringify(data));return true}
@@ -1171,15 +1179,25 @@ function addPickup(data,fields,by,app=false,original=''){
   return r;
 }
 
-// Match the two mobile family members by identity, not by the legacy 'mia' key.
-const apWebId=k=>k==='mia'?'miatan':k;
+// The demo account switch is outside the phone. Each account sees only its own children.
+const apWebId=k=>k==='mia'?'miatan':k==='miawong'?'mia':k;
+const apLocalId=k=>k==='miatan'?'mia':k==='mia'?'miawong':k;
+const apChild=k=>{
+ const data=childOf(apWebId(k));
+ return {...data,id:k,brand:'Small Wonder',country:data.centre.endsWith('Kuala Lumpur')?'Malaysia':'Singapore'};
+};
+const apParams=new URLSearchParams(location.search);
+const apTarget=childOf(apParams.get('family'));
+const AP_PARENT=apTarget?.parent||AP_PARENT_DEFAULT;
+const apFamily=PICKUP_CHILDREN.filter(c=>c.parent===AP_PARENT).map(c=>apLocalId(c.id));
+apKid=apTarget?apLocalId(apTarget.id):apFamily.includes(parentId)?parentId:apFamily[0];
 const apDate=iso=>iso?new Date(iso).toLocaleString('en-GB',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}).replace(',',''):'';
 function refreshFamily(){
  const data=loadPickup(),read=new Set(apData.notices.filter(n=>n.read).map(n=>n.key));
- apData.people=data.requests.filter(r=>familyChildren.some(k=>apWebId(k)===r.child)).map(r=>({
-   ...r,kid:r.child==='miatan'?'mia':r.child,id:Number(r.id.slice(1)),key:r.id,
+ apData.people=data.requests.filter(r=>apFamily.some(k=>apWebId(k)===r.child)).map(r=>({
+   ...r,kid:apLocalId(r.child),id:Number(r.id.slice(1)),key:r.id,
    submittedBy:r.submittedBy||childOf(r.child).parent,removedBy:r.removedBy||childOf(r.child).parent,
-   phone:r.phone.replace(/[ -]/g,'').replace(/^\+65/,''),
+   phone:r.phone.replace(/[ -]/g,'').replace(apCountry(apLocalId(r.child))==='Malaysia'?/^(?:\+?60|0)/:/^\+?65/,''),
    submittedAt:apDate(r.submittedAt),decidedAt:apDate(r.decidedAt),removedAt:apDate(r.removedAt)
  })).sort((a,b)=>a.id-b.id);
  apData.notices=(data.alerts||[]).flatMap(a=>{
@@ -1187,22 +1205,23 @@ function refreshFamily(){
    if(!p)return [];
    const key=a.req+a.at;
    return [{key,kid:p.kid,id:p.id,to:a.recipient,at:apDate(a.at),read:read.has(key),
-     title:({Added:'New pickup request',Removed:'Pickup person removed',Approved:'Pickup request approved',Rejected:'Pickup request not approved'})[a.action],
-     text:p.name+' · '+child(p.kid).name+(a.reason?' · '+a.reason:'')}];
+     title:({Added:'New pickup request',Removed:'Pickup person removed',Approved:'Pickup request approved',Rejected:'Pickup request not approved','Removal requested':'Pickup removal request','Removal confirmed':'Removal confirmed','Removal declined':'Removal declined'})[a.action],
+     text:p.name+' · '+apChild(p.kid).name+(a.reason?' · '+a.reason:'')}];
  });
 }
 function updatePerson(p,action,reason=''){
  const data=loadPickup(),r=data.requests.find(x=>x.id===p.key&&x.child===apWebId(p.kid));
  const parent=action==='Removed',by=parent?'Parent · '+AP_PARENT:apCentre.director;
- if(!pickupActive(r)||!parent&&r.status!=='Pending'){refreshFamily();apSheet=null;render();showToast('Request changed. Review the latest status.');return false}
+ if(!pickupActive(r)||!parent&&r.status!=='Pending'||parent&&r.removal){refreshFamily();apSheet=null;render();showToast('Request changed. Review the latest status.');return false}
  const now=new Date().toISOString();
+ if(parent||action==='Rejected')delete r.removal;
  Object.assign(r,parent?{removedAt:now,removedBy:by}:{decidedAt:now,decidedBy:by,reason},{status:action});
  recordPickup(data,r,action,by,parent,reason);
  if(!commitPickup(data))return false;
  refreshFamily();return true;
 }
 function apEligible(id){
- return familyChildren.includes(id)?apData.people.filter(p=>p.kid===id&&p.status==='Approved').map(p=>({id:p.key,name:p.name,relation:p.relation,photo:p.photo})):pickupByChild[id]||[];
+ return familyChildren.includes(id)?loadPickup().requests.filter(p=>p.child===apWebId(id)&&p.status==='Approved').map(p=>({id:p.id,name:p.name,relation:p.relation,photo:p.photo})):pickupByChild[id]||[];
 }
 async function apReadPhoto(file){
  const img=await createImageBitmap(file),canvas=document.createElement('canvas'),ratio=Math.min(1,360/Math.max(img.width,img.height));
@@ -1210,6 +1229,8 @@ async function apReadPhoto(file){
  return canvas.toDataURL('image/jpeg',.8);
 }
 refreshFamily();
+const linkedPerson=apData.people.find(p=>p.key===apParams.get('person'));
+if(linkedPerson){apKid=linkedPerson.kid;apSel=linkedPerson.id;apView='detail'}
 window.addEventListener('storage',e=>{
  if(e.key!==PICKUP_KEY)return;
  const key=apData.notices[0]?.key;
@@ -1238,7 +1259,7 @@ function renderSprint6(){
  $('guide').innerHTML=apSide();
 }
 function apFrame(page){
- const k=child(apKid),unread=apUnread(),nav=[['home','Home','house'],['messages','Messages','comment'],['requests','Requests','file'],['profile','Profile','person']];
+ const k=apChild(apKid),unread=apUnread(),nav=[['home','Home','house'],['messages','Messages','comment'],['requests','Requests','file'],['profile','Profile','person']];
  const active=['requests','pickup','detail','add'].includes(apView)?'requests':apView;
  return '<div class="parent-mobile ap-phone"><div class="parent-status"><span>9:41</span><span class="status-island"></span><span>▥ ▰</span></div>'+
  (apPush?'<button type="button" class="ap-push" data-action="ap-open" data-id="'+apPush.id+'"><span class="ap-push-app">BBA Parents · now</span><b>'+escape(apPush.title)+'</b><span>'+escape(apPush.text)+'</span></button>':'')+
@@ -1253,16 +1274,16 @@ function apScreen(){
  if(apView==='requests')return apRequests();
  if(apView==='detail'&&apGet(apSel))return apDetail(apGet(apSel));
  if(apView==='add'&&apDraft)return apAddForm();
- if(apView==='children')return '<div class="parent-page"><h2>My children</h2><p class="ap-lead">Choose a child. You only see children you have access to.</p>'+familyChildren.map(id=>{const c=child(id);
-  return '<button type="button" class="ap-row'+(id===apKid?' current':'')+'" data-action="ap-child" data-id="'+id+'">'+(id==='emma'?'<img class="ap-photo" alt="" src="'+FIGMA_ASSETS.avatar+'">':'<span class="ap-photo ap-initial">'+c.name[0]+'</span>')+'<span><b>'+escape(c.name)+'</b><small>'+escape(classes[c.class].name)+' · '+escape(c.centre||'Tampines')+'</small></span><span class="ap-chev">›</span></button>';}).join('')+'</div>';
+ if(apView==='children')return '<div class="parent-page"><h2>My children</h2><p class="ap-lead">Choose a child. You only see children you have access to.</p>'+apFamily.map(id=>{const c=apChild(id);
+  return '<button type="button" class="ap-row'+(id===apKid?' current':'')+'" data-action="ap-child" data-id="'+id+'">'+(id==='emma'?'<img class="ap-photo" alt="" src="'+FIGMA_ASSETS.avatar+'">':'<span class="ap-photo ap-initial">'+c.name[0]+'</span>')+'<span><b>'+escape(c.name)+'</b><small>'+escape(c.klass)+' · '+escape(c.centre||'Tampines')+'</small></span><span class="ap-chev">›</span></button>';}).join('')+'</div>';
  if(apView==='notifications'){
   const list=apData.notices.filter(n=>n.to==='parent'&&n.kid===apKid);
   return '<div class="parent-page"><h2>Notifications</h2>'+(list.length?list.map(n=>'<button type="button" class="ap-row ap-note'+(n.read?'':' unread')+'" data-action="ap-open" data-id="'+n.id+'"><span class="ap-note-icon">🔔</span><span><b>'+escape(n.title)+'</b><small>'+escape(n.text)+'</small><small>'+escape(n.at)+'</small></span></button>').join(''):'<p class="ap-empty-text">No notifications yet.</p>')+'</div>';
  }
- if(apView==='home')return '<div class="parent-page"><h2>Good morning, Rachel</h2><p class="ap-lead">Sprint 6 covers Requests › Authorised pickup. Other home content is in Sprint 5.</p>'+apShortcut()+
+ if(apView==='home')return '<div class="parent-page"><h2>Welcome, '+escape(AP_PARENT)+'</h2><p class="ap-lead">Sprint 6 covers Requests › Authorised pickup. Other home content is in Sprint 5.</p>'+apShortcut()+
   '<button type="button" class="ap-row" data-action="ap-go" data-id="requests"><span class="ap-note-icon">📄</span><span><b>Requests</b><small>Leave and pickup requests for '+escape(apFirst(apKid))+'</small></span><span class="ap-chev">›</span></button></div>';
- if(apView==='profile')return '<div class="parent-page"><h2>'+escape(child(apKid).name)+'</h2>'+apShortcut()+'</div>';
- if(apView==='choose')return '<div class="parent-page"><button class="parent-return" data-action="ap-go" data-id="requests">← Requests</button><h2>Select child</h2>'+familyChildren.map(id=>'<button type="button" class="ap-row" data-action="ap-for" data-id="'+id+'">'+escape(child(id).name)+' ›</button>').join('')+'</div>';
+ if(apView==='profile')return '<div class="parent-page"><h2>'+escape(apChild(apKid).name)+'</h2>'+apShortcut()+'</div>';
+ if(apView==='choose')return '<div class="parent-page"><button class="parent-return" data-action="ap-go" data-id="requests">← Requests</button><h2>Select child</h2>'+apFamily.map(id=>'<button type="button" class="ap-row" data-action="ap-for" data-id="'+id+'">'+escape(apChild(id).name)+' ›</button>').join('')+'</div>';
  if(apView==='messages')return '<div class="parent-page"><h2>'+(apView==='messages'?'Messages':'Profile')+'</h2><p class="ap-empty-text">Not part of the Sprint 6 Authorised pickup screens.</p></div>';
  return apPickupList();
 }
@@ -1271,18 +1292,18 @@ function apShortcut(){
  return '<button type="button" class="ap-row ap-shortcut" data-action="ap-go" data-id="pickup"><span class="ap-note-icon">🧑‍🤝‍🧑</span><span><b>Authorised pickup</b><small>'+a+' approved · '+w+' waiting for centre</small></span><span class="ap-chev">›</span></button>';
 }
 function apRequests(){
- const pickups=apData.people.filter(p=>p.kid===apKid).map(p=>({kind:'Pickup',id:p.id,title:'Add '+p.name,sub:p.relation,status:p.status,at:p.submittedAt}));
+ const pickups=apData.people.filter(p=>p.kid===apKid).map(p=>({kind:'Pickup',id:p.id,photo:apImg(p,'sm'),title:p.name,sub:p.relation+(p.removal?' · Removal requested':''),status:p.status,at:p.submittedAt}));
  const leaves=apData.leaves.filter(l=>l.kid===apKid).map(l=>({kind:'Leave',title:l.title,sub:l.detail,status:l.status,at:l.submittedAt}));
  const list=[...pickups,...leaves].filter(r=>apFilter==='all'||r.kind.toLowerCase()===apFilter).sort((a,b)=>apSortKey(b.at).localeCompare(apSortKey(a.at)));
  return '<div class="parent-page"><div class="ap-title"><h2>Requests</h2><button type="button" class="ap-new" data-action="ap-sheet" data-id="new">+ New</button></div>'+apShortcut()+
  '<div class="ap-seg" role="group" aria-label="Request type">'+[['all','All'],['leave','Leave'],['pickup','Pickup']].map(([id,label])=>'<button type="button" data-action="ap-filter" data-id="'+id+'" aria-pressed="'+(apFilter===id)+'">'+label+'</button>').join('')+'</div>'+
- (list.length?list.map(r=>'<button type="button" class="ap-req" data-action="'+(r.kind==='Pickup'?'ap-open':'ap-leave')+'" data-id="'+(r.id||'')+'"><span class="ap-req-top"><span class="ap-type '+r.kind.toLowerCase()+'">'+r.kind+'</span>'+apStatus(r.status)+'</span><b>'+escape(r.title)+'</b><small>'+escape(r.sub)+' · Sent '+escape(r.at)+'</small></button>').join(''):'<p class="ap-empty-text">No requests of this type.</p>')+'</div>';
+ (list.length?list.map(r=>'<button type="button" class="ap-req" data-action="'+(r.kind==='Pickup'?'ap-open':'ap-leave')+'" data-id="'+(r.id||'')+'"><span class="ap-req-top"><span class="ap-type '+r.kind.toLowerCase()+'">'+r.kind+'</span>'+apStatus(r.status)+'</span>'+(r.photo||'')+'<b>'+escape(r.title)+'</b><small>'+escape(r.sub)+' · Sent '+escape(r.at)+'</small></button>').join(''):'<p class="ap-empty-text">No requests of this type.</p>')+'</div>';
 }
 function apPersonCard(p){
- return '<button type="button" class="ap-person'+(apFlash===p.id?' flash':'')+'" data-action="ap-open" data-id="'+p.id+'">'+apImg(p)+'<span><b>'+escape(p.name)+'</b><small>'+escape(p.relation)+' · '+escape(apPhone(p))+'</small></span>'+apStatus(p.status)+'</button>';
+ return '<button type="button" class="ap-person'+(apFlash===p.id?' flash':'')+'" data-action="ap-open" data-id="'+p.id+'">'+apImg(p)+'<span><b>'+escape(p.name)+'</b><small>'+escape(p.relation)+' · '+escape(apPhone(p))+'</small>'+(p.removal?'<small style="color:#a74d00">Removal requested</small>':'')+'</span>'+apStatus(p.status)+'</button>';
 }
 function apPickupList(){
- const k=child(apKid),mine=apData.people.filter(p=>p.kid===apKid);
+ const k=apChild(apKid),mine=apData.people.filter(p=>p.kid===apKid);
  const approved=mine.filter(p=>p.status==='Approved'),pending=mine.filter(p=>p.status==='Pending');
  const section=(title,list,note)=>list.length?'<section class="ap-section"><h3 class="ap-h3">'+title+' <span>'+list.length+'</span></h3>'+(note?'<p class="ap-note-text">'+note+'</p>':'')+list.map(apPersonCard).join('')+'</section>':'';
  return '<div class="parent-page"><button type="button" class="parent-return" data-action="ap-go" data-id="requests">← Requests</button>'+
@@ -1300,18 +1321,21 @@ function apDetail(p){
  const steps=[[p.source==='SMS web'?'Added by centre':'Request sent',p.submittedBy+' · '+p.submittedAt]];
  if(p.decidedAt)steps.push([p.status==='Rejected'?'Rejected':'Approved',p.decidedBy+' · '+p.decidedAt+(p.reason?' · '+p.reason:'')]);
  else if(p.status!=='Removed')steps.push(['Centre review','Waiting']);
- if(p.removedAt)steps.push(['Removed',p.removedBy+' · '+p.removedAt]);
+ if(p.removal)steps.push(['Removal requested',p.removal.by+' · '+apDate(p.removal.at)]);
+ if(p.lastRemoval)steps.push([p.lastRemoval.confirmed?'Removal confirmed':'Removal declined',p.lastRemoval.answeredBy+' · '+apDate(p.lastRemoval.answeredAt)]);
+ if(p.removedAt&&!p.lastRemoval?.confirmed)steps.push(['Removed',p.removedBy+' · '+p.removedAt]);
  const canAgain=['Rejected','Removed'].includes(p.status)&&apSuggestions(p.kid).some(x=>x.id===p.id);
  return '<div class="parent-page"><button type="button" class="parent-return" data-action="ap-go" data-id="'+apBack+'">← '+(apBack==='requests'?'Requests':apBack==='notifications'?'Notifications':'Authorised pickup')+'</button>'+
  '<div class="ap-profile">'+apImg(p,'xl')+'<h2>'+escape(p.name)+'</h2><p>'+escape(p.relation)+' of '+escape(first)+'</p>'+apStatus(p.status)+'</div>'+
  '<p class="ap-callout '+tone+'">'+escape(text)+'</p>'+
- '<dl class="ap-info"><div><dt>'+rule.type+'</dt><dd>'+apMask(p.idNo)+'</dd></div><div><dt>Phone</dt><dd>'+escape(apPhone(p))+'</dd></div><div><dt>Child</dt><dd>'+escape(child(p.kid).name)+'</dd></div></dl>'+
+ (p.removal&&pickupActive(p)?'<section class="ap-callout wait"><b>Pickup removal request</b><p>'+escape(apChild(p.kid).centre)+' has asked to remove '+escape(p.name)+'. '+(p.status==='Approved'?'Pickup stays approved until you confirm.':'The request stays pending until a decision is made.')+'</p><div class="ap-sheet-actions"><button type="button" class="btn" data-action="ap-decline" data-id="'+p.id+'">Decline</button><button type="button" class="btn ap-danger-solid" data-action="ap-confirm" data-id="'+p.id+'">Confirm removal</button></div></section>':'')+
+ '<dl class="ap-info"><div><dt>'+rule.type+'</dt><dd>'+apMask(p.idNo)+'</dd></div><div><dt>Phone</dt><dd>'+escape(apPhone(p))+'</dd></div><div><dt>Child</dt><dd>'+escape(apChild(p.kid).name)+'</dd></div></dl>'+
  '<section class="ap-timeline"><h3 class="ap-h3">Request</h3><ol>'+steps.map(([a,b])=>'<li><b>'+escape(a)+'</b><small>'+escape(b)+'</small></li>').join('')+'</ol></section>'+
- (['Approved','Pending'].includes(p.status)?'<button type="button" class="btn ap-danger wide" data-action="ap-sheet" data-id="remove">'+(p.status==='Pending'?'Remove request':'Remove from pickup list')+'</button>':'')+
+ (!p.removal&&['Approved','Pending'].includes(p.status)?'<button type="button" class="btn ap-danger wide" data-action="ap-sheet" data-id="remove">'+(p.status==='Pending'?'Remove request':'Remove from pickup list')+'</button>':'')+
  (canAgain?'<button type="button" class="btn primary wide" data-action="ap-readd" data-id="'+p.id+'">Add again</button>':'')+'</div>';
 }
 function apAddForm(){
- const d=apDraft,k=child(apKid),country=apCountry(apKid),rule=apIdRules[country],ph=apPhoneRules[country],sugg=apSuggestions(apKid);
+ const d=apDraft,k=apChild(apKid),country=apCountry(apKid),rule=apIdRules[country],ph=apPhoneRules[country],sugg=apSuggestions(apKid);
  const err=n=>'<small class="ap-err" data-err="'+n+'" role="alert">'+escape(d.errors[n]||'')+'</small>';
  const inv=n=>d.errors[n]?' aria-invalid="true"':'';
  return '<div class="parent-page ap-form"><button type="button" class="parent-return" data-action="ap-go" data-id="pickup">← Authorised pickup</button>'+
@@ -1346,20 +1370,22 @@ function apSheetHtml(){
  return '<div class="ap-sheet-backdrop" data-action="ap-sheet-close"></div><div class="ap-sheet" role="dialog" aria-modal="true" aria-label="'+label+'"><span class="ap-grab" aria-hidden="true"></span>'+body+'</div>';
 }
 function apSide(){
- const k=child(apKid),step={pickup:0,requests:0,detail:apGet(apSel)&&['Approved','Pending'].includes(apGet(apSel).status)?3:0,add:1}[apView]??-1;
+ const k=apChild(apKid),step={pickup:0,requests:0,detail:apGet(apSel)&&['Approved','Pending'].includes(apGet(apSel).status)?3:0,add:1}[apView]??-1;
  const steps=['Mở <b>Requests › Authorised pickup</b>: xem người đón Approved và Pending; lọc Requests theo Pickup (US-001).',
   'Chọn <b>+ Add pickup person</b>: ảnh, họ tên, quan hệ, NRIC/FIN, điện thoại, tick điều khoản. Thêm lại người đã gỡ / bị từ chối từ gợi ý (US-002).',
   'Dùng khung <b>Mô phỏng centre</b> để duyệt / từ chối. Phụ huynh nhận push + in-app và xem kết quả (FR-002).',
-  'Mở một người đón và chọn <b>Remove</b>: xác nhận, hiệu lực ngay, centre được báo (US-003).'];
- const pending=apData.people.filter(p=>p.status==='Pending'&&familyChildren.includes(p.kid));
+  'Mở một người đón và chọn <b>Remove</b>: xác nhận, hiệu lực ngay, centre được báo (US-003). Nếu centre yêu cầu xóa, chọn Confirm removal hoặc Decline trong thông báo (US-005).'];
+ const pending=apData.people.filter(p=>p.status==='Pending'&&apFamily.includes(p.kid));
  const approved=apData.people.filter(p=>p.kid===apKid&&p.status==='Approved');
  const log=apData.notices.slice().sort((a,b)=>apSortKey(b.at).localeCompare(apSortKey(a.at))).slice(0,5);
- return '<section class="card"><p class="label">BBA-181 · BBA-182</p><h2>Ủy quyền đón trẻ</h2><ol class="ap-steps">'+steps.map((s,i)=>'<li'+(i===step?' class="now"':'')+'>'+s+'</li>').join('')+'</ol></section>'+
- '<section class="card ap-sim"><p class="label">Mô phỏng centre · SMS web</p><h3>Yêu cầu chờ duyệt</h3><p class="muted">Chỉ dùng dữ liệu mẫu. <a target="_blank" rel="noopener" href="'+(location.pathname==='/parents.html'?'/?sprint=6&tab=pickup':'/sprint6/pickup.html')+'">Mở SMS Web để duyệt ↗</a></p>'+
- (pending.length?pending.map(p=>'<div class="ap-sim-row">'+apImg(p,'sm')+'<span><b>'+escape(p.name)+'</b><small>'+escape(p.relation)+' · '+escape(child(p.kid).name)+'</small></span><span class="ap-sim-actions"><button type="button" class="btn" data-action="ap-approve" data-id="'+p.id+'">Duyệt</button><button type="button" class="btn ap-danger" data-action="ap-reject" data-id="'+p.id+'">Từ chối</button></span></div>').join(''):'<p class="muted">Không có yêu cầu chờ duyệt.</p>')+'</section>'+
+ const accounts=[...new Map(PICKUP_CHILDREN.map(c=>[c.parent,c])).values()];
+ return '<section class="card"><label class="label" for="ap-account">Phụ huynh mô phỏng</label><select id="ap-account" style="width:100%;padding:9px;border:1px solid #ddd;border-radius:7px">'+accounts.map(c=>'<option value="'+c.id+'" '+(c.parent===AP_PARENT?'selected':'')+'>'+escape(c.parent)+' · '+escape(c.centre.replace('Small Wonder ',''))+'</option>').join('')+'</select></section>'+
+ '<section class="card"><p class="label">BBA-181 · BBA-182 · BBA-169</p><h2>Ủy quyền đón trẻ</h2><ol class="ap-steps">'+steps.map((s,i)=>'<li'+(i===step?' class="now"':'')+'>'+s+'</li>').join('')+'</ol></section>'+
+ '<section class="card ap-sim"><p class="label">Mô phỏng centre · SMS web</p><h3>Yêu cầu chờ duyệt</h3><p class="muted">Chỉ dùng dữ liệu mẫu. <a target="_blank" rel="noopener" href="'+(location.pathname==='/parents.html'&&location.hostname!=='prototypemobi.vercel.app'?'/?sprint=6&tab=pickup&view=approvals':'/sprint6/pickup.html?view=approvals')+'&amp;centre='+(k.country==='Malaysia'?'kl':k.centre.endsWith('Bukit Timah')?'cdbt':'cd')+'">Mở SMS Web để duyệt ↗</a></p>'+
+ (pending.length?pending.map(p=>'<div class="ap-sim-row">'+apImg(p,'sm')+'<span><b>'+escape(p.name)+'</b><small>'+escape(p.relation)+' · '+escape(apChild(p.kid).name)+'</small></span><span class="ap-sim-actions"><button type="button" class="btn" data-action="ap-approve" data-id="'+p.id+'">Duyệt</button><button type="button" class="btn ap-danger" data-action="ap-reject" data-id="'+p.id+'">Từ chối</button></span></div>').join(''):'<p class="muted">Không có yêu cầu chờ duyệt.</p>')+'</section>'+
  '<section class="card"><p class="label">Giáo viên & check-out thấy</p><h3>'+escape(k.name)+'</h3>'+
  (approved.length?approved.map(p=>'<div class="ap-sim-row">'+apImg(p,'sm')+'<span><b>'+escape(p.name)+'</b><small>'+escape(p.relation)+'</small></span></div>').join(''):'<p class="muted">Chưa có người đón Approved.</p>')+
- '<p class="muted small">Chỉ người Approved (BR-016). Pending, Rejected, Removed không hiển thị.</p></section>'+
+ '<p class="muted small">Chỉ người Approved (BR-019). Pending, Rejected, Removed không hiển thị.</p></section>'+
  '<section class="card"><p class="label">Thông báo đã gửi</p>'+log.map(n=>'<div class="ap-log"><span class="ap-log-to '+n.to+'">'+(n.to==='centre'?'CD · SA · In-app web':'Phụ huynh · Push + in-app')+'</span><b>'+escape(n.title)+'</b><small>'+escape(n.text)+' · '+escape(n.at)+'</small></div>').join('')+'</section>';
 }
 function apSyncDraft(){
@@ -1369,7 +1395,7 @@ function apSyncDraft(){
 }
 function apValidate(d,kid){
  const country=apCountry(kid),rule=apIdRules[country],ph=apPhoneRules[country],e={};
- const idNo=d.idNo.replace(/[\s-]/g,''),phone=d.phone.replace(/[\s-]/g,'').replace(/^\+?(65|60)/,'');
+ const idNo=d.idNo.replace(/[\s-]/g,''),phone=d.phone.replace(/[\s-]/g,'').replace(country==='Malaysia'?/^(?:\+?60|0)/:/^\+?65/,'');
  if(!d.photo)e.photo='Add a photo of this person.';
  if(!d.name.trim())e.name='Enter the full name.';
  if(!d.relation)e.relation='Choose the relationship.';
@@ -1382,10 +1408,10 @@ function apValidate(d,kid){
 const apNewDraft=(from=null)=>({name:from?.name||'',relation:from?.relation||'',idNo:from?.idNo||'',phone:from?.phone||'',photo:from?.photo||'',terms:false,previous:from?.id||null,errors:{}});
 function apGo(view){apView=view;apSheet=null;apFlash=null;if(view!=='add')apDraft=null;if(view==='notifications')apData.notices.forEach(n=>{if(n.to==='parent'&&n.kid===apKid)n.read=true;});render();}
 function apSubmit(){
- apSyncDraft();refreshFamily();const d=apDraft,k=child(apKid);
+ apSyncDraft();refreshFamily();const d=apDraft,k=apChild(apKid);
  d.errors=apValidate(d,apKid);
  if(Object.keys(d.errors).length){render();const first=$('app').querySelector('.ap-err:not(:empty)');first?.scrollIntoView({block:'center',behavior:'smooth'});return;}
- const data=loadPickup(),fields={child:apWebId(apKid),name:d.name.trim(),relation:d.relation,idType:apIdRules[apCountry(apKid)].type,idNo:d.idNo.replace(/[ -]/g,'').toUpperCase(),phone:'+65 '+d.phone.replace(/[ -]/g,'').replace(/^\+?65/,''),photo:d.photo};
+ const data=loadPickup(),fields={child:apWebId(apKid),name:d.name.trim(),relation:d.relation,idType:apCountry(apKid)==='Malaysia'?'MyKad':/^[FGM]/i.test(d.idNo.trim())?'FIN':'NRIC',idNo:d.idNo.replace(/[ -]/g,'').toUpperCase(),phone:apPhoneRules[apCountry(apKid)].code+' '+d.phone.replace(/[ -]/g,'').replace(apCountry(apKid)==='Malaysia'?/^(?:\+?60|0)/:/^\+?65/,''),photo:d.photo};
  const p=addPickup(data,fields,'Parent · '+AP_PARENT,true,d.previous?'r'+d.previous:'');
  if(!commitPickup(data))return;
  refreshFamily();apDraft=null;apView='pickup';apFlash=Number(p.id.slice(1));render();showToast('Request sent. The centre will review '+p.name+'.');
@@ -1401,7 +1427,7 @@ function apDecide(id,approve,reason=''){
 function apAction(action,id){
  switch(action){
   case 'ap-go':apGo(id);break;
-  case 'ap-child':if(!familyChildren.includes(id))break;apKid=id;apGo('pickup');break;
+  case 'ap-child':if(!apFamily.includes(id))break;apKid=id;apGo('pickup');break;
   case 'ap-filter':apFilter=id;render();break;
   case 'ap-open':{
    const p=apGet(id);if(!p)break;
@@ -1410,7 +1436,7 @@ function apAction(action,id){
    apData.notices.forEach(n=>{if(n.to==='parent'&&n.id===p.id)n.read=true;});render();break;}
   case 'ap-leave':showToast('Leave requests are outside FRS-S6-05.');break;
   case 'ap-leave-new':apSheet=null;render();showToast('Leave request is outside FRS-S6-05.');break;
-  case 'ap-for':if(familyChildren.includes(id)){apKid=id;apDraft=apNewDraft();apView='add';render()}break;
+  case 'ap-for':if(apFamily.includes(id)){apKid=id;apDraft=apNewDraft();apView='add';render()}break;
   case 'ap-add':if(apView==='requests'){apSheet=null;apGo('choose');break}apDraft=apNewDraft();apView='add';apSheet=null;render();break;
   case 'ap-readd':{const p=apGet(id);apKid=p.kid;apDraft=apNewDraft(p);apView='add';render();break;}
   case 'ap-prefill':{apSyncDraft();const p=apGet(id);apDraft=apDraft.previous===p.id?apNewDraft():apNewDraft(p);render();break;}
@@ -1418,6 +1444,16 @@ function apAction(action,id){
   case 'ap-submit':apSubmit();break;
   case 'ap-sheet':apSyncDraft();apSheet={kind:id};render();break;
   case 'ap-sheet-close':apSheet=null;render();break;
+  case 'ap-confirm':
+  case 'ap-decline':{
+   const p=apGet(id),data=loadPickup(),r=data.requests.find(r=>r.id===p?.key);
+   const confirm=action==='ap-confirm';
+   if(!p||p.kid!==apKid||!apFamily.includes(p.kid)||r?.child!==apWebId(apKid)||!respondRemoval(data,r,p.removal?.id,'Parent · '+AP_PARENT,confirm)){
+    refreshFamily();render();showToast('Request changed. Review the latest status.');break;
+   }
+   if(!commitPickup(data))break;
+   apPush=null;refreshFamily();render();showToast(confirm?'Removed. The centre was notified.':'Removal declined. The centre was notified.');break;
+  }
   case 'ap-remove':{
    const p=apGet(id);apSheet=null;
    if(!p||!['Approved','Pending'].includes(p.status)){render();break;}
@@ -1442,6 +1478,7 @@ document.addEventListener('input',e=>{
 });
 document.addEventListener('change',async e=>{
  const f=e.target;
+ if(f.id==='ap-account'){const u=new URL(location.href);u.searchParams.set('family',f.value);u.searchParams.set('pickup','1');u.searchParams.delete('person');location.href=u.href;return}
  if(sprint!=='6'||!apDraft)return;
  if(f.name==='ap-terms'||f.name==='ap-relation'){f.dispatchEvent(new Event('input',{bubbles:true}));return;}
  if(f.name==='ap-photo'&&f.files?.[0]){
