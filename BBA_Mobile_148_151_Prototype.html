@@ -12,6 +12,20 @@
 .fr-add,.fr-notes .submit{background:#c62744;color:white;border:1px solid #c62744}
 .fr-add{position:fixed;z-index:20;box-shadow:0 3px 10px #0003}
 .fr-notes{width:min(440px,92vw);max-height:82vh;border:1px solid #ddd;border-radius:12px;padding:18px;color:#363636;box-shadow:0 16px 60px #0003;font:13px/1.55 system-ui,sans-serif}
+.fr-notes{width:min(530px,94vw)}
+.fr-notes article{overflow-wrap:anywhere}
+.fr-notes .fr-state{display:inline-block;padding:3px 8px;border-radius:6px;font-size:12px;color:#885200;background:#fff4dd}
+.fr-notes .fr-state.done{background:#e6f7ee;color:#15683f}
+.fr-notes .fr-meta{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px}
+.fr-notes .fr-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px}
+.fr-notes .fr-actions .fr-jump{margin-right:auto;border-color:transparent;padding-left:0}
+.fr-notes .fr-confirm{color:#15683f;background:#effbf5;border-color:#b6e0ca}
+.fr-notes details{margin-top:10px;color:#555;font-size:12px}
+.fr-notes summary{cursor:pointer;font-weight:600}
+.fr-notes details p{padding:8px 12px;background:#f6f6f6;border-radius:6px}
+.fr-notes .fr-text{font-size:14px}
+.fr-notes .fr-stamp{display:block;margin:4px 0;overflow-wrap:anywhere}
+#review-body mark.fr-done{background:#d6f5e4;color:#145936}
 .fr-notes::backdrop{background:#1113}
 .fr-notes header,.fr-notes footer{display:flex;gap:10px;justify-content:space-between;align-items:center}
 .fr-notes header{font-size:16px;margin-bottom:12px}
@@ -638,11 +652,12 @@ const renderReviewComments=(()=>{
  async function request(payload){
    const response=await fetch(location.pathname==='/parents.html'?'/mobile-feedback':'/api/feedback',payload?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)}:{cache:'no-store'});
    const data=await response.json();
-   if(!response.ok)throw Error(data.error||'Không thể tải hoặc lưu góp ý.');
+   if(!response.ok)throw Object.assign(Error(data.error||'Không thể tải hoặc lưu góp ý.'),{status:response.status});
    return data;
  }
    const notes = el('dialog', null, 'fr-notes');
   notes.setAttribute('aria-label','Comments');
+  const tr=(en,vi)=>vi;
   document.body.append(notes);
   const add = el('button', '+ Comment', 'fr-add');
   add.hidden = true;
@@ -670,7 +685,9 @@ const renderReviewComments=(()=>{
     return found;
   }
   function paint(){
-    counter.textContent='Comments ('+comments.length+')';
+    const confirmed=comments.filter(c=>c.status==='confirmed').length;
+    counter.textContent='Comments ('+comments.length+')'+(confirmed?' · '+confirmed+' '+tr('confirmed','đã xác nhận'):'');
+
     const spans=[];
     for(const c of comments){
       const start=locate(c);
@@ -686,6 +703,7 @@ const renderReviewComments=(()=>{
         const group=hits.filter(h=>h.start<end&&h.end>start).map(h=>h.c);
         if(!group.length){b.node.append(document.createTextNode(value));continue}
         const mark=el('mark',value);
+        mark.classList.toggle('fr-done',group.every(c=>c.status==='confirmed'));
         mark.tabIndex=0;mark.setAttribute('role','button');
         mark.title=group.map(c=>c.author).join(', ');
         mark.onclick=()=>{if(getSelection().isCollapsed)showComments(group)};
@@ -701,25 +719,116 @@ const renderReviewComments=(()=>{
     if(!notes.open)notes.showModal();
     notes.scrollTop=0;
   }
-  function showComments(items){
+  function stamp(person,at){
+    return (person?person+' · ':'')+new Date(at).toLocaleString(document.documentElement.lang==='vi'?'vi-VN':'en-GB');
+  }
+  function showComments(items,focusId){
     header('Comments ('+items.length+')');
-    if(!items.length)notes.append(el('p','No comments yet.'));
+    if(!items.length)notes.append(el('p',tr('No comments yet.','Chưa có góp ý.')));
     for(const c of [...items].reverse()){
-      const article=el('article');
-      article.append(el('strong',c.author),el('small',' · '+new Date(c.at).toLocaleString()));
+      const article=el('article'),meta=el('div',null,'fr-meta');
+      const done=c.status==='confirmed',plain=c.action==='comment';
+      const author=el('div');
+      author.append(el('strong',c.author),el('small',' · '+stamp('',c.at)));
+      meta.append(author);
+      if(plain)meta.append(el('span',done?tr('Confirmed','Đã xác nhận'):tr('Pending confirmation','Chờ xác nhận'),'fr-state'+(done?' done':'')));
       const title=blocks.find(b=>b.story===c.story)?.node.textContent||c.story;
-      article.append(el('div',title));
+      article.append(meta,el('div',title));
       if(c.anchor)article.append(el('blockquote',c.anchor.quote));
-      article.append(el('p',c.text));
-      const start=locate(c);
+      article.append(el('p',c.text,'fr-text'));
+      if(c.editedBy)article.append(el('small',tr('Edited by ','Người sửa · ')+stamp(c.editedBy,c.editedAt),'fr-stamp'));
+      if(done)article.append(el('small',tr('Confirmed by ','Người xác nhận · ')+stamp(c.confirmedBy,c.confirmedAt),'fr-stamp'));
+      if(c.history?.length){
+        const history=el('details');
+        history.append(el('summary',tr('Previous versions','Phiên bản trước')+' ('+c.history.length+')'));
+        for(const old of [...c.history].reverse()){
+          history.append(el('small',stamp(old.by,old.at),'fr-stamp'),el('p',old.text));
+          if(old.confirmedBy)history.append(el('small',tr('Confirmed by ','Người xác nhận · ')+stamp(old.confirmedBy,old.confirmedAt),'fr-stamp'));
+        }
+        article.append(history);
+      }
+      const actions=el('div',null,'fr-actions'), start=locate(c);
       const target=blocks.find(b=>start!==null?b.start<=start&&b.end>start:b.story===c.story);
       if(target){
-        const jump=el('button',start!==null?'Go to text':'Go to section');
+        const jump=el('button',start!==null?tr('Go to text','Tới đoạn trích'):tr('Go to section','Tới mục'),'fr-jump');
         jump.onclick=()=>{notes.close();target.node.scrollIntoView({block:'center'});target.node.animate([{background:'#ffeb9b'},{background:'transparent'}],1300)};
-        article.append(jump);
+        actions.append(jump);
       }
+      if(plain && ['pending','confirmed'].includes(c.status)){
+        const edit=el('button',tr('Edit','Sửa'),'fr-edit');
+        edit.onclick=()=>changeComment(c,items,true);
+        actions.append(edit);
+        if(!done){
+          const confirm=el('button',tr('Confirm','Xác nhận'),'fr-confirm');
+          confirm.onclick=()=>changeComment(c,items,false);
+          actions.append(confirm);
+        }
+      }
+      article.append(actions);
       notes.append(article);
+      if(c.id===focusId)article.scrollIntoView({block:'nearest'});
     }
+  }
+  function changeComment(c,items,editing){
+    const opened=revision, moduleName=key;
+    const back=()=>showComments(items,c.id);
+    header(editing?tr('Edit comment','Sửa comment'):tr('Confirm comment','Xác nhận comment'));
+    const form=el('form'),reviewer=el('input'),message=el('textarea');
+    const label=(caption,control)=>{const l=el('label',caption);l.append(control);return l};
+    reviewer.required=true;reviewer.maxLength=80;
+    try{reviewer.value=localStorage.getItem('bba-review-name')||''}catch{}
+    form.append(el('strong',c.author));
+    if(c.anchor)form.append(el('blockquote',c.anchor.quote));
+    if(editing){
+      message.required=true;message.rows=5;message.maxLength=2000;message.value=c.text;
+      form.append(label(tr('Comment','Nội dung góp ý'),message));
+      if(c.status==='confirmed')form.append(el('p',tr('Saving changes will require a new confirmation.','Sau khi lưu thay đổi, comment cần được xác nhận lại.')));
+    }else{
+      form.append(el('p',c.text,'fr-text'),el('p',tr('Confirm that you reviewed this comment. The requirement will stay unchanged.','Xác nhận bạn đã xem góp ý này. Nội dung yêu cầu vẫn giữ nguyên.')));
+    }
+    const status=el('p');status.setAttribute('role','alert');
+    const cancel=el('button',tr('Cancel','Hủy')),save=el('button',editing?tr('Save changes','Lưu thay đổi'):tr('Confirm','Xác nhận'),'submit');
+    cancel.type='button';cancel.onclick=back;save.type='submit';
+    const actions=el('div',null,'fr-actions');actions.append(cancel,save);
+    form.append(label(tr('Your name','Tên của bạn'),reviewer),
+      el('small',tr('Names and revision history are public on GitHub.','Tên và lịch sử thay đổi được lưu công khai trên GitHub.')),status,actions);
+    notes.append(form);
+    (editing?message:reviewer).focus();
+    form.onsubmit=async e=>{
+      e.preventDefault();
+      if(save.disabled)return;
+      const name=reviewer.value.trim(),text=message.value.trim();
+      if(!name||editing&&!text){status.textContent=tr('Fill in the required fields.','Vui lòng điền đủ thông tin.');return}
+      if(editing&&text===c.text){status.textContent=tr('No changes to save.','Nội dung chưa thay đổi.');return}
+      save.disabled=cancel.disabled=reviewer.disabled=message.disabled=true;
+      status.textContent=tr('Saving…','Đang lưu…');
+      try{
+        const updated=await request({operation:editing?'editComment':'confirmComment',id:c.id,module:moduleName,story:c.story,
+          reviewer:name,version:c.version??0,...(editing?{text}:{})});
+        try{localStorage.setItem('bba-review-name',name)}catch{}
+        if(opened!==revision)return;
+        Object.assign(c,updated);
+        if(updated.status==='pending'){delete c.confirmedBy;delete c.confirmedAt}
+        paint();
+        if(notes.open&&notes.contains(form))back();
+      }catch(error){
+        cancel.disabled=reviewer.disabled=message.disabled=false;
+        if(error.status!==409){status.textContent=error.message;save.disabled=false;return}
+        status.textContent=tr('Someone changed this comment. Copy any draft before reloading.','Comment đã thay đổi. Hãy sao chép bản nháp nếu cần trước khi tải lại.');
+        save.textContent=tr('Reload comment','Tải lại comment');save.type='button';save.disabled=false;
+        save.onclick=async()=>{
+          save.disabled=true;
+          try{
+            const latest=await request();
+            if(opened!==revision)return;
+            const current=latest.comments.find(x=>x.id===c.id);
+            if(!current)throw Error(tr('Comment unavailable.','Không tìm thấy comment.'));
+            Object.assign(c,current);paint();
+            if(notes.open&&notes.contains(form))back();
+          }catch(err){status.textContent=err.message;save.disabled=false}
+        };
+      }
+    };
   }
   function capture(){
     add.hidden=true;pending=null;
