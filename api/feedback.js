@@ -1,7 +1,7 @@
 const { randomUUID } = require('node:crypto');
 
 const storeUrl = 'https://api.github.com/repos/lethanhdat2002296-cpu/Prototype_Mobi/contents/review-feedback.json';
-const modules = new Set(['145', '146', '148', '149', '150', '151', '169', '181', '182'].map(id => 'mobi-' + id));
+const modules = new Set(['145', '146', '148', '149', '150', '151', '169', '180', '181', '182'].map(id => 'mobi-' + id));
 
 function configuredToken() {
   return (process.env.MOBILE_GITHUB_TOKEN ?? '').trim().replace(/^(['"])(.*)\1$/, '$2').replace(/^Bearer\s+/i, '').trim();
