@@ -163,7 +163,36 @@ body{background:#f7f7f8}
 .ap-log{display:grid;gap:1px;padding:8px 0;border-top:1px solid #f0f0f0}.ap-log b{font-size:.88rem}.ap-log small{color:#6d7270;font-size:.8rem}
 .ap-log-to{font-size:.7rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:#2f6690}.ap-log-to.parent{color:#b31d3a}
 .side .small{font-size:.8rem}
-.ap-prefs{margin:20px 0 10px}.ap-prefs h3{font-size:16px;margin-bottom:8px}.pref-row{display:flex;align-items:center;justify-content:space-between;gap:14px;border-bottom:1px solid #ececef;padding:15px 0;font-size:14px}.pref-row small{display:block;color:#666;margin-top:5px;line-height:1.45}.pref-row input{appearance:none;width:42px;height:24px;flex:none;background:#ccc;border-radius:20px;cursor:pointer;padding:3px;border:none}.pref-row input:checked{background:#bd2945}.pref-row input:before{content:"";display:block;width:18px;height:18px;border-radius:100%;background:white}.pref-row input:checked:before{transform:translateX(18px)}.pref-row input:disabled{opacity:.4}.pref-times{display:flex;gap:12px;margin:12px 0}.pref-times label{flex:1;font-size:13px}.pref-times input{display:block;border:1px solid #ddd;border-radius:6px;margin-top:6px;width:100%;padding:8px;background:white}</style></head>
+.ap-prefs{margin:20px 0 10px}.ap-prefs h3{font-size:16px;margin-bottom:8px}.pref-row{display:flex;align-items:center;justify-content:space-between;gap:14px;border-bottom:1px solid #ececef;padding:15px 0;font-size:14px}.pref-row small{display:block;color:#666;margin-top:5px;line-height:1.45}.pref-row input{appearance:none;width:42px;height:24px;flex:none;background:#ccc;border-radius:20px;cursor:pointer;padding:3px;border:none}.pref-row input:checked{background:#bd2945}.pref-row input:before{content:"";display:block;width:18px;height:18px;border-radius:100%;background:white}.pref-row input:checked:before{transform:translateX(18px)}.pref-row input:disabled{opacity:.4}.pref-times{display:flex;gap:12px;margin:12px 0}.pref-times label{flex:1;font-size:13px}.pref-times input{display:block;border:1px solid #ddd;border-radius:6px;margin-top:6px;width:100%;padding:8px;background:white}
+/* Parents App · Profile */
+.ap-phone .ap-family{gap:0;color:#212732;min-width:0}
+.ap-family h2{display:flex;gap:9px;align-items:center;margin:0 0 15px}
+.ap-family svg{width:19px;height:19px;flex:none}
+.ap-family .family-head{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:9px}
+.ap-family .family-head h3{margin:0;font-size:12px;font-weight:750;letter-spacing:.045em;color:#677282;text-transform:uppercase}
+.ap-family .family-add{color:#bc1736;background:none;border:0;padding:9px 2px;font-size:14px;font-weight:700}
+.ap-family .family-note{margin:9px 0 10px;color:#646e7c;font-size:13px;line-height:1.5}
+.ap-family-list{display:grid;gap:7px}
+.family-card{display:flex;align-items:center;gap:8px;border-radius:19px;background:#eff1f4;min-height:59px;padding:10px 13px}
+.family-info{min-width:0;flex:1;text-align:left;overflow-wrap:anywhere}
+.family-info b,.family-info small{display:block}
+.family-info b{font-size:15px;font-weight:650;line-height:1.25}
+.family-info small{font-size:12.5px;color:#606b79;line-height:1.4;margin-top:2px}
+.family-info .awaiting{color:#994318}
+.family-billing{color:#503d00;background:#ffdd43;padding:4px 9px;border-radius:12px;font-size:11px;font-weight:700}
+.family-pickup{padding:0 3px 0 10px;gap:0}
+.family-pickup button{border:none;background:transparent;color:inherit}
+.family-person{display:flex;gap:9px;align-items:center;padding:9px 0;min-width:0;flex:1}
+.family-person .ap-photo{width:36px;height:36px;background:white}
+.family-person .ap-status{font-size:12px;padding:5px 9px}
+.family-person .ap-status.approved{color:#006556;background:#d2f5eb}
+.family-person .ap-status.pending{color:#234bc8;background:#dce6ff}
+.family-pickup .family-remove{display:grid;place-items:center;color:#666d75;min-width:40px;min-height:46px;padding:0}
+.family-pickup .family-remove:hover{color:#bd1636}
+.family-pickup.flash{outline:2px solid #efb734}
+.ap-family .ap-prefs{border-top:1px solid #e8e9ec;padding-top:16px;margin-top:10px}
+.ap-family .ap-prefs h3{margin-top:0}
+</style></head>
 <body><div class="page"><p class="crumb" id="crumb"></p><header class="sprint-head"><div class="sprint-title"><span class="sprint-icon" aria-hidden="true">☷</span><div><h1 id="sprint-name">Sprint 6</h1><p id="sprint-desc"></p></div></div><div class="sprint-switch" role="group" aria-label="Chọn Sprint"><span>Sprint</span><button type="button" data-action="sprint" data-id="5">5</button><button type="button" data-action="sprint" data-id="6">6</button></div></header><nav id="modules" class="module-tabs" aria-label="Màn hình trong Sprint"></nav><div class="module-head"><h2 id="module-title"></h2><button type="button" class="review-entry" data-action="requirements">US · FR · BR · VAL</button></div></div>
 <div class="shell">
 <main id="app" class="device" aria-label="Giao diện mobile"></main>
@@ -1204,7 +1233,8 @@ const apParams=new URLSearchParams(location.search);
 const apTarget=childOf(apParams.get('family'));
 const AP_PARENT=apTarget?.parent||AP_PARENT_DEFAULT;
 const apFamily=PICKUP_CHILDREN.filter(c=>c.parent===AP_PARENT).map(c=>apLocalId(c.id));
-if(apParams.get('view')==='settings')apView='profile';
+let apScrollSettings=apParams.get('view')==='settings',apChildBack='pickup';
+if(apScrollSettings||apParams.get('view')==='profile')apView='profile';
 apKid=apTarget?apLocalId(apTarget.id):apFamily.includes(parentId)?parentId:apFamily[0];
 const apDate=iso=>iso?new Date(iso).toLocaleString('en-GB',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}).replace(',',''):'';
 function refreshFamily(){
@@ -1270,18 +1300,27 @@ function renderChrome(){
 }
 function renderSprint6(){
  $('app').dataset.role='parent';
+ const profile=$('app').querySelector('.ap-family');
+ const scroll=profile?.dataset.kid===apKid?profile.parentElement.scrollTop:0;
  $('app').innerHTML=apFrame(apScreen());
+ if(apView==='profile'){
+  const main=$('app').querySelector('.parent-main');
+  main.scrollTop=apScrollSettings?main.scrollHeight:scroll;
+  apScrollSettings=false;
+  const flash=main.querySelector('.family-pickup.flash');
+  if(flash){main.scrollTop+=Math.max(0,flash.getBoundingClientRect().bottom-main.getBoundingClientRect().bottom+22);apFlash=null}
+ }
  $('guide').innerHTML=apSide();
 }
 function apFrame(page){
  const k=apChild(apKid),unread=apUnread(),nav=[['home','Home','house'],['messages','Messages','comment'],['requests','Requests','file'],['profile','Profile','person']];
- const active=['requests','pickup','detail','add'].includes(apView)?'requests':apView;
+ const active=['detail','add'].includes(apView)&&apBack==='profile'?'profile':['requests','pickup','detail','add','choose'].includes(apView)?'requests':apView;
  return '<div class="parent-mobile ap-phone"><div class="parent-status"><span>9:41</span><span class="status-island"></span><span>▥ ▰</span></div>'+
  (apPush&&notifyNow()?'<button type="button" class="ap-push" data-action="ap-open" data-id="'+apPush.id+'"><span class="ap-push-app">BBA Parents · now</span><b>'+escape(apPush.title)+'</b><span>'+escape(apPush.text)+'</span></button>':'')+
  '<header class="parent-top"><button type="button" class="parent-identity" data-action="ap-go" data-id="children">'+
  (k.id==='emma'?parentAsset('avatar'):'<span class="parent-avatar">'+k.name[0]+'</span>')+'<span><b>'+escape(k.name)+' <span class="arrow">⌄</span></b><small>'+escape(k.brand||'Small Wonder')+' Preschool</small></span></button>'+
  '<button type="button" class="parent-top-icon" data-action="ap-go" data-id="notifications" aria-label="Notifications">'+parentAsset('bell')+(unread?'<span class="count">'+unread+'</span>':'')+'</button>'+
- '<button type="button" class="parent-top-icon" data-action="ap-go" data-id="profile" aria-label="Settings">'+parentAsset('gear')+'</button></header>'+
+ '<button type="button" class="parent-top-icon" data-action="ap-settings" aria-label="Settings">'+parentAsset('gear')+'</button></header>'+
  '<main class="parent-main">'+page+'</main><nav class="parent-bottom" aria-label="Parent App">'+nav.map(([id,label,icon])=>'<button type="button" data-action="ap-go" data-id="'+id+'" class="'+(active===id?'active':'')+'">'+parentAsset(icon)+label+'</button>').join('')+'</nav>'+
  (apSheet?apSheetHtml():'')+'</div>';
 }
@@ -1297,10 +1336,46 @@ function apScreen(){
  }
  if(apView==='home')return '<div class="parent-page"><h2>Welcome, '+escape(AP_PARENT)+'</h2><p class="ap-lead">Sprint 6 covers Requests › Authorised pickup. Other home content is in Sprint 5.</p>'+apShortcut()+
   '<button type="button" class="ap-row" data-action="ap-go" data-id="requests"><span class="ap-note-icon">📄</span><span><b>Requests</b><small>Leave and pickup requests for '+escape(apFirst(apKid))+'</small></span><span class="ap-chev">›</span></button></div>';
- if(apView==='profile')return '<div class="parent-page"><h2>'+escape(apChild(apKid).name)+'</h2>'+apShortcut()+parentCommunication()+'</div>';
+ if(apView==='profile')return familyProfile();
  if(apView==='choose')return '<div class="parent-page"><button class="parent-return" data-action="ap-go" data-id="requests">← Requests</button><h2>Select child</h2>'+apFamily.map(id=>'<button type="button" class="ap-row" data-action="ap-for" data-id="'+id+'"><span><b>'+escape(apChild(id).name)+'</b><small>'+escape(apChild(id).klass)+' · '+escape(apChild(id).centre)+'</small></span><span class="ap-chev">›</span></button>').join('')+'</div>';
  if(apView==='messages')return '<div class="parent-page"><h2>'+(apView==='messages'?'Messages':'Profile')+'</h2><p class="ap-empty-text">Not part of the Sprint 6 Authorised pickup screens.</p></div>';
  return apPickupList();
+}
+// Demo family records exist independently of pickup permission.
+function apParentContacts(){
+ const data=loadPickup(), child=apWebId(apKid);
+ const records=data.requests.filter(r=>r.child===child);
+ const saved=Object.values(data.guardians||{}).filter(g=>g.child===child);
+ const parents=new Map();
+ const parent=records.find(r=>!r.source&&r.name===AP_PARENT&&['Mother','Father'].includes(r.relation));
+ const family=AP_PARENT==='Rachel Tan';
+ parents.set('guardian-0',{name:AP_PARENT,relation:parent?.relation||(family?'Mother':'Parent'),phone:parent?.phone||(family?'+65 9107 4259':''),roles:saved.some(g=>g.roles?.includes('Billing contact'))?[]:['Billing contact']});
+ if(family)parents.set('demo-father',{name:'David Tan',relation:'Father',phone:'+65 9876 5432'});
+ for(const r of records){
+  if(r===parent||r.source||!['Mother','Father'].includes(r.relation))continue;
+  parents.set(child==='ethan'?'guardian-1':r.id,r);
+ }
+ for(const g of saved)parents.set(g.contactId,g);
+ return Array.from(parents.values());
+}
+function familyProfile(){
+ const icon=path=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+path+'</svg>';
+ const family=icon('<circle cx="9" cy="7" r="4"/><path d="M2 21v-2a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v2M16 4a4 4 0 0 1 0 7m2 3q4 1 4 6"/>');
+ const bin=icon('<path d="M4 6h16M9 6V3h6v3M6 6l1 14a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-14M10 10v7m4-7v7"/>');
+ const contacts=apParentContacts().map(c=>'<div class="family-card"><div class="family-info"><b>'+escape(c.name)+'</b><small>'+escape([c.relation,c.phone].filter(Boolean).join(' · '))+'</small></div>'+
+  (c.roles?.includes('Billing contact')?'<span class="family-billing">Billing contact</span>':'')+'</div>').join('');
+ const pickups=apData.people.filter(p=>p.kid===apKid&&pickupActive(p)).map(p=>
+  '<div class="family-card family-pickup'+(apFlash===p.id?' flash':'')+'">'+
+  '<button type="button" class="family-person" data-action="ap-open" data-id="'+p.id+'">'+apImg(p,'sm')+'<span class="family-info"><b>'+escape(p.name)+'</b><small>'+escape(p.relation)+'</small>'+
+  (p.removal?'<small class="awaiting">Review removal request</small>':'')+'</span>'+apStatus(p.status)+'</button>'+
+  (p.removal?'':'<button type="button" class="family-remove" aria-label="Remove '+escape(p.name)+' from pickup" data-action="ap-remove-person" data-id="'+p.id+'">'+bin+'</button>')+'</div>').join('');
+ return '<div class="parent-page ap-family" data-kid="'+apKid+'"><h2>'+family+'Family &amp; contacts</h2>'+
+  '<section><div class="family-head"><h3>Parent contacts</h3></div><div class="ap-family-list">'+contacts+'</div>'+
+  '<p class="family-note">Class messages are shared with all teachers in your child’s class and the Centre Director.</p></section>'+
+  '<section><div class="family-head"><h3>Authorised pickup</h3><button type="button" class="family-add" data-action="ap-add">Add person</button></div>'+
+  '<div class="ap-family-list">'+(pickups||'<p class="family-note">No pickup people added yet.</p>')+'</div>'+
+  '<p class="family-note">Pickup permission applies to all dates. New requests stay pending until the centre approves them. Removing someone takes effect immediately and notifies the centre.</p></section>'+
+  parentCommunication()+'</div>';
 }
 function apShortcut(){
  const mine=apData.people.filter(p=>p.kid===apKid),a=mine.filter(p=>p.status==='Approved').length,w=mine.filter(p=>p.status==='Pending').length;
@@ -1340,7 +1415,7 @@ function apDetail(p){
  if(p.lastRemoval)steps.push([p.lastRemoval.confirmed?'Removal confirmed':'Removal declined',p.lastRemoval.answeredBy+' · '+apDate(p.lastRemoval.answeredAt)]);
  if(p.removedAt&&!p.lastRemoval?.confirmed)steps.push(['Removed',p.removedBy+' · '+p.removedAt]);
  const canAgain=['Rejected','Removed'].includes(p.status)&&apSuggestions(p.kid).some(x=>x.id===p.id);
- return '<div class="parent-page"><button type="button" class="parent-return" data-action="ap-go" data-id="'+apBack+'">← '+(apBack==='requests'?'Requests':apBack==='notifications'?'Notifications':'Authorised pickup')+'</button>'+
+ return '<div class="parent-page"><button type="button" class="parent-return" data-action="ap-go" data-id="'+apBack+'">← '+(apBack==='profile'?'Family &amp; contacts':apBack==='requests'?'Requests':apBack==='notifications'?'Notifications':'Authorised pickup')+'</button>'+
  '<div class="ap-profile">'+apImg(p,'xl')+'<h2>'+escape(p.name)+'</h2><p>'+escape(p.relation)+' of '+escape(first)+'</p>'+apStatus(p.status)+'</div>'+
  '<p class="ap-callout '+tone+'">'+escape(text)+'</p>'+
  (p.removal&&pickupActive(p)?'<section class="ap-callout wait"><b>Pickup removal request</b><p>'+escape(apChild(p.kid).centre)+' has asked to remove '+escape(p.name)+'. '+(p.status==='Approved'?'Pickup stays approved until you confirm.':'The request stays pending until a decision is made.')+'</p><div class="ap-sheet-actions"><button type="button" class="btn" data-action="ap-decline" data-id="'+p.id+'">Decline</button><button type="button" class="btn ap-danger-solid" data-action="ap-confirm" data-id="'+p.id+'">Confirm removal</button></div></section>':'')+
@@ -1353,7 +1428,7 @@ function apAddForm(){
  const d=apDraft,k=apChild(apKid),country=apCountry(apKid),rule=apIdRules[country],ph=apPhoneRules[country],sugg=apSuggestions(apKid);
  const err=n=>'<small class="ap-err" data-err="'+n+'" role="alert">'+escape(d.errors[n]||'')+'</small>';
  const inv=n=>d.errors[n]?' aria-invalid="true"':'';
- return '<div class="parent-page ap-form"><button type="button" class="parent-return" data-action="ap-go" data-id="pickup">← Authorised pickup</button>'+
+ return '<div class="parent-page ap-form"><button type="button" class="parent-return" data-action="ap-go" data-id="'+(apBack==='profile'?'profile':'pickup')+'">← '+(apBack==='profile'?'Family &amp; contacts':'Authorised pickup')+'</button>'+
  '<h2>Add pickup person</h2><p class="ap-lead">For '+escape(k.name)+' · '+escape(k.centre||'Tampines')+'. The centre reviews every new person.</p>'+
  (sugg.length?'<section class="ap-section"><h3 class="ap-h3">Add someone again</h3><div class="ap-suggest">'+sugg.map(p=>'<button type="button" data-action="ap-prefill" data-id="'+p.id+'" aria-pressed="'+(d.previous===p.id)+'">'+apImg(p)+'<span><b>'+escape(p.name)+'</b><small>'+escape(p.relation)+' · '+p.status+'</small></span></button>').join('')+'</div></section>':'')+
  (d.previous?'<p class="ap-callout wait">Filled from your earlier request. Check the details, then send it as a new request.</p>':'')+
@@ -1450,6 +1525,7 @@ document.addEventListener('change',e=>{
   if(!p.from||!p.to||p.from===p.to){render();showToast('Choose different start and end times.');return}
   localStorage.setItem(preferenceKey(),JSON.stringify(p));
   if(!notifyNow())apPush=null;
+  if(key==='quiet'&&p.quiet)apScrollSettings=true;
   render();showToast('Settings saved');
 });
 const apNewDraft=(from=null)=>({name:from?.name||'',relation:apRelations.includes(from?.relation)?from.relation:({Grandfather:'Grandparent',Grandmother:'Grandparent','Domestic helper':'Helper','Older sibling (18+)':'Sibling',Other:'Others'}[from?.relation]||''),idNo:from?.idNo||'',phone:from?.phone||'',photo:from?.photo||'',terms:false,previous:from?.id||null,errors:{}});
@@ -1462,7 +1538,7 @@ function apSubmit(){
  const data=loadPickup(),fields={relationshipType:'Authorised pickup',child:apWebId(apKid),name:d.name.trim(),relation:d.relation,idType:apCountry(apKid)==='Malaysia'?'MyKad':/^[FGM]/.test(apCleanId(d.idNo))?'FIN':'NRIC',idNo:apCleanId(d.idNo),phone:apPhoneRules[apCountry(apKid)].code+' '+apLocalPhone(apCountry(apKid),d.phone),photo:d.photo};
  const p=addPickup(data,fields,'Parent · '+AP_PARENT,true,d.previous?'r'+d.previous:'');
  if(!commitPickup(data))return;
- refreshFamily();apDraft=null;apView='pickup';apFlash=Number(p.id.slice(1));render();showToast('Request sent. The centre will review '+p.name+'.');
+ refreshFamily();apDraft=null;apView=apBack==='profile'?'profile':'pickup';apFlash=Number(p.id.slice(1));render();showToast('Request sent. The centre will review '+p.name+'.');
 }
 function apDecide(id,approve,reason=''){
  const p=apGet(id);
@@ -1474,18 +1550,20 @@ function apDecide(id,approve,reason=''){
 }
 function apAction(action,id){
  switch(action){
-  case 'ap-go':apGo(id);break;
-  case 'ap-child':if(!apFamily.includes(id))break;apKid=id;apGo('pickup');break;
+  case 'ap-settings':apScrollSettings=true;apGo('profile');break;
+  case 'ap-go':if(id==='profile'&&apView==='profile')$('app').querySelector('.parent-main').scrollTop=0;
+   if(id==='children')apChildBack=apView==='profile'?'profile':'pickup';apGo(id);break;
+  case 'ap-child':if(!apFamily.includes(id))break;apKid=id;apGo(apChildBack);break;
   case 'ap-filter':apFilter=id;render();break;
   case 'ap-open':{
    const p=apGet(id);if(!p)break;
    if(p.kid!==apKid)apKid=p.kid;
-   apBack=['requests','notifications'].includes(apView)?apView:'pickup';apSel=p.id;apView='detail';apSheet=null;apPush=null;
+   apBack=['requests','notifications','profile'].includes(apView)?apView:'pickup';apSel=p.id;apView='detail';apSheet=null;apPush=null;
    apData.notices.forEach(n=>{if(n.to==='parent'&&n.id===p.id)n.read=true;});render();break;}
   case 'ap-leave':showToast('Leave requests are outside FRS-S6-05.');break;
   case 'ap-leave-new':apSheet=null;render();showToast('Leave request is outside FRS-S6-05.');break;
-  case 'ap-for':if(apFamily.includes(id)){apKid=id;apDraft=apNewDraft();apView='add';render()}break;
-  case 'ap-add':if(apView==='requests'){apSheet=null;apGo('choose');break}apDraft=apNewDraft();apView='add';apSheet=null;render();break;
+  case 'ap-for':if(apFamily.includes(id)){apBack='pickup';apKid=id;apDraft=apNewDraft();apView='add';render()}break;
+  case 'ap-add':apBack=apView==='profile'?'profile':'pickup';if(apView==='requests'){apSheet=null;apGo('choose');break}apDraft=apNewDraft();apView='add';apSheet=null;render();break;
   case 'ap-readd':{const p=apGet(id);apKid=p.kid;apDraft=apNewDraft(p);apView='add';render();break;}
   case 'ap-prefill':{apSyncDraft();const p=apGet(id);apDraft=apDraft.previous===p.id?apNewDraft():apNewDraft(p);render();break;}
   case 'ap-sample-photo':apSyncDraft();delete apDraft.photoLoading;apDraft.photo=apFace('#fff1d6','#c0612b','#2c211c');delete apDraft.errors.photo;render();break;
@@ -1502,11 +1580,16 @@ function apAction(action,id){
    if(!commitPickup(data))break;
    apPush=null;refreshFamily();render();showToast(confirm?'Removed. The centre was notified.':'Removal declined. The centre was notified.');break;
   }
+  case 'ap-remove-person':{
+   const p=apGet(id);
+   if(!pickupActive(p)||p.kid!==apKid||p.removal)break;
+   apSel=p.id;apSheet={kind:'remove'};render();break;
+  }
   case 'ap-remove':{
    const p=apGet(id);apSheet=null;
-   if(!p||!['Approved','Pending'].includes(p.status)){render();break;}
+   if(!pickupActive(p)||p.kid!==apKid){render();break;}
    if(!updatePerson(p,'Removed'))break;
-   apView='pickup';render();showToast(p.name+' was removed. This takes effect now.');break;}
+   apView=apView==='profile'||apBack==='profile'?'profile':'pickup';render();showToast(p.name+' was removed. This takes effect now.');break;}
   case 'ap-approve':apDecide(id,true);break;
   case 'ap-reject':{
    const p=apGet(id);if(!p)break;
