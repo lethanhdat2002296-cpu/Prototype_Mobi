@@ -205,9 +205,21 @@ body{background:#f7f7f8}
 .comm-feed article{padding:16px 0;border-bottom:1px solid #eee}
 .comm-feed article img{width:100%;border-radius:12px;display:block}
 .comm-feed article small{display:block;color:#707070;margin:5px 0 10px}
-#school-print{display:flex;align-items:center;gap:10px}
-#school-print img{border-radius:12px}
-@media print{body:has(#school-print) *{visibility:hidden}body #school-print,body #school-print *{visibility:visible!important}#school-print{position:fixed;top:0;left:0}}
+.pref-group{border-bottom:1px solid #ececef;padding-bottom:4px}.pref-group h4{font-size:14px;margin:14px 0 3px}.pref-group>p{font-size:12.5px;color:#666;line-height:1.45}
+.pref-group .pref-row{padding:12px 0 12px 12px;border-bottom:0;border-left:3px solid #f1dfe3;margin-top:8px}
+.comm-email{display:grid;gap:6px;margin:4px 0 12px 15px;font-size:13px;font-weight:650}.comm-email i{color:#bd2945;font-style:normal}
+.comm-email input{padding:10px;border:1px solid #ddd;border-radius:9px;background:#fff;font-weight:400}.comm-email input[aria-invalid=true]{border-color:#bd2945;background:#fffafa}
+.comm-email small{color:#ae1b38;font-weight:600}.comm-email small:empty{display:none}
+.comm-ranges{display:grid;gap:10px;padding:12px 0 6px;font-size:13px}
+.range-row{display:grid;grid-template-columns:22px 1fr 1fr 32px;gap:8px;align-items:end}
+.range-row label{display:grid;gap:4px;color:#555}.range-row input{width:100%;min-width:0;padding:8px;border:1px solid #ddd;border-radius:8px;background:#fff;color:inherit}
+.range-no{width:22px;height:22px;border-radius:50%;background:#fff1f4;color:#ad213f;font-weight:700;font-size:12px;display:grid;place-items:center;margin-bottom:8px}
+.range-del{width:32px;height:36px;border:0;border-radius:8px;background:#f4f4f5;color:#666;font-size:14px}.range-del:hover{color:#bd1636}span.range-del{background:none}
+.range-note{grid-column:2/4;color:#777;margin-top:-4px}
+.range-add{justify-self:start;border:1px dashed #d9a5b0;background:#fff;color:#ad213f;font-weight:700;border-radius:9px;padding:8px 12px;font-size:13px}
+#pref-error:empty{display:none}
+.comm-result{margin:10px 0 4px;display:grid;gap:6px}.comm-result div{display:flex;gap:8px}.comm-result dt{min-width:44px;font-weight:700}.comm-result dd{margin:0}
+.comm-result .sent{color:#1d6b3e}.comm-result .held,.comm-result .missing{color:#8a5300}.comm-result .off{color:#777}
 </style></head>
 <body><div class="page"><p class="crumb" id="crumb"></p><header class="sprint-head"><div class="sprint-title"><span class="sprint-icon" aria-hidden="true">☷</span><div><h1 id="sprint-name">Sprint 6</h1><p id="sprint-desc"></p></div></div><div class="sprint-switch" role="group" aria-label="Chọn Sprint"><span>Sprint</span><button type="button" data-action="sprint" data-id="5">5</button><button type="button" data-action="sprint" data-id="6">6</button></div></header><nav id="modules" class="module-tabs" aria-label="Màn hình trong Sprint"></nav><div class="module-head"><h2 id="module-title"></h2><button type="button" class="review-entry" data-action="requirements">US · FR · BR · VAL</button></div></div>
 <div class="shell">
@@ -1619,58 +1631,111 @@ const Communication = (()=>{
   return {key,conflict,archiveCovered,ALL,countryId,isCountry,countryOf,day,defaults,record,canUse,change,expiry,share,expired,artwork};
 })();
 const preferenceKey=()=> 's6-parent-preferences:'+AP_PARENT;
-const periods={Morning:['00:00','10:59'],Noon:['11:00','13:59'],Afternoon:['14:00','23:59'],Custom:['21:00','07:00']};
+const EMAIL_RE=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const rangesText=rs=>rs.map(r=>r.from+'–'+r.to).join(', ');
+const toMin=t=>{const [h,m]=String(t).split(':').map(Number);return h*60+m;};
+let lastDelivery=null;
 function preferences(){
-  const saved=JSON.parse(localStorage.getItem(preferenceKey())||'{}');
-  return {photos:{},notify:true,quiet:false,period:saved.from?'Custom':'Morning',from:'00:00',to:'10:59',history:[],...saved};
+  const s=JSON.parse(localStorage.getItem(preferenceKey())||'{}');
+  const ranges=Array.isArray(s.ranges)&&s.ranges.length?s.ranges:s.from&&s.to?[{from:s.from,to:s.to}]:[{from:'08:00',to:'10:00'}];
+  return {app:s.app??s.notify??true,email:!!s.email,emailAddress:s.emailAddress||'',quiet:!!s.quiet,ranges,history:Array.isArray(s.history)?s.history:[]};
 }
-function notifyNow(time=new Date().toTimeString().slice(0,5)){
-  const p=preferences();
-  const muted=p.from<p.to?time>=p.from&&time<=p.to:time>=p.from||time<=p.to;
-  return p.notify&&!(p.quiet&&muted);
+function savePreferences(p){
+  localStorage.setItem(preferenceKey(),JSON.stringify({app:p.app,email:p.email,emailAddress:p.emailAddress,quiet:p.quiet,ranges:p.ranges,history:p.history}));
 }
+const inRange=(time,r)=>r.from<r.to?time>=r.from&&time<r.to:time>=r.from||time<r.to;
+function deliveries(time=new Date().toTimeString().slice(0,5)){
+  const p=preferences(),held=p.quiet&&(p.app||p.email)&&p.ranges.some(r=>inRange(time,r));
+  return {app:p.app?(held?'held':'sent'):'off',email:p.email?(!EMAIL_RE.test(p.emailAddress)?'missing':held?'held':'sent'):'off',address:p.emailAddress};
+}
+function notifyNow(time){return deliveries(time).app==='sent';}
 function childPhoto(id){
-  if(preferences().photos[id]===false)return '';
   return id==='emma'?FIGMA_ASSETS.avatar:apFace('#f9e6cf','#98609a');
 }
-function parentCommunication(){
-  const p=preferences(),child=apChild(apKid);
-  const toggle=(key,label,desc,on,disabled=false)=>'<label class="pref-row"><span><b>'+escape(label)+'</b><small>'+escape(desc)+'</small></span><input type="checkbox" role="switch" data-pref="'+key+'" '+(on?'checked ':'')+(disabled?'disabled':'')+'></label>';
-  const hours='<div class="comm-period"><label>Time period<select data-pref="period">'+Object.keys(periods).map(opt=>'<option '+(p.period===opt?'selected':'')+'>'+opt+'</option>').join('')+'</select></label>'+
-    '<div class="pref-times"><label>From<input type="time" data-pref="from" value="'+escape(p.from)+'"></label><label>To<input type="time" data-pref="to" value="'+escape(p.to)+'"></label></div>'+
-    '<small role="alert" id="pref-error"></small>'+(p.from>p.to?'<small>Ends the next day</small>':'')+'</div>';
-  return '<section class="ap-prefs"><h3>Communication settings</h3>'+
-    toggle('photo','Allow use of photos','Applies to '+child.name+' only.',p.photos[apKid]!==false)+
-    toggle('notify','Push notifications','Messages stay in the app when push is off.',p.notify)+
-    toggle('quiet','Quiet hours','Pause push notifications during this time.',p.notify&&p.quiet,!p.notify)+
-    (p.quiet&&p.notify?hours:'')+'</section>';
-}
-document.addEventListener('change',e=>{
-  const key=e.target.dataset.pref;
-  if(!key||!apFamily.includes(apKid))return;
-  const p=preferences();
-  const photo=key==='photo',times=['period','from','to'].includes(key);
-  if((times||key==='quiet')&&!p.notify||times&&!p.quiet)return;
-  const describe=()=>photo?p.photos[apKid]!==false:times?p.period+' '+p.from+'–'+p.to:p[key];
-  const before=describe();
-  if(photo)p.photos[apKid]=e.target.checked;
-  else if(key==='period'){
-    p.period=e.target.value;
-    [p.from,p.to]=periods[p.period];
-  }else if(times){
-    p.from=document.querySelector('[data-pref=from]').value;
-    p.to=document.querySelector('[data-pref=to]').value;
-    if(!p.from||!p.to||p.from===p.to){$('pref-error').textContent='Choose different start and end times.';return}
-  }else p[key]=e.target.checked;
-  const after=describe();
-  if(before!==after){
-    p.history.unshift({parent:AP_PARENT,child:photo?apChild(apKid).name:null,setting:times?'Quiet hours':{photo:'Allow use of photos',notify:'Push notifications',quiet:'Quiet hours'}[key],before,after,at:new Date().toISOString()});
-    localStorage.setItem(preferenceKey(),JSON.stringify(p));
+function rangeError(ranges){
+  const used=new Array(1440).fill(false);
+  for(const r of ranges){
+    if(!r.from||!r.to)return 'Enter a start and an end time.';
+    if(r.from===r.to)return 'Start and end time must be different.';
+    let m=toMin(r.from);const end=toMin(r.to);
+    while(m!==end){if(used[m])return 'Time ranges overlap. Change or remove one.';used[m]=true;m=(m+1)%1440;}
   }
+  return '';
+}
+function nextRange(ranges){
+  const options=[['13:00','17:00'],['18:00','20:00'],['21:00','07:00'],['11:00','12:00'],['17:00','18:00']].map(([from,to])=>({from,to}));
+  return options.find(r=>!rangeError([...ranges,r]))||null;
+}
+function logPreference(p,setting,before,after){
+  if(String(before)===String(after))return false;
+  p.history.unshift({parent:AP_PARENT,child:null,setting,before,after,at:new Date().toISOString()});
+  savePreferences(p);return true;
+}
+function prefRender(){
   if(!notifyNow())apPush=null;
   apScrollSettings=apView==='profile';
-  render();showToast('Settings saved');
+  render();
+}
+function parentCommunication(){
+  const p=preferences(),any=p.app||p.email;
+  const toggle=(key,label,desc,on,disabled=false)=>'<label class="pref-row"><span><b>'+escape(label)+'</b><small>'+escape(desc)+'</small></span><input type="checkbox" role="switch" data-pref="'+key+'" '+(on?'checked ':'')+(disabled?'disabled':'')+'></label>';
+  const emailOk=EMAIL_RE.test(p.emailAddress);
+  const emailBox=p.email?'<div class="comm-email"><label for="pref-email">Email address <i>*</i></label>'+
+    '<input id="pref-email" type="email" inputmode="email" autocomplete="email" data-pref="emailAddress" placeholder="name@example.com" value="'+escape(p.emailAddress)+'"'+(emailOk?'':' aria-invalid="true"')+'>'+
+    '<small role="alert" id="pref-email-error">'+(emailOk?'':p.emailAddress?'Enter a valid email address.':'Enter an email address to receive notifications by email.')+'</small></div>':'';
+  const ranges=p.quiet&&any?'<div class="comm-ranges">'+p.ranges.map((r,i)=>'<div class="range-row"><span class="range-no">'+(i+1)+'</span>'+
+    '<label>From<input type="time" data-pref="range" data-i="'+i+'" data-edge="from" value="'+escape(r.from)+'"></label>'+
+    '<label>To<input type="time" data-pref="range" data-i="'+i+'" data-edge="to" value="'+escape(r.to)+'"></label>'+
+    (p.ranges.length>1?'<button type="button" class="range-del" data-action="ap-range-del" data-id="'+i+'" aria-label="Remove time range '+(i+1)+'">✕</button>':'<span class="range-del" aria-hidden="true"></span>')+
+    (r.from>r.to?'<small class="range-note">Ends the next day</small>':'')+'</div>').join('')+
+    '<small role="alert" id="pref-error"></small>'+
+    (nextRange(p.ranges)?'<button type="button" class="range-add" data-action="ap-range-add">+ Add time range</button>':'')+'</div>':'';
+  return '<section class="ap-prefs"><h3>Communication settings</h3>'+
+    '<div class="pref-group"><h4>Push notifications</h4><p>Choose where you receive notifications. Messages always stay in the app.</p>'+
+    toggle('app','App','Push notifications on this phone.',p.app)+
+    toggle('email','Email','Send notifications to your email address.',p.email)+emailBox+'</div>'+
+    toggle('quiet','Quiet hours','Pause app and email notifications during these times.',any&&p.quiet,!any)+ranges+'</section>';
+}
+document.addEventListener('change',e=>{
+  const f=e.target,key=f.dataset.pref;
+  if(!key||!apFamily.includes(apKid))return;
+  const p=preferences(),onOff=v=>v?'On':'Off';
+  if(key==='app'||key==='email'){
+    const before=onOff(p[key]);p[key]=f.checked;
+    logPreference(p,'Push notifications · '+(key==='app'?'App':'Email'),before,onOff(p[key]));
+    prefRender();
+    if(key==='email'&&p.email&&!EMAIL_RE.test(p.emailAddress)){$('pref-email')?.focus();showToast('Enter your email address');}
+    else showToast('Settings saved');
+    return;
+  }
+  if(key==='emailAddress'){
+    const value=f.value.trim(),err=$('pref-email-error');
+    if(!EMAIL_RE.test(value)){err.textContent=value?'Enter a valid email address.':'Enter an email address to receive notifications by email.';f.setAttribute('aria-invalid','true');return;}
+    const before=p.emailAddress||'—';p.emailAddress=value;
+    logPreference(p,'Email address',before,value);prefRender();showToast('Settings saved');return;
+  }
+  if(key==='quiet'){
+    if(!(p.app||p.email))return;
+    const before=onOff(p.quiet);p.quiet=f.checked;
+    logPreference(p,'Quiet hours',before,onOff(p.quiet));prefRender();showToast('Settings saved');return;
+  }
+  if(key==='range'){
+    if(!p.quiet)return;
+    const box=f.closest('.comm-ranges'),next=p.ranges.map(r=>({...r}));
+    box.querySelectorAll('[data-pref=range]').forEach(input=>{const r=next[Number(input.dataset.i)];if(r)r[input.dataset.edge]=input.value;});
+    const error=rangeError(next);
+    if(error){box.querySelector('#pref-error').textContent=error;return;}
+    const before=rangesText(p.ranges);p.ranges=next;
+    logPreference(p,'Quiet hours',before,rangesText(next));prefRender();showToast('Settings saved');
+  }
 });
+function changeRanges(add,index){
+  const p=preferences();if(!p.quiet)return;
+  const before=rangesText(p.ranges);
+  if(add){const r=nextRange(p.ranges);if(!r)return;p.ranges=[...p.ranges,r];}
+  else{if(p.ranges.length<2)return;p.ranges=p.ranges.filter((_,i)=>i!==Number(index));}
+  logPreference(p,'Quiet hours',before,rangesText(p.ranges));prefRender();showToast(add?'Time range added':'Time range removed');
+}
 function sampleNotices(){
  return JSON.parse(localStorage.getItem('s6-notices:'+AP_PARENT)||'[]');
 }
@@ -1683,18 +1748,20 @@ function simulateNotice(){
  const time=$('notice-time').value||new Date().toTimeString().slice(0,5);
  const n={id:'notice-'+Date.now(),kid:apKid,to:'parent',read:false,at:time,title:'New class update',text:'Our school garden · '+apChild(apKid).name};
  localStorage.setItem('s6-notices:'+AP_PARENT,JSON.stringify([n,...sampleNotices()]));
- clearTimeout(pushTimer);apPush=notifyNow(time)?n:null;render();
+ lastDelivery={time,...deliveries(time)};
+ clearTimeout(pushTimer);apPush=lastDelivery.app==='sent'?n:null;render();
  pushTimer=setTimeout(()=>{apPush=null;if(sprint==='6'&&!apDraft)render()},6000);
 }
 function communicationSide(){
- const p=preferences(),src=childPhoto(apKid);
+ const p=preferences(),d=lastDelivery;
  const history=p.history.map(h=>'<p><b>'+escape(h.setting)+'</b> · '+escape(h.child||h.parent)+'<br>'+escape(String(h.before))+' → '+escape(String(h.after))+'<br><small>'+escape(apDate(h.at))+'</small></p>').join('');
+ const app={sent:'Đã hiện push trên điện thoại',held:'Tạm giữ do quiet hours',off:'Tắt · chỉ lưu trong app'};
+ const mail={sent:'Đã gửi tới '+(d?.address||''),held:'Tạm giữ do quiet hours',off:'Tắt',missing:'Chưa gửi · thiếu email hợp lệ'};
  return '<section class="card comm-demo"><p class="label">BBA-180 · Communication</p><h2>Mô phỏng thông báo</h2>'+
- '<label>Giờ gửi <input type="time" id="notice-time" value="'+new Date().toTimeString().slice(0,5)+'"></label>'+
- '<button data-action="ap-notify">Gửi thông báo mẫu</button><p>Mở Messages để thử tải ảnh, thích bài đăng và xem liên kết của trường.</p></section>'+
- '<section class="card comm-demo"><h2>Ảnh cá nhân tại trường</h2>'+
- (src?'<div id="school-print"><img width="62" height="62" alt="" src="'+src+'"> '+escape(apChild(apKid).name)+'</div>':'<p>Phụ huynh đã tắt quyền sử dụng hình ảnh.</p>')+
- '<button data-action="ap-print" '+(src?'':'disabled')+'>In ảnh</button></section>'+
+ '<label>Giờ gửi <input type="time" id="notice-time" value="'+(d?.time||new Date().toTimeString().slice(0,5))+'"></label>'+
+ '<button data-action="ap-notify">Gửi thông báo mẫu</button>'+
+ (d?'<dl class="comm-result"><div><dt>App</dt><dd class="'+d.app+'">'+app[d.app]+'</dd></div><div><dt>Email</dt><dd class="'+d.email+'">'+escape(mail[d.email])+'</dd></div></dl>':'<p>Chọn giờ gửi để thử quiet hours và kênh App / Email.</p>')+
+ '<p>Mở Messages để thử tải ảnh, thích bài đăng và xem liên kết của trường.</p></section>'+
  '<section class="card comm-demo"><details><summary>Lịch sử cài đặt · '+p.history.length+'</summary>'+(history||'<p>Chưa có thay đổi.</p>')+'</details></section>';
 }
 // Match the Web catalogue's demo records until the first Web session creates the
@@ -1748,7 +1815,8 @@ function apDecide(id,approve,reason=''){
 function apAction(action,id){
  switch(action){
   case 'ap-notify':simulateNotice();break;
-  case 'ap-print':if(childPhoto(apKid))window.print();break;
+  case 'ap-range-add':changeRanges(true);break;
+  case 'ap-range-del':changeRanges(false,id);break;
   case 'ap-like':{
     const centre=apChild(apKid).centre;
     if(!Communication.canUse(parentPostPolicy(),centre,'reactions',id,apCountry(apKid)))break;
