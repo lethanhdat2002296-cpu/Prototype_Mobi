@@ -7,9 +7,9 @@ const start=html.indexOf('const Communication =');
 const end=html.indexOf('const preferenceKey=',start);
 const policy=vm.runInNewContext(html.slice(start,end)+'\nCommunication',{crypto:require('node:crypto')});
 const name='Small Wonder Tampines', country='Singapore', day='2026-12-22';
-test('Country inheritance, per-setting centre overrides and deletion',()=>{
+test('All Centres wins over a legacy overlap for the same setting and country',()=>{
   const db={countryCommunication:{Singapore:{download:{value:false},reactions:{value:true,enabledOn:day}}},communication:{[name]:{download:{value:true,enabledOn:day}}}};
-  assert.equal(policy.canUse(db,name,'download',day,country),true);
+  assert.equal(policy.canUse(db,name,'download',day,country),false);
   assert.equal(policy.canUse(db,name,'reactions','2026-12-21',country),false);
   delete db.communication[name].download;
   assert.equal(policy.canUse(db,name,'download',day,country),false);
@@ -22,6 +22,8 @@ test('Changing inherited expiry only affects new links',()=>{
   const share=()=>policy.share(db,name,'Post','HQ','Parent','2026-12-22T01:00:00Z',country);
   const first=share();
   db.communication={[name]:{expiry:{value:2,unit:'days'}}};
+  assert.equal(share().expires,first.expires);
+  delete db.countryCommunication.Singapore.expiry;
   assert.equal(share().expires,'2026-12-24T01:00:00.000Z');
   assert.equal(first.expires,'2026-12-22T04:00:00.000Z');
 });

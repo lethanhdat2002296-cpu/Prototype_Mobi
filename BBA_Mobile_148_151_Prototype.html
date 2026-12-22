@@ -1524,14 +1524,49 @@ const Communication = (()=>{
   const day=at=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Singapore'}).format(new Date(at));
   const defaults=k=>({value:k==='expiry'?7:true,unit:k==='expiry'?'days':null,enabledOn:null,by:'System',at:'',scope:'Default'});
   // A country record (no centre chosen) is stored once and covers every centre of that country.
-  // A centre's own record takes precedence; centres without one use the country record, then the default.
   const ALL='All Centres';
   const countryId=country=>'country:'+country;
   const isCountry=id=>typeof id==='string'&&id.startsWith('country:');
   const countryOf=id=>id.slice(8);
   const own=(db,t,k)=>t.level==='country'?db?.countryCommunication?.[t.country]?.[k]:db?.communication?.[t.name]?.[k];
   function record(db,centre,k,country){
-    return db?.communication?.[centre]?.[k]||(country&&db?.countryCommunication?.[country]?.[k])||defaults(k);
+    return (country&&db?.countryCommunication?.[country]?.[k])||db?.communication?.[centre]?.[k]||defaults(k);
+  }
+  // Each setting covers either the country or individual centres, never both.
+  // The form passes an empty id for Create or the original id for Edit.
+  // Internal writes omit it to allow updates, but never overlapping scopes.
+  function conflict(db,targets,k,editing,centres=[]){
+    const keys=new Set();
+    for(const t of targets){
+      const all=t.level==='country', id=all?countryId(t.country):t.name;
+      if(keys.has(id))return 'duplicate';
+      keys.add(id);
+      if((!all||editing!==undefined)&&countryId(t.country)!==editing&&db.countryCommunication?.[t.country]?.[k])return 'country';
+      if(all){
+        if(targets.length>1||Object.entries(db.communication||{}).some(([name,settings])=>{
+          if(name===editing||!settings[k])return false;
+          return (settings[k].country||centres.find(c=>c.name===name)?.country)===t.country;
+        }))return 'centres';
+      }else if(editing!==undefined&&id!==editing&&db.communication?.[id]?.[k])return 'duplicate';
+    }
+    return '';
+  }
+  // Older demos allowed overrides. Retain each displaced record and its history
+  // without letting it become active again after the country setting is removed.
+  function archiveCovered(db,centres){
+    let count=0;
+    for(const {name,country} of centres){
+      const saved=db.communication?.[name];
+      if(!saved)continue;
+      for(const k of Object.keys(saved)){
+        if(!db.countryCommunication?.[country]?.[k])continue;
+        (db.commScopeArchive??=[]).push({name,country,key:k,record:saved[k]});
+        delete saved[k];
+        count++;
+      }
+      if(!Object.keys(saved).length)delete db.communication[name];
+    }
+    return count;
   }
   function canUse(db,centre,k,published,country){
     const policy=record(db,centre,k,country);
@@ -1539,6 +1574,7 @@ const Communication = (()=>{
   }
   // targets: centres ({name,country}) or one country target ({level:'country',country}).
   function change(db,targets,k,value,unit,scope,by,at,remove=false){
+    if(!remove&&conflict(db,targets,k))throw Error('Overlapping communication settings');
     db.communication??={};
     db.countryCommunication??={};
     const label=r=>k==='expiry'?r.value+' '+r.unit:r.value?'On':'Off';
@@ -1553,7 +1589,7 @@ const Communication = (()=>{
         }
       }else{
         store[id]??={};
-        store[id][k]={value,unit:k==='expiry'?unit:null,scope:country?'Country':'Centre',by,at,enabledOn:k!=='expiry'&&value?day(at):null};
+        store[id][k]={country:t.country,value,unit:k==='expiry'?unit:null,scope:country?'Country':'Centre',by,at,enabledOn:k!=='expiry'&&value?day(at):null};
       }
       const after=effective(t),action=remove?'Delete':existing?'Update':'Create';
       db.history.unshift({action,setting:{download:'Parents can download photos',reactions:'Parents can like posts',expiry:'Link expiry'}[k],key:k,
@@ -1580,7 +1616,7 @@ const Communication = (()=>{
     }).join('');
     return 'data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 650 360" width="650" height="360"><rect width="650" height="360" fill="#d9f2f7"/><path d="M0 260Q180 183 365 266T650 212V360H0Z" fill="#afd39c"/>'+flowers+'<path d="M0 304Q120 282 310 315T650 273V360H0Z" fill="#5fa87a"/></svg>');
   }
-  return {key,ALL,countryId,isCountry,countryOf,day,defaults,record,canUse,change,expiry,share,expired,artwork};
+  return {key,conflict,archiveCovered,ALL,countryId,isCountry,countryOf,day,defaults,record,canUse,change,expiry,share,expired,artwork};
 })();
 const preferenceKey=()=> 's6-parent-preferences:'+AP_PARENT;
 const periods={Morning:['00:00','10:59'],Noon:['11:00','13:59'],Afternoon:['14:00','23:59'],Custom:['21:00','07:00']};
