@@ -7,6 +7,16 @@ const start=html.indexOf('const Communication =');
 const end=html.indexOf('const preferenceKey=',start);
 const policy=vm.runInNewContext(html.slice(start,end)+'\nCommunication',{crypto:require('node:crypto')});
 const name='Small Wonder Tampines', country='Singapore', day='2026-12-22';
+test('Parent post actions inherit the Web default until a country or centre declares its own setting',()=>{
+  const db={communicationDefaults:{download:{value:false},reactions:{value:true,enabledOn:day},expiry:{value:2,unit:'hours'}}};
+  assert.equal(policy.canUse(db,name,'download',day,country),false);
+  assert.equal(policy.canUse(db,name,'reactions','2026-12-21',country),false);
+  assert.equal(policy.record(db,name,'expiry',country).value,2);
+  db.communication={[name]:{download:{value:true}}};
+  assert.equal(policy.canUse(db,name,'download',day,country),true);
+  db.countryCommunication={[country]:{reactions:{value:false}}};
+  assert.equal(policy.canUse(db,name,'reactions',day,country),false);
+});
 test('All Centres wins over a legacy overlap for the same setting and country',()=>{
   const db={countryCommunication:{Singapore:{download:{value:false},reactions:{value:true,enabledOn:day}}},communication:{[name]:{download:{value:true,enabledOn:day}}}};
   assert.equal(policy.canUse(db,name,'download',day,country),false);

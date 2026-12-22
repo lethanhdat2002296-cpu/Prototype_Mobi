@@ -1522,7 +1522,7 @@ function apValidate(d,kid){
 const Communication = (()=>{
   const key='s6-comms-settings-v1';
   const day=at=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Singapore'}).format(new Date(at));
-  const defaults=k=>({value:k==='expiry'?7:true,unit:k==='expiry'?'days':null,enabledOn:null,by:'System',at:'',scope:'Default'});
+  const defaults=(k,db)=>db?.communicationDefaults?.[k]??({value:k==='expiry'?7:true,unit:k==='expiry'?'days':null,enabledOn:null,by:'System',at:'',scope:'Default'});
   // A country record (no centre chosen) is stored once and covers every centre of that country.
   const ALL='All Centres';
   const countryId=country=>'country:'+country;
@@ -1530,7 +1530,7 @@ const Communication = (()=>{
   const countryOf=id=>id.slice(8);
   const own=(db,t,k)=>t.level==='country'?db?.countryCommunication?.[t.country]?.[k]:db?.communication?.[t.name]?.[k];
   function record(db,centre,k,country){
-    return (country&&db?.countryCommunication?.[country]?.[k])||db?.communication?.[centre]?.[k]||defaults(k);
+    return (country&&db?.countryCommunication?.[country]?.[k])||db?.communication?.[centre]?.[k]||defaults(k,db);
   }
   // Each setting covers either the country or individual centres, never both.
   // The form passes an empty id for Create or the original id for Edit.
@@ -1578,7 +1578,7 @@ const Communication = (()=>{
     db.communication??={};
     db.countryCommunication??={};
     const label=r=>k==='expiry'?r.value+' '+r.unit:r.value?'On':'Off';
-    const effective=t=>t.level==='country'?own(db,t,k)||defaults(k):record(db,t.name,k,t.country);
+    const effective=t=>t.level==='country'?own(db,t,k)||defaults(k,db):record(db,t.name,k,t.country);
     for(const t of targets){
       const country=t.level==='country',store=country?db.countryCommunication:db.communication,id=country?t.country:t.name;
       const existing=own(db,t,k),before=effective(t);
