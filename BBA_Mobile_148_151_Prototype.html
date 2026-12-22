@@ -1523,24 +1523,42 @@ const Communication = (()=>{
   const key='s6-comms-settings-v1';
   const day=at=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Singapore'}).format(new Date(at));
   const defaults=k=>({value:k==='expiry'?7:true,unit:k==='expiry'?'days':null,enabledOn:null,by:'System',at:'',scope:'Default'});
-  function record(db,centre,k){
-    const r=db?.communication?.[centre]?.[k];
-    return r||defaults(k);
+  // A country record (no centre chosen) is stored once and covers every centre of that country.
+  // A centre's own record takes precedence; centres without one use the country record, then the default.
+  const ALL='All Centres';
+  const countryId=country=>'country:'+country;
+  const isCountry=id=>typeof id==='string'&&id.startsWith('country:');
+  const countryOf=id=>id.slice(8);
+  const own=(db,t,k)=>t.level==='country'?db?.countryCommunication?.[t.country]?.[k]:db?.communication?.[t.name]?.[k];
+  function record(db,centre,k,country){
+    return db?.communication?.[centre]?.[k]||(country&&db?.countryCommunication?.[country]?.[k])||defaults(k);
   }
-  function canUse(db,centre,k,published){
-    const policy=record(db,centre,k);
+  function canUse(db,centre,k,published,country){
+    const policy=record(db,centre,k,country);
     return !!policy.value&&(!policy.enabledOn||published>=policy.enabledOn);
   }
-  function change(db,centres,k,value,unit,scope,by,at){
+  // targets: centres ({name,country}) or one country target ({level:'country',country}).
+  function change(db,targets,k,value,unit,scope,by,at,remove=false){
     db.communication??={};
+    db.countryCommunication??={};
     const label=r=>k==='expiry'?r.value+' '+r.unit:r.value?'On':'Off';
-    for(const c of centres){
-      const before=record(db,c.name,k);
-      const after={value,unit:k==='expiry'?unit:null,scope,by,at,enabledOn:k!=='expiry'&&value?day(at):null};
-      db.communication[c.name]??={};
-      db.communication[c.name][k]=after;
-      db.history.unshift({setting:{download:'Parents can download photos',reactions:'Parents can like posts',expiry:'Link expiry'}[k],key:k,country:c.country,centre:c.name,
-        scope:'Centre · '+c.name,appliedTo:scope,before:label(before),after:label(after),effectiveFrom:day(at),by,at});
+    const effective=t=>t.level==='country'?own(db,t,k)||defaults(k):record(db,t.name,k,t.country);
+    for(const t of targets){
+      const country=t.level==='country',store=country?db.countryCommunication:db.communication,id=country?t.country:t.name;
+      const existing=own(db,t,k),before=effective(t);
+      if(remove){
+        if(store[id]){
+          delete store[id][k];
+          if(!Object.keys(store[id]).length)delete store[id];
+        }
+      }else{
+        store[id]??={};
+        store[id][k]={value,unit:k==='expiry'?unit:null,scope:country?'Country':'Centre',by,at,enabledOn:k!=='expiry'&&value?day(at):null};
+      }
+      const after=effective(t),action=remove?'Delete':existing?'Update':'Create';
+      db.history.unshift({action,setting:{download:'Parents can download photos',reactions:'Parents can like posts',expiry:'Link expiry'}[k],key:k,
+        level:country?'country':'centre',country:t.country,centre:country?ALL:t.name,
+        scope:country?'Country · '+t.country:'Centre · '+t.name,appliedTo:country?'Country':'Centre',before:label(before),after:label(after),effectiveFrom:day(at),by,at});
     }
   }
   function expiry(policy,at){
@@ -1549,10 +1567,10 @@ const Communication = (()=>{
     const time=new Date(at).getTime()+amount*(policy.unit==='days'?24:1)*3600000;
     return Number.isFinite(+new Date(time))?new Date(time).toISOString():null;
   }
-  function share(db,centre,type,by,recipient,at){
-    const expires=expiry(record(db,centre,'expiry'),at);
+  function share(db,centre,type,by,recipient,at,country){
+    const expires=expiry(record(db,centre,'expiry',country),at);
     if(!expires)throw new Error('Invalid duration');
-    return {id:crypto.randomUUID(),centre,type,by,recipient,at,expires,title:'Our school garden',content:'We planted sunflower seeds and measured our first seedlings today.'};
+    return {id:crypto.randomUUID(),centre,country,type,by,recipient,at,expires,title:'Our school garden',content:'We planted sunflower seeds and measured our first seedlings today.'};
   }
   const expired=(link,at=Date.now())=>!(+new Date(at)<+new Date(link.expires));
   function artwork(){
@@ -1562,7 +1580,7 @@ const Communication = (()=>{
     }).join('');
     return 'data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 650 360" width="650" height="360"><rect width="650" height="360" fill="#d9f2f7"/><path d="M0 260Q180 183 365 266T650 212V360H0Z" fill="#afd39c"/>'+flowers+'<path d="M0 304Q120 282 310 315T650 273V360H0Z" fill="#5fa87a"/></svg>');
   }
-  return {key,day,defaults,record,canUse,change,expiry,share,expired,artwork};
+  return {key,ALL,countryId,isCountry,countryOf,day,defaults,record,canUse,change,expiry,share,expired,artwork};
 })();
 const preferenceKey=()=> 's6-parent-preferences:'+AP_PARENT;
 const periods={Morning:['00:00','10:59'],Noon:['11:00','13:59'],Afternoon:['14:00','23:59'],Custom:['21:00','07:00']};
@@ -1643,13 +1661,23 @@ function communicationSide(){
  '<button data-action="ap-print" '+(src?'':'disabled')+'>In ảnh</button></section>'+
  '<section class="card comm-demo"><details><summary>Lịch sử cài đặt · '+p.history.length+'</summary>'+(history||'<p>Chưa có thay đổi.</p>')+'</details></section>';
 }
+// Match the Web catalogue's demo records until the first Web session creates the
+// shared store. An existing empty catalogue means settings were explicitly removed.
+function parentPostPolicy(){
+ const saved=localStorage.getItem(Communication.key);
+ if(saved)return JSON.parse(saved);
+ return {communication:{
+   'Small Wonder Tampines':{download:{value:false}},
+   'Agape Clementi':{expiry:{value:48,unit:'hours'}}
+ }};
+}
 function commFeed(){
- const centre=apChild(apKid).centre,db=JSON.parse(localStorage.getItem(Communication.key)||'{}');
+ const centre=apChild(apKid).centre,db=parentPostPolicy();
  const links=JSON.parse(localStorage.getItem('s6-school-links')||'[]').filter(l=>l.centre===centre&&l.recipient==='Parent');
  const posts=['Our school garden','Planting day'].map((name,i)=>{
    const date=Communication.day(Date.now()-86400000*i);
-   const likes=Communication.canUse(db,centre,'reactions',date);
-   const download=Communication.canUse(db,centre,'download',date);
+   const likes=Communication.canUse(db,centre,'reactions',date,apCountry(apKid));
+   const download=Communication.canUse(db,centre,'download',date,apCountry(apKid));
    const liked=localStorage.getItem('s6-liked:'+AP_PARENT+':'+centre+':'+date)==='1';
    return '<article><b>'+name+'</b><small>'+date+' · '+escape(centre)+'</small><img src="'+Communication.artwork()+'" alt="Sunflowers">'+
      (likes?'<button data-action="ap-like" data-id="'+date+'" aria-pressed="'+liked+'">'+(liked?'♥ Liked':'♡ Like')+'</button>':'')+
@@ -1658,7 +1686,7 @@ function commFeed(){
  return '<div class="parent-page comm-feed"><h2>Messages</h2>'+links.map(l=>'<a class="ap-row" target="_blank" rel="noopener" href="/sprint6/shared-link.html?id='+encodeURIComponent(l.id)+'">'+escape(l.title)+' · '+escape(l.type)+' · '+(Communication.expired(l)?'Expired':apDate(l.expires))+'</a>').join('')+posts+'</div>';
 }
 window.addEventListener('storage',e=>{
- if([Communication.key,'s6-school-links',preferenceKey()].includes(e.key)&&sprint==='6'&&!apDraft)render();
+ if((!e.key||[Communication.key,'s6-school-links',preferenceKey()].includes(e.key))&&sprint==='6'&&!apDraft)render();
 });
 
 const apNewDraft=(from=null)=>({name:from?.name||'',relation:apRelations.includes(from?.relation)?from.relation:({Grandfather:'Grandparent',Grandmother:'Grandparent','Domestic helper':'Helper','Older sibling (18+)':'Sibling',Other:'Others'}[from?.relation]||''),idNo:from?.idNo||'',phone:from?.phone||'',photo:from?.photo||'',terms:false,previous:from?.id||null,errors:{}});
@@ -1687,7 +1715,7 @@ function apAction(action,id){
   case 'ap-print':if(childPhoto(apKid))window.print();break;
   case 'ap-like':{
     const centre=apChild(apKid).centre;
-    if(!Communication.canUse(JSON.parse(localStorage.getItem(Communication.key)||'{}'),centre,'reactions',id))break;
+    if(!Communication.canUse(parentPostPolicy(),centre,'reactions',id,apCountry(apKid)))break;
     const key='s6-liked:'+AP_PARENT+':'+centre+':'+id;
     localStorage.setItem(key,localStorage.getItem(key)==='1'?'0':'1');render();break;
   }
