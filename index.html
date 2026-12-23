@@ -1540,14 +1540,20 @@ const Communication = (()=>{
   // A legacy text-only setting stays in its scope and history until replaced.
   const activeRecord=(k,r)=>k==='watermark'&&r?.value&&!isLogo(r.image)?{...r,value:false}:r;
   const defaults=(k,db)=>activeRecord(k,db?.communicationDefaults?.[k])??{value:k==='expiry'?7:false,unit:k==='expiry'?'days':null,enabledOn:null,by:'System',at:'',scope:'Default'};
-  // A country record (no centre chosen) is stored once and covers every centre of that country.
+  // Country settings apply to centres without a more specific setting.
   const ALL='All Centres';
   const countryId=country=>'country:'+country;
   const isCountry=id=>typeof id==='string'&&id.startsWith('country:');
   const countryOf=id=>id.slice(8);
-  const own=(db,t,k)=>t.level==='country'?db?.countryCommunication?.[t.country]?.[k]:db?.communication?.[t.name]?.[k];
+  // BBA-87 BR-004/006. A specific item outranks All at the same level.
   function record(db,centre,k,country){
-    return activeRecord(k,(country&&db?.countryCommunication?.[country]?.[k])||db?.communication?.[centre]?.[k])||defaults(k,db);
+    const skip=db?.communicationExceptions?.[centre]?.[k];
+    const local=db?.communication?.[centre]?.[k]||(!skip?.centre&&db?.allCommunication?.centre?.[k]);
+    if(local)return {...activeRecord(k,local),scope:'Centre'};
+    const national=country&&!skip?.country&&(db?.countryCommunication?.[country]?.[k]||db?.allCommunication?.country?.[k]);
+    if(national)return {...activeRecord(k,national),scope:'Country'};
+    const base=defaults(k,db);
+    return skip?.country?{...base,by:'System'}:base;
   }
   const titles={watermark:'Watermark on downloaded photos',download:'Parents can download photos',reactions:'Parents can like posts',expiry:'Link expiry'};
   const label=(k,r)=>k==='expiry'?r.value+' '+r.unit:r.value?(k==='watermark'?'On · PNG · '+r.image.name:'On'):'Off';
@@ -1565,76 +1571,79 @@ const Communication = (()=>{
     const after={value,...watermarkFields(k,value,mark),unit:k==='expiry'?unit:null,scope:'Default',by,at,
       enabledOn:k!=='expiry'&&k!=='watermark'&&value?(before.value?before.enabledOn:day(at)):null};
     if(before.value===value&&before.unit===after.unit&&sameMark(before,after))return false;
-    const affected=centres.filter(c=>!db.countryCommunication?.[c.country]?.[k]&&!db.communication?.[c.name]?.[k]).map(c=>c.name);
+    const affected=centres.filter(c=>record(db,c.name,k,c.country).scope==='Default').map(c=>c.name);
     (db.communicationDefaults??={})[k]=after;
     db.history.unshift({action:'Update',setting:titles[k],key:k,level:'default',scope:'Default',appliedTo:'Default',
       country:'',centre:'All other centres',affected,before:label(k,before),after:label(k,after),effectiveFrom:day(at),by,at});
     return true;
   }
-  // Each setting covers either the country or individual centres, never both.
-  // The form passes an empty id for Create or the original id for Edit.
-  // Internal writes omit it to allow updates, but never overlapping scopes.
-  function conflict(db,targets,k,editing,centres=[]){
-    const keys=new Set();
-    for(const t of targets){
-      const all=t.level==='country', id=all?countryId(t.country):t.name;
-      if(keys.has(id))return 'duplicate';
-      keys.add(id);
-      if((!all||editing!==undefined)&&countryId(t.country)!==editing&&db.countryCommunication?.[t.country]?.[k])return 'country';
-      if(all){
-        if(targets.length>1||Object.entries(db.communication||{}).some(([name,settings])=>{
-          if(name===editing||!settings[k])return false;
-          return (settings[k].country||centres.find(c=>c.name===name)?.country)===t.country;
-        }))return 'centres';
-      }else if(editing!==undefined&&id!==editing&&db.communication?.[id]?.[k])return 'duplicate';
-    }
-    return '';
+  function sameValue(a,b){
+    return a.value===b.value&&a.unit===b.unit&&a.enabledOn===b.enabledOn&&sameMark(a,b);
   }
-  // Older demos allowed overrides. Retain each displaced record and its history
-  // without letting it become active again after the country setting is removed.
-  function archiveCovered(db,centres){
-    let count=0;
-    for(const {name,country} of centres){
-      const saved=db.communication?.[name];
-      if(!saved)continue;
-      for(const k of Object.keys(saved)){
-        if(!db.countryCommunication?.[country]?.[k])continue;
-        (db.commScopeArchive??=[]).push({name,country,key:k,record:saved[k]});
-        delete saved[k];
-        count++;
-      }
-      if(!Object.keys(saved).length)delete db.communication[name];
+  function logChanges(db,rows,k,by,at,action,level){
+    const entries=[];
+    for(const {name,country,before} of rows){
+      const after=record(db,name,k,country);
+      if(before.scope===after.scope&&sameValue(before,after))continue;
+      entries.push({action,setting:titles[k],key:k,level,country,centre:name,
+        scope:level==='country'?'Country · '+country:'Centre · '+name,appliedTo:after.scope,
+        beforeLevel:before.scope,afterLevel:after.scope,before:label(k,before),after:label(k,after),effectiveFrom:day(at),by,at});
     }
-    return count;
+    db.history.unshift(...entries);
+  }
+  // Remove skips this level. Restore skips both levels, for this centre only.
+  function withdraw(db,targets,k,by,at,restore){
+    const rows=targets.map(t=>({...t,before:record(db,t.name,k,t.country)}));
+    for(const {name,country,before} of rows){
+      if(before.scope==='Default'||(!restore&&before.scope!=='Centre'))continue;
+      const local=db.communication?.[name];
+      if(local){delete local[k];if(!Object.keys(local).length)delete db.communication[name]}
+      const exceptions=(db.communicationExceptions??={});
+      (exceptions[name]??={})[k]={centre:true,country:restore,countryName:country};
+    }
+    logChanges(db,rows,k,by,at,restore?'Restore to default':'Remove','centre');
   }
   function canUse(db,centre,k,published,country){
     const policy=record(db,centre,k,country);
     return !!policy.value&&(!policy.enabledOn||published>=policy.enabledOn);
   }
-  // targets: centres ({name,country}) or one country target ({level:'country',country}).
-  function change(db,targets,k,value,unit,scope,by,at,remove=false,mark){
+  // All is stored once so future items inherit it. Explicit declarations are retained.
+  function change(db,targets,k,value,unit,scope,by,at,remove=false,mark,all=false){
+    const national=targets[0]?.level==='country',level=national?'country':'centre';
+    if(!targets.length||targets.some(t=>(t.level==='country')!==national))throw Error('Choose one level');
+    if(!remove&&(!Object.hasOwn(titles,k)||(k==='expiry'?!expiry({value,unit},at):typeof value!=='boolean')))throw Error('Invalid setting');
     const fields=remove?{}:watermarkFields(k,value,mark);
-    if(!remove&&conflict(db,targets,k))throw Error('Overlapping communication settings');
     db.communication??={};
     db.countryCommunication??={};
-    const effective=t=>record(db,t.name,k,t.country);
-    for(const t of targets){
-      const country=t.level==='country',store=country?db.countryCommunication:db.communication,id=country?t.country:t.name;
-      const existing=own(db,t,k),before=effective(t);
-      if(remove){
-        if(store[id]){
-          delete store[id][k];
-          if(!Object.keys(store[id]).length)delete store[id];
-        }
-      }else{
-        store[id]??={};
-        store[id][k]={country:t.country,value,...fields,unit:k==='expiry'?unit:null,scope:country?'Country':'Centre',by,at,enabledOn:k!=='expiry'&&k!=='watermark'&&value?day(at):null};
+    const store=national?db.countryCommunication:db.communication;
+    const id=t=>national?t.country:t.name;
+    const rows=targets.flatMap(t=>(national&&t.centres?.length?t.centres:[t.name||ALL]).map(name=>
+      ({name,country:t.country,before:record(db,name,k,t.country)})));
+    const put=(item,country)=>{
+      const old=item[k];
+      const enabledOn=k!=='expiry'&&k!=='watermark'&&value?(old?.value?old.enabledOn:day(at)):null;
+      item[k]={country,value,...fields,unit:k==='expiry'?unit:null,scope:national?'Country':'Centre',by,at,enabledOn};
+    };
+    if(all){
+      const rules=(db.allCommunication??={});
+      put(rules[level]??={},null);
+    }else for(const t of targets){
+      const key=id(t);
+      if(!remove)put(store[key]??={},t.country);
+      else if(store[key]){
+        delete store[key][k];
+        if(!Object.keys(store[key]).length)delete store[key];
       }
-      const after=effective(t),action=remove?'Delete':existing?'Update':'Create';
-      db.history.unshift({action,setting:titles[k],key:k,
-        level:country?'country':'centre',country:t.country,centre:country?ALL:t.name,
-        scope:country?'Country · '+t.country:'Centre · '+t.name,appliedTo:country?'Country':'Centre',before:label(k,before),after:label(k,after),effectiveFrom:day(at),by,at});
     }
+    // Re-saving a parent restores inheritance without disturbing centre declarations.
+    if(!remove)for(const {name,country} of rows){
+      const skips=db.communicationExceptions?.[name];
+      if(!skips?.[k]||all&&store[national?country:name]?.[k])continue;
+      if(national)skips[k].country=false;
+      else delete skips[k];
+      if(!Object.keys(skips).length)delete db.communicationExceptions[name];
+    }
+    logChanges(db,rows,k,by,at,remove?'Delete':'Setting',level);
   }
   function expiry(policy,at){
     const amount=Number(policy.value);
@@ -1661,7 +1670,7 @@ const Communication = (()=>{
     }).join('');
     return 'data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 650 360" width="650" height="360"><rect width="650" height="360" fill="#d9f2f7"/><path d="M0 260Q180 183 365 266T650 212V360H0Z" fill="#afd39c"/>'+flowers+'<path d="M0 304Q120 282 310 315T650 273V360H0Z" fill="#5fa87a"/>'+logo+'</svg>');
   }
-  return {key,conflict,archiveCovered,ALL,countryId,isCountry,countryOf,day,defaults,setDefault,record,canUse,change,expiry,share,expired,artwork,downloadArtwork,isLogo,sameMark};
+  return {key,withdraw,sameValue,ALL,countryId,isCountry,countryOf,day,defaults,setDefault,record,canUse,change,expiry,share,expired,artwork,downloadArtwork,isLogo,sameMark};
 })();
 const preferenceKey=()=> 's6-parent-preferences:'+AP_PARENT;
 const EMAIL_RE=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;

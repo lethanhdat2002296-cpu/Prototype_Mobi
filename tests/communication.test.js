@@ -17,9 +17,9 @@ test('Parent post actions inherit the Web default until a country or centre decl
   db.countryCommunication={[country]:{reactions:{value:false}}};
   assert.equal(policy.canUse(db,name,'reactions',day,country),false);
 });
-test('All Centres wins over a legacy overlap for the same setting and country',()=>{
+test('Centre overrides Country for parent post actions',()=>{
   const db={countryCommunication:{Singapore:{download:{value:false},reactions:{value:true,enabledOn:day}}},communication:{[name]:{download:{value:true,enabledOn:day}}}};
-  assert.equal(policy.canUse(db,name,'download',day,country),false);
+  assert.equal(policy.canUse(db,name,'download',day,country),true);
   assert.equal(policy.canUse(db,name,'reactions','2026-12-21',country),false);
   delete db.communication[name].download;
   assert.equal(policy.canUse(db,name,'download',day,country),false);
@@ -34,7 +34,7 @@ test('Changing inherited expiry only affects new links',()=>{
   const share=()=>policy.share(db,name,'Post','HQ','Parent','2026-12-22T01:00:00Z',country);
   const first=share();
   db.communication={[name]:{expiry:{value:2,unit:'days'}}};
-  assert.equal(share().expires,first.expires);
+  assert.equal(share().expires,'2026-12-24T01:00:00.000Z');
   delete db.countryCommunication.Singapore.expiry;
   assert.equal(share().expires,'2026-12-24T01:00:00.000Z');
   assert.equal(first.expires,'2026-12-22T04:00:00.000Z');
@@ -63,4 +63,19 @@ test('Parent downloads render inherited PNGs and respect centre-specific images 
   db.communicationDefaults.watermark={value:true,text:'Other schools'};
   assert.equal(photo(),policy.artwork(image));
   assert.doesNotMatch(decodeURIComponent(photo()),/Other schools/);
+});
+
+test('Parents follow All, centre fallback and country reapplication',()=>{
+  const db={history:[]},centre={name,country},sg={country,level:'country',centres:[name]},at=day+'T03:00:00Z';
+  const download=()=>policy.canUse(db,name,'download',day,country);
+  policy.change(db,[sg],'download',true,null,null,'HQ',at,false,null,true);
+  assert.equal(download(),true);
+  policy.change(db,[centre],'download',false,null,null,'HQ',at);
+  assert.equal(download(),false);
+  policy.withdraw(db,[centre],'download','HQ',at,false);
+  assert.equal(download(),true);
+  policy.withdraw(db,[centre],'download','HQ',at,true);
+  assert.equal(download(),false);
+  policy.change(db,[sg],'download',true,null,null,'HQ',at);
+  assert.equal(download(),true);
 });
