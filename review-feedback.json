@@ -80,9 +80,11 @@
       "author": "a",
       "text": "Không chi chỉnh sửa",
       "at": "2026-12-23T05:16:05.996Z",
-      "status": "open",
-      "version": 0,
-      "replies": []
+      "status": "resolved",
+      "version": 1,
+      "replies": [],
+      "statusBy": "a",
+      "statusAt": "2026-12-23T08:33:50.315Z"
     }
   ]
 }
