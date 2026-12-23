@@ -54,6 +54,13 @@ function teacher(d){
  if(screen==='preview')return preview(draft)+(d.review?small('Reviewer · Centre Director or assigned reviewer'):'')+hot(d.review?(draft.id?'Resubmit':'Send for review'):'Post','send');
  return teacherList(d)
 }
+function changes(a,z){
+ const list=x=>x.join(', ')||'—',photos=p=>P.live(p).map((x,i)=>(i+1)+': '+list(P.kids(p,x))).join(' / '),tags=p=>list(unique(P.live(p).flatMap(x=>P.tags(p,x)))),notes=p=>list(P.all(p).filter(n=>p.notes[n]).map(n=>n+': '+p.notes[n]));
+ const rows=[['Caption',a.caption||'—',z.caption||'—'],['Items',P.live(a).length,P.live(z).length],['Children by item',photos(a),photos(z)],['Tags',tags(a),tags(z)],['Private lines',notes(a),notes(z)],['Audience',a.audience,z.audience],['Album',a.album||'—',z.album||'—']].filter(([,x,y])=>x!==y).map(([k,x,y])=>k+': '+x+' → '+y);
+ const src=p=>P.live(p).map(x=>x.ref||x.src).join();
+ if(P.live(a).length===P.live(z).length&&src(a)!==src(z))rows.push('Photos or videos replaced');
+ return rows.join('; ')||'No changes'
+}
 function validate(d){
  if(busy)return 'Wait for uploads to finish.';
  if(!assigned().includes(draft.cls))return 'Choose a class.';
@@ -83,21 +90,21 @@ function teacherAction(k,v,d){
   if(draft.id&&(!p||p.status!=='Sent back'||p.author!==author||p.at!==draft.at)){err='Already processed.';return}
   const status=d.review?'Waiting for review':'Posted',at=P.when(),id=draft.id||crypto.randomUUID();
   const notes=Object.fromEntries(Object.entries(draft.notes).filter(([k])=>P.all(draft).includes(k)));
-  d.posts=[{...draft,id,status,at,notes,log:[{action:status,by:author,at},...draft.log]},...d.posts.filter(x=>x.id!==id)];P.write(d);screen='view';selected=id;filter='All statuses';cls='All classes'
+  d.posts=[{...draft,id,status,at,notes,log:[{action:status,by:author,at,info:draft.id?'Resubmitted. '+changes(p,{...draft,notes}):''},...(draft.id?draft.log:[{action:'Created',by:author,at,info:''}])]},...d.posts.filter(x=>x.id!==id)];P.write(d);screen='view';selected=id;filter='All statuses';cls='All classes'
  }
 }
 const family=['Emma Tan · Singapore','Ethan Tan · Singapore','Adam Rahman · Malaysia'],states=['Active','Not set up','Pending with parent','Pending with bank','Rejected','No longer active'];
-const scenarios=['Failed','Multiple failures','Retry sent','Transfer pending','Paid','Cancelled','Overdue','Due soon','No collection','Load error'];
-let child=family[0],invoice='',simulate='',statusByChild={},cases={};
+const scenarios=['Failed','Part paid','No bank reason','Multiple failures','Retry sent','Transfer pending','Paid','Cancelled','Overdue','Due soon','No collection','Load error'];
+let child=family[0],invoice='',simulate='',statusByChild={[family[1]]:'Not set up'},cases={};
 const sg=()=>child!==family[2],scenario=()=>cases[child]|| (child===family[0]?'Failed':'No collection'),money=n=>(sg()?'S$':'RM ')+n.toFixed(2);
 function bankSide(){
  return '<h3>Parents App · BBA-233</h3>'+small('Đổi trẻ trên điện thoại để xem dữ liệu từng cơ sở.')+(sg()?'<label>Trạng thái GIRO'+select('mandate',states,statusByChild[child]||'Active')+'</label><label>Tình huống hóa đơn'+select('scenario',scenarios,scenario())+'</label><label>Thay đổi ngay lúc bấm Pay now'+select('race',['—','Paid','Cancelled','Retry sent','Transfer pending'],simulate)+'</label>'+small('Ngày mô phỏng 23/12/2026. PayNow chỉ mở màn hình minh họa, không chuyển tiền.'):'<p>GIRO chỉ áp dụng cho Singapore.</p>')
 }
 function bills(){
  const s=scenario(),id=child===family[0]?'ET1':child===family[1]?'ET2':'AR1';
- const make=(i,title,due,amount,type,sent='')=>({id:id+'0'+i,title,due,amount,type,sent,failed:['Failed','Retry sent','Transfer pending'].includes(type),pay:type==='Failed'&&amount>0});
+ const make=(i,title,due,amount,type,sent='',charged=amount)=>({id:id+'0'+i,title,due,amount,type,sent,charged,tried:'22 Dec',failed:['Failed','Retry sent','Transfer pending'].includes(type),pay:type==='Failed'&&amount>0});
  if(!sg())return [make(1,'Tuition','27 Dec',500,'Due soon')];
- const a=make(1,'Tuition','21 Dec',s==='Paid'?0:640,s==='Multiple failures'?'Failed':s==='No collection'?'Paid':s,s==='Retry sent'?'24 Dec':'');
+ const a=make(1,'Tuition','21 Dec',s==='Paid'?0:s==='Part paid'?440:640,['Multiple failures','Part paid','No bank reason'].includes(s)?'Failed':s,s==='Retry sent'?'24 Dec':'',640);
  if(s==='No collection')return [];
  if(s==='Due soon')a.due='25 Dec';
  return [a,make(2,'Enrichment','27 Dec',80,s==='Multiple failures'?'Failed':'In progress',s==='Multiple failures'?'':'27 Dec'),make(3,'Materials','27 Dec',35,'In progress','27 Dec')]
@@ -117,7 +124,7 @@ function giro(){
  const rows=bills(),i=rows.find(x=>x.id===invoice),day=rows.map(i=>i.sent).filter(Boolean).sort()[0],next=rows.filter(i=>i.sent&&i.sent===day);
  if(sg()&&scenario()==='Load error')return box('<p>Could not load GIRO information.</p>'+hot('Retry','retry'));
  if(screen==='pay'&&i?.pay)return box('<h3>PayNow</h3><div class="big7">'+money(i.amount)+'</div>'+small(i.id+' · '+i.title)+line('Preview only. No payment will be made.')+hot('Back to invoice','bill',i.id));
- if(screen==='bill'&&i)return box('<h3>'+i.title+'</h3>'+small(i.id+' · Due '+i.due)+'<div class="big7">'+money(i.amount)+'</div>'+badge(i.sent?'Being collected by GIRO':i.type)+(i.failed?line('<b>GIRO deduction failed</b>'+small('Bank reason · Insufficient funds')+(i.sent?'Retry on '+i.sent:'No retry scheduled.')):i.sent?line('Deduction · '+i.sent):'')+(i.type==='Transfer pending'?small('Transfer is awaiting verification.'):'')+(i.pay?hot('Pay now','pay',i.id):''));
+ if(screen==='bill'&&i)return box('<h3>'+i.title+'</h3>'+small(i.id+' · Due '+i.due)+'<div class="big7">'+money(i.amount)+'</div>'+badge(i.sent?'Being collected by GIRO':i.type)+(i.failed?line('<b>GIRO deduction failed</b>'+small('Deduction · '+i.tried+' · '+money(i.charged))+small(scenario()==='No bank reason'?'The bank did not give a reason.':'Bank reason · Insufficient funds')+(i.amount<i.charged?small('Paid · '+money(i.charged-i.amount)+' · Outstanding '+money(i.amount)):'')+(i.sent?'Retry on '+i.sent:'No retry scheduled.')):i.sent?line('Deduction · '+i.sent):'')+(i.type==='Transfer pending'?small('Transfer is awaiting verification.'):'')+(i.pay?hot('Pay now','pay',i.id):''));
  if(screen==='home')return '<h3>Welcome back</h3>'+reminder(rows)+box(row('<b>Fees</b>',b('View fees','fees')));
  return reminder(rows)+(sg()?mandates()+box('<h3>Next deduction</h3>'+(day?row('<b>'+day+' 2026</b>','<strong>'+money(next.reduce((a,i)=>a+i.amount,0))+'</strong>')+next.map(billLine).join(''):small('No deductions scheduled.'))):'')+box('<h3>Invoices</h3>'+(rows.map(billLine).join('')||small('No outstanding invoices.')))
 }
