@@ -29,15 +29,15 @@ test('Centre overrides Country for parent post actions',()=>{
   // Neither record remains, so the centre falls back to the not-allowed system default.
   assert.equal(policy.canUse(db,name,'download',day,country),false);
 });
-test('Changing inherited expiry only affects new links',()=>{
+test('Changing inherited duration only affects new posts',()=>{
   const db={countryCommunication:{Singapore:{expiry:{value:3,unit:'hours'}}}};
   const share=()=>policy.share(db,name,'Post','HQ','Parent','2026-12-22T01:00:00Z',country);
   const first=share();
   db.communication={[name]:{expiry:{value:2,unit:'days'}}};
-  assert.equal(share().expires,'2026-12-24T01:00:00.000Z');
+  assert.equal(share().downloadUntil,'2026-12-24T01:00:00.000Z');
   delete db.countryCommunication.Singapore.expiry;
-  assert.equal(share().expires,'2026-12-24T01:00:00.000Z');
-  assert.equal(first.expires,'2026-12-22T04:00:00.000Z');
+  assert.equal(share().downloadUntil,'2026-12-24T01:00:00.000Z');
+  assert.equal(first.downloadUntil,'2026-12-22T04:00:00.000Z');
 });
 test('Standalone mobile prototype matches the deployed entry',()=>{
   assert.ok(html===fs.readFileSync(require.resolve('../BBA_Mobile_148_151_Prototype.html'),'utf8'));
@@ -78,4 +78,18 @@ test('Parents follow All, centre fallback and country reapplication',()=>{
   assert.equal(download(),false);
   policy.change(db,[sg],'download',true,null,null,'HQ',at);
   assert.equal(download(),true);
+});
+
+test('Parent email comes from the Contact and quiet hours stay within one day',()=>{
+  const stored={app:true,email:true,emailAddress:'old@example.com',quiet:true,ranges:[{from:'09:00',to:'10:00'}]};
+  const context={AP_PARENT:'Rachel Tan',localStorage:{getItem:()=>JSON.stringify(stored)}};
+  const methods=vm.runInNewContext(html.slice(end,html.indexOf('function logPreference(',end))+'\n({deliveries,rangeError})',context);
+  assert.equal(methods.deliveries('09:00').email,'held');
+  assert.equal(methods.deliveries('10:00').address,'rachel.tan@example.com');
+  context.AP_PARENT='Joanne Lim';
+  assert.equal(methods.deliveries('10:00').email,'missing');
+  assert.equal(methods.deliveries('10:00').app,'sent');
+  assert.ok(methods.rangeError([{from:'22:00',to:'07:00'}]));
+  assert.ok(methods.rangeError([...stored.ranges,{from:'09:30',to:'12:00'}]));
+  assert.equal(methods.rangeError([...stored.ranges,{from:'10:00',to:'11:00'}]),'');
 });
