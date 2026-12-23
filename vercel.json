@@ -15,6 +15,14 @@
     {
       "source": "/mobile-feedback",
       "destination": "/api/feedback"
+    },
+    {
+      "source": "/s7-web/:path*",
+      "destination": "https://prototypeweb-six.vercel.app/sprint7/:path*"
+    },
+    {
+      "source": "/s7-app/:path*",
+      "destination": "/sprint7/:path*"
     }
   ]
 }

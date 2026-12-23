@@ -1,7 +1,7 @@
 const { randomUUID } = require('node:crypto');
 
 const storeUrl = 'https://api.github.com/repos/lethanhdat2002296-cpu/Prototype_Mobi/contents/review-feedback.json';
-const modules = new Set(['145', '146', '148', '149', '150', '151', '169', '180', '181', '182'].map(id => 'mobi-' + id));
+const modules = new Set(['233','235','145', '146', '148', '149', '150', '151', '169', '180', '181', '182'].map(id => 'mobi-' + id));
 
 function configuredToken() {
   return (process.env.MOBILE_GITHUB_TOKEN ?? '').trim().replace(/^(['"])(.*)\1$/, '$2').replace(/^Bearer\s+/i, '').trim();
@@ -52,7 +52,7 @@ async function commit(change, message) {
 const DOC_PANES = {
   'mobi-145': ['children'], 'mobi-146': ['daily'], 'mobi-148': ['routines'],
   'mobi-149': ['checkin'], 'mobi-150': ['checkout'], 'mobi-151': ['temperature'],
-  'mobi-pickup': ['pickup', 'profile'], 'mobi-180': ['settings', 'messages']
+  'mobi-pickup': ['pickup', 'profile'], 'mobi-180': ['settings', 'messages'], 'mobi-235':['updates'], 'mobi-233':['fees']
 };
 const REVIEW_OPERATIONS = ['docStatus', 'prototype', 'pinAdd', 'pinReply', 'pinEdit', 'pinStatus'];
 const clean = (value, max) => {
@@ -157,7 +157,7 @@ module.exports = async (req, res) => {
 
     if (REVIEW_OPERATIONS.includes(input?.operation)) return await reviewDocument(input, res);
     const { module: moduleName, story, anchor, operation } = input || {};
-    const overview = (moduleName === 'mobi-180' && ['related','roles','terms','types'].includes(story)) ||
+    const overview = (['mobi-235','mobi-233'].includes(moduleName)&&['roles','related','terms','open'].includes(story)) || (moduleName === 'mobi-180' && ['related','roles','terms','types'].includes(story)) ||
       story === 'purpose' || story === 'scope' ||
       (['mobi-181','mobi-182','mobi-169'].includes(moduleName) && ['related','roles','terms','notices','states'].includes(story));
     const storyCode = typeof story === 'string' && story.match(/^\d+\.\d+ BBA-(\d{3}): (US-\d{3})\b/);
