@@ -1534,7 +1534,9 @@ function apValidate(d,kid){
 const Communication = (()=>{
   const key='s6-comms-settings-v1';
   const day=at=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Singapore'}).format(new Date(at));
-  const defaults=(k,db)=>db?.communicationDefaults?.[k]??{value:k==='expiry'?7:k!=='watermark',unit:k==='expiry'?'days':null,enabledOn:null,by:'System',at:'',scope:'Default'};
+  // A legacy text-only setting stays in its scope and history until replaced.
+  const activeRecord=(k,r)=>k==='watermark'&&r?.value&&!isLogo(r.image)?{...r,value:false}:r;
+  const defaults=(k,db)=>activeRecord(k,db?.communicationDefaults?.[k])??{value:k==='expiry'?7:k!=='watermark',unit:k==='expiry'?'days':null,enabledOn:null,by:'System',at:'',scope:'Default'};
   // A country record (no centre chosen) is stored once and covers every centre of that country.
   const ALL='All Centres';
   const countryId=country=>'country:'+country;
@@ -1542,23 +1544,18 @@ const Communication = (()=>{
   const countryOf=id=>id.slice(8);
   const own=(db,t,k)=>t.level==='country'?db?.countryCommunication?.[t.country]?.[k]:db?.communication?.[t.name]?.[k];
   function record(db,centre,k,country){
-    return (country&&db?.countryCommunication?.[country]?.[k])||db?.communication?.[centre]?.[k]||defaults(k,db);
+    return activeRecord(k,(country&&db?.countryCommunication?.[country]?.[k])||db?.communication?.[centre]?.[k])||defaults(k,db);
   }
   const titles={watermark:'Watermark on downloaded photos',download:'Parents can download photos',reactions:'Parents can like posts',expiry:'Link expiry'};
-  const label=(k,r)=>k==='expiry'?r.value+' '+r.unit:r.value?(k==='watermark'?(r.image?'On · PNG · '+r.image.name:'On · '+r.text):'On'):'Off';
+  const label=(k,r)=>k==='expiry'?r.value+' '+r.unit:r.value?(k==='watermark'?'On · PNG · '+r.image.name:'On'):'Off';
   const isLogo=image=>typeof image?.name==='string'&&/\.png$/i.test(image.name)&&
     typeof image.src==='string'&&/^data:image\/png;base64,iVBORw0KGgo[A-Za-z0-9+/]*={0,2}$/.test(image.src);
-  function watermarkFields(k,value,mark){
-    if(k!=='watermark')return {};
-    if(value===true&&mark&&typeof mark==='object'){
-      if(!isLogo(mark))throw Error('Invalid PNG watermark');
-      return {image:{name:mark.name,src:mark.src}};
-    }
-    const text=value&&typeof mark==='string'?mark.trim():'';
-    if(typeof value!=='boolean'||(value&&!text))throw Error('Watermark text is required');
-    return {text};
+  function watermarkFields(k,value,image){
+    if(k!=='watermark'||value===false)return {};
+    if(value!==true||!isLogo(image))throw Error('Invalid PNG watermark');
+    return {image:{name:image.name,src:image.src}};
   }
-  const sameMark=(a,b)=>(a.text||'')===(b.text||'')&&a.image?.name===b.image?.name&&a.image?.src===b.image?.src;
+  const sameMark=(a,b)=>a.image?.name===b.image?.name&&a.image?.src===b.image?.src;
   function setDefault(db,k,value,unit,by,at,centres,mark){
     if(!Object.hasOwn(titles,k)||(k==='expiry'?!expiry({value,unit},at):typeof value!=='boolean'))throw Error('Invalid default');
     const before=defaults(k,db);
@@ -1617,7 +1614,7 @@ const Communication = (()=>{
     if(!remove&&conflict(db,targets,k))throw Error('Overlapping communication settings');
     db.communication??={};
     db.countryCommunication??={};
-    const effective=t=>t.level==='country'?own(db,t,k)||defaults(k,db):record(db,t.name,k,t.country);
+    const effective=t=>record(db,t.name,k,t.country);
     for(const t of targets){
       const country=t.level==='country',store=country?db.countryCommunication:db.communication,id=country?t.country:t.name;
       const existing=own(db,t,k),before=effective(t);
@@ -1650,21 +1647,16 @@ const Communication = (()=>{
   const expired=(link,at=Date.now())=>!(+new Date(at)<+new Date(link.expires));
   function downloadArtwork(db,centre,country){
     const mark=record(db,centre,'watermark',country);
-    return artwork(mark.value?(mark.image||mark.text):'');
+    return artwork(mark.value?mark.image:null);
   }
-  function artwork(content=''){
-    const text=typeof content==='string'?content:'';
+  function artwork(content){
     // Fit the logo into 15% of the photo width with a 24px bottom/right inset.
     const logo=isLogo(content)?'<image x="528.5" y="24" width="97.5" height="312" preserveAspectRatio="xMaxYMax meet" opacity="0.3" href="'+content.src+'"/>':'';
-    const mark=text.trim().replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-    const fit=Array.from(text).length>30?' textLength="590" lengthAdjust="spacingAndGlyphs"':'';
-    const stamp=mark?'<text x="626" y="332" text-anchor="end" font-family="Arial, sans-serif" font-size="26" font-weight="600" fill="white" stroke="#18342b" stroke-width="3" paint-order="stroke" opacity=".82"'+fit+'>'+mark+'</text>':'';
-
     const flowers=[86,214,337,451,568].map((x,i)=>{
       const y=[183,126,199,114,170][i];
       return '<path d="M'+x+' '+y+'v206" stroke="#428463" stroke-width="9"/><g transform="translate('+x+' '+y+')">'+Array.from({length:10},(_,j)=>'<ellipse rx="16" ry="31" cy="-41" fill="'+(i%2?'#ffbb32':'#ffe058')+'" transform="rotate('+j*36+')"/>').join('')+'<circle r="28" fill="#844626"/></g>';
     }).join('');
-    return 'data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 650 360" width="650" height="360"><rect width="650" height="360" fill="#d9f2f7"/><path d="M0 260Q180 183 365 266T650 212V360H0Z" fill="#afd39c"/>'+flowers+'<path d="M0 304Q120 282 310 315T650 273V360H0Z" fill="#5fa87a"/>'+(logo||stamp)+'</svg>');
+    return 'data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 650 360" width="650" height="360"><rect width="650" height="360" fill="#d9f2f7"/><path d="M0 260Q180 183 365 266T650 212V360H0Z" fill="#afd39c"/>'+flowers+'<path d="M0 304Q120 282 310 315T650 273V360H0Z" fill="#5fa87a"/>'+logo+'</svg>');
   }
   return {key,conflict,archiveCovered,ALL,countryId,isCountry,countryOf,day,defaults,setDefault,record,canUse,change,expiry,share,expired,artwork,downloadArtwork,isLogo,sameMark};
 })();

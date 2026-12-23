@@ -40,12 +40,12 @@ test('Changing inherited expiry only affects new links',()=>{
 test('Standalone mobile prototype matches the deployed entry',()=>{
   assert.ok(html===fs.readFileSync(require.resolve('../BBA_Mobile_148_151_Prototype.html'),'utf8'));
 });
-test('Watermarks on downloads follow the configured scope without altering the post',()=>{
+test('Old text settings do not add text to parent downloads',()=>{
   const db={communicationDefaults:{watermark:{value:true,text:'Default stamp'}}};
   const photo=()=>decodeURIComponent(policy.downloadArtwork(db,name,country));
-  assert.match(photo(),/Default stamp/);
+  assert.equal(photo(),decodeURIComponent(policy.artwork()));
   db.countryCommunication={[country]:{watermark:{value:true,text:'Singapore stamp'}}};
-  assert.match(photo(),/Singapore stamp/);
+  assert.equal(photo(),decodeURIComponent(policy.artwork()));
   delete db.countryCommunication[country];
   db.communication={[name]:{watermark:{value:false}}};
   assert.equal(photo(),decodeURIComponent(policy.artwork()));
