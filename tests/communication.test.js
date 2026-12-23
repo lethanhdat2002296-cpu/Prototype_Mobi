@@ -50,3 +50,15 @@ test('Watermarks on downloads follow the configured scope without altering the p
   db.communication={[name]:{watermark:{value:false}}};
   assert.equal(photo(),decodeURIComponent(policy.artwork()));
 });
+test('Parent downloads render inherited PNGs and respect centre-specific images and disabled settings',()=>{
+  const image={name:'school.png',src:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII='};
+  const db={communicationDefaults:{watermark:{value:true,image}}};
+  const photo=()=>policy.downloadArtwork(db,name,country);
+  assert.ok(decodeURIComponent(photo()).includes(image.src));
+  db.communication={[name]:{watermark:{value:false}}};
+  assert.equal(photo(),policy.artwork());
+  db.communication[name].watermark={value:true,image};
+  db.communicationDefaults.watermark={value:true,text:'Other schools'};
+  assert.equal(photo(),policy.artwork(image));
+  assert.doesNotMatch(decodeURIComponent(photo()),/Other schools/);
+});
