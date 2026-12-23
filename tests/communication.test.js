@@ -23,9 +23,11 @@ test('All Centres wins over a legacy overlap for the same setting and country',(
   assert.equal(policy.canUse(db,name,'reactions','2026-12-21',country),false);
   delete db.communication[name].download;
   assert.equal(policy.canUse(db,name,'download',day,country),false);
-  assert.equal(policy.canUse(db,'Small Wonder Kuala Lumpur','download',day,'Malaysia'),true);
+  // FRS-S6-08 §8.1: with no country, centre or Web default record, downloads are not allowed.
+  assert.equal(policy.canUse(db,'Small Wonder Kuala Lumpur','download',day,'Malaysia'),false);
   delete db.countryCommunication.Singapore;
-  assert.equal(policy.canUse(db,name,'download',day,country),true);
+  // Neither record remains, so the centre falls back to the not-allowed system default.
+  assert.equal(policy.canUse(db,name,'download',day,country),false);
 });
 test('Changing inherited expiry only affects new links',()=>{
   const db={countryCommunication:{Singapore:{expiry:{value:3,unit:'hours'}}}};
