@@ -59,5 +59,30 @@
     }
   ],
   "overrides": {},
-  "order": {}
+  "order": {},
+  "pins": [
+    {
+      "id": "408a9bc1-0aff-47d1-ae61-a4b1d743389e",
+      "module": "mobi-180",
+      "pane": "settings",
+      "number": 1,
+      "anchor": {
+        "path": "#app > div:nth-of-type(1) > main:nth-of-type(1) > div:nth-of-type(1) > section:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > input[data-pref=\"emailAddress\"]",
+        "x": 0.6860605241199356,
+        "y": 0.25060365045300526,
+        "state": {
+          "parent": "Rachel Tan",
+          "view": "settings",
+          "child": "mia"
+        },
+        "label": ""
+      },
+      "author": "a",
+      "text": "Không chi chỉnh sửa",
+      "at": "2026-12-23T05:16:05.996Z",
+      "status": "open",
+      "version": 0,
+      "replies": []
+    }
+  ]
 }
