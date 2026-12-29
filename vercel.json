@@ -24,5 +24,6 @@
       "source": "/s7-app/:path*",
       "destination": "/sprint7/:path*"
     }
-  ]
+  ],
+  "ignoreCommand": "git log -1 --format=%s | grep -q '^\\[docs only\\] ' && (git diff --quiet HEAD^ HEAD -- . ':(exclude)*.md' || (test $(git rev-parse HEAD^) = 8d429f2633b56e82d45cc39427c0ec1802741e91 && git diff --quiet HEAD^ HEAD -- . ':(exclude)*.md' ':(exclude)vercel.json'))"
 }
