@@ -324,11 +324,20 @@
         "label": "Activity"
       },
       "author": "Đạt",
-      "text": "Chỗ này cho phép giáo viên linh hoạt tự thêm hoạt động cho lớp đó",
+      "text": "Chỗ này cho phép giáo viên linh hoạt tự thêm hoạt động cho lớp đó. Và các Activity này chỉ hiển thị ở lớp đó",
       "at": "2026-12-30T02:56:28.375Z",
       "status": "open",
-      "version": 0,
-      "replies": []
+      "version": 1,
+      "replies": [],
+      "history": [
+        {
+          "text": "Chỗ này cho phép giáo viên linh hoạt tự thêm hoạt động cho lớp đó",
+          "by": "Đạt",
+          "at": "2026-12-30T02:56:28.375Z"
+        }
+      ],
+      "editedBy": "Đạt",
+      "editedAt": "2026-12-30T02:56:55.204Z"
     }
   ]
 }
