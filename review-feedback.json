@@ -132,7 +132,14 @@
       "at": "2026-12-30T02:13:20.712Z",
       "status": "open",
       "version": 0,
-      "replies": []
+      "replies": [
+        {
+          "id": "7a2be106-0044-4ac1-9ca0-d4cabfa9a731",
+          "author": "Đạt",
+          "text": "Chỗ này tao mô tả tại:\nĐối với Type là Class -> Chọn được 1 lớp  mà giáo viên đó phụ trách\nĐối với Type là Event -> Chọn được nhiều lớp mà giáo viên đó phụ trách",
+          "at": "2026-12-30T02:40:27.250Z"
+        }
+      ]
     },
     {
       "id": "5127f01b-2cba-4ca4-aaff-9705ddc8b187",
