@@ -265,9 +265,11 @@
       "author": "Đạt",
       "text": "Bỏ cái anỳ đi",
       "at": "2026-12-30T02:22:36.759Z",
-      "status": "open",
-      "version": 0,
-      "replies": []
+      "status": "resolved",
+      "version": 1,
+      "replies": [],
+      "statusBy": "Claude",
+      "statusAt": "2026-12-30T06:45:35.354Z"
     },
     {
       "id": "0b304c48-c4cf-4b65-8d27-d1fd05663658",
