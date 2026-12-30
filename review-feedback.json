@@ -172,11 +172,20 @@
         "label": "Take photo"
       },
       "author": "Đạt",
-      "text": "Take Photo là lấy từ điện thoại cá nhân",
+      "text": "Take Photo \nmở camera điện thoại lên và chụp lại",
       "at": "2026-12-30T02:15:00.276Z",
       "status": "open",
-      "version": 0,
-      "replies": []
+      "version": 1,
+      "replies": [],
+      "history": [
+        {
+          "text": "Take Photo là lấy từ điện thoại cá nhân",
+          "by": "Đạt",
+          "at": "2026-12-30T02:15:00.276Z"
+        }
+      ],
+      "editedBy": "Đạt",
+      "editedAt": "2026-12-30T02:19:00.207Z"
     }
   ]
 }
