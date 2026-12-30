@@ -162,9 +162,11 @@
       "author": "Đạt",
       "text": "Bổ sung thêm loại Type: Class hay là Event",
       "at": "2026-12-30T02:14:15.362Z",
-      "status": "open",
-      "version": 0,
-      "replies": []
+      "status": "resolved",
+      "version": 1,
+      "replies": [],
+      "statusBy": "Claude",
+      "statusAt": "2026-12-30T06:45:31.404Z"
     },
     {
       "id": "34aebaf7-f3c6-4aa1-becf-d63cc02e66e8",
