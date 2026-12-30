@@ -338,6 +338,29 @@
       ],
       "editedBy": "Đạt",
       "editedAt": "2026-12-30T02:56:55.204Z"
+    },
+    {
+      "id": "14808980-160e-4071-9665-2da849dfcd8f",
+      "module": "mobi-235",
+      "pane": "updates",
+      "number": 10,
+      "anchor": {
+        "path": "#app > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(4) > label:nth-of-type(2)",
+        "x": 0.10987261146496816,
+        "y": 0.17044284243048405,
+        "state": {
+          "parent": "Rachel Tan",
+          "view": "updates",
+          "child": "emma"
+        },
+        "label": "Class album"
+      },
+      "author": "Đạt",
+      "text": "Có thể cho thêm mới album của lớp",
+      "at": "2026-12-30T02:57:33.332Z",
+      "status": "open",
+      "version": 0,
+      "replies": []
     }
   ]
 }
