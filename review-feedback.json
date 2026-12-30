@@ -131,6 +131,29 @@
       "status": "open",
       "version": 0,
       "replies": []
+    },
+    {
+      "id": "5127f01b-2cba-4ca4-aaff-9705ddc8b187",
+      "module": "mobi-235",
+      "pane": "updates",
+      "number": 3,
+      "anchor": {
+        "path": "#app > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1)",
+        "x": 0.5765895953757225,
+        "y": 0.24571999652385504,
+        "state": {
+          "parent": "Rachel Tan",
+          "view": "updates",
+          "child": "emma"
+        },
+        "label": "Class * Choose class K1 · Sunflowers K2 · Daisies Photos and videos * Video up t"
+      },
+      "author": "Đạt",
+      "text": "Bổ sung thêm loại Type: Class hay là Event",
+      "at": "2026-12-30T02:14:15.362Z",
+      "status": "open",
+      "version": 0,
+      "replies": []
     }
   ]
 }
