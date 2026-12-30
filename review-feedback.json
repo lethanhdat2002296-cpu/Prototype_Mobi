@@ -172,20 +172,25 @@
         "label": "Take photo"
       },
       "author": "Đạt",
-      "text": "Take Photo \nmở camera điện thoại lên và chụp lại",
+      "text": "Take Photo \nmở camera điện thoại lên và chụp lại. Và có thể quay được luôn nhé",
       "at": "2026-12-30T02:15:00.276Z",
       "status": "open",
-      "version": 1,
+      "version": 2,
       "replies": [],
       "history": [
         {
           "text": "Take Photo là lấy từ điện thoại cá nhân",
           "by": "Đạt",
           "at": "2026-12-30T02:15:00.276Z"
+        },
+        {
+          "text": "Take Photo \nmở camera điện thoại lên và chụp lại",
+          "by": "Đạt",
+          "at": "2026-12-30T02:19:00.207Z"
         }
       ],
       "editedBy": "Đạt",
-      "editedAt": "2026-12-30T02:19:00.207Z"
+      "editedAt": "2026-12-30T02:22:29.670Z"
     },
     {
       "id": "41bc8bfc-2a89-4fcf-b5a7-729af268222f",
