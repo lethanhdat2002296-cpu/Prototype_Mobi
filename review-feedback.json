@@ -384,6 +384,29 @@
       "status": "open",
       "version": 0,
       "replies": []
+    },
+    {
+      "id": "e85f33ea-2eb5-4d43-8048-94bde67adcb5",
+      "module": "mobi-235",
+      "pane": "updates",
+      "number": 12,
+      "anchor": {
+        "path": "#app > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(4)",
+        "x": 0.5794797687861272,
+        "y": 0.057384263333920084,
+        "state": {
+          "parent": "Rachel Tan",
+          "view": "updates",
+          "child": "emma"
+        },
+        "label": "Audience Whole class Tagged children only Class album"
+      },
+      "author": "Đạt",
+      "text": "Thiếu 1 cái đó là mỗi trẻ được tag đều phải https://bba-teacher.lovable.app/updates/new điền note hoặc gì đó mô tả của trẻ để phụ huynh xem",
+      "at": "2026-12-30T02:59:58.955Z",
+      "status": "open",
+      "version": 0,
+      "replies": []
     }
   ]
 }
