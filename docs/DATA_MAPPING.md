@@ -6,6 +6,8 @@
 | Người đưa đón | s6-pickup-v1 |
 | Cài đặt liên lạc | s6-comms-settings-v1 |
 | Bản tin | bba-s7-posts-v1 |
+| Activity và album theo lớp của app | bba-s7-app-class-v1 |
+| Checklist Template của Web (chỉ đọc) | bba114-checklists-v03-demo |
 | Tệp ảnh và video | IndexedDB bba-s7-media |
 | Thông báo gửi trả | bba-s7-notices-v1 |
 | Tên người review | bba-review-name |
@@ -20,5 +22,5 @@ Mở trực tiếp tại [Mobi](https://prototypemobi.vercel.app/) hoặc mở [
 ## Dấu hiệu cần kiểm tra
 
 - Thiếu ảnh dù còn bài đăng có thể do thiếu tệp trong IndexedDB. Kiểm tra đúng origin trước.
-- Bản mẫu giữa hai repo có thể khác. Ví dụ tại mốc 8d429f2, Mobi có K2 · Daisies, trong khi Web d16bcc8 dùng K2 · Blossoms trong bản tin. Soát danh sách lớp và trẻ của cả hai trước khi kết luận lỗi quyền.
+- Bản mẫu giữa hai repo có thể khác. Từ 30/12/2026, [media.js](../sprint7/media.js) giống bản Web (K1 · Sunflowers, K2 · Blossoms, N2 · Sunbeams). Bài đã lưu với tên K2 · Daisies được đọc thành K2 · Blossoms. Soát danh sách lớp và trẻ của cả hai trước khi kết luận lỗi quyền.
 - Khi sửa dữ liệu mẫu, giữ khóa và bản ghi người dùng đã tạo. Thử cả dữ liệu ban đầu và dữ liệu lưu từ bản trước.

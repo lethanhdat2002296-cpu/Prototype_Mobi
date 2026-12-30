@@ -1,7 +1,7 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const read=f=>fs.readFileSync(__dirname+'/../sprint7/'+f+'.js','utf8');
 function run(code){
- const ctx={window:{},document:{addEventListener(){}},addEventListener(){},assert,crypto,structuredClone,navigator:{onLine:true},localStorage:{setItem:(k,v)=>ctx.saved=v,getItem:()=>ctx.saved}};ctx.window=ctx;
+ const ctx={window:{},document:{addEventListener(){}},addEventListener(){},assert,crypto,structuredClone,navigator:{onLine:true},store:{},confirm:()=>true,localStorage:{setItem:(k,v)=>ctx.store[k]=v,getItem:k=>ctx.store[k]??null}};ctx.window=ctx;
  vm.runInNewContext(read('media')+'\n'+read('mobile').replace('return {mount(id)',()=>code+'\nreturn {mount(id)'),ctx)
 }
 // GIRO cases follow the AC numbers of FRS BBA-233. go(ac) picks the scenario whose label starts with that AC.
@@ -41,13 +41,50 @@ test('PayNow uses the outstanding balance and is refused after any change (AC-02
  for(const k of Object.keys(race7)){go('AC-010');simulate=k;page();feeAction('pay','PAY-1');assert.equal(screen,'bill',k);yes(err,/payment has just been updated/);no(giro(),/Pay now/)}
 }));
 test('Teacher validation, global tags, send-time consent and review setting',()=>run(
-"const d=P.seed();draft=fresh();draft.cls=P.fans[0];assert.ok(validate(d));draft.assets.push(P.sample());draft.audience='Tagged children only';assert.ok(validate(d));draft.children=['Emma Tan'];assert.equal(validate(d),undefined);d.denied.push('Emma Tan');teacherAction('send','',d);assert.match(err,/consent/);assert.equal(d.posts.length,5);d.denied=[];teacherAction('send','',d);assert.equal(d.posts[0].status,'Waiting for review');d.review=false;teacherAction('send','',d);assert.equal(d.posts[0].status,'Posted')"));
+"const d=P.seed();draft=fresh();draft.cls=P.fans[0];assert.ok(validate(d));draft.assets.push(P.sample());draft.audience='Tagged children only';assert.ok(validate(d));draft.children=['Emma Tan'];assert.match(validate(d),/Write a note for Emma Tan/);draft.notes['Emma Tan']='She mixed blue and yellow.';assert.equal(validate(d),undefined);d.denied.push('Emma Tan');teacherAction('send','',d);assert.match(err,/consent/);assert.equal(d.posts.length,5);d.denied=[];teacherAction('send','',d);assert.equal(d.posts[0].status,'Waiting for review');d.review=false;teacherAction('send','',d);assert.equal(d.posts[0].status,'Posted')"));
 test('Post history keeps creation and the content before and after a resubmission',()=>run(
-"const d=P.seed();d.review=false;draft=fresh();draft.cls=P.fans[0];draft.assets.push(P.sample());teacherAction('send','',d);assert.equal(d.posts[0].log.map(l=>l.action).join(),'Posted,Created');d.review=true;selected='s2';teacherAction('edit','',d);draft.caption='New caption';teacherAction('send','',d);const p=d.posts.find(p=>p.id==='s2');assert.equal(p.log[0].action,'Resubmitted');assert.equal(p.log[0].info,'Caption · Growing our first flowers → New caption');assert.equal(p.log[1].action,'Sent back')"));
+"const d=P.seed();d.review=false;draft=fresh();draft.cls=P.fans[0];draft.assets.push(P.sample());teacherAction('send','',d);assert.equal(d.posts[0].log.map(l=>l.action).join(),'Posted,Created');d.review=true;selected='s2';teacherAction('edit','',d);draft.caption='New caption';for(const n of P.all(draft))draft.notes[n]='Note';teacherAction('send','',d);const p=d.posts.find(p=>p.id==='s2');assert.equal(p.log[0].action,'Resubmitted');assert.match(p.log[0].info,/^Caption · Growing our first flowers → New caption \\/ Private line · Emma Tan · — → Note/);assert.equal(p.log[1].action,'Sent back')"));
 test('Updates are listed newest first by time, not by saved order',()=>run(
-"assert.deepEqual([{at:'12/06/2026, 11:01:00'},{at:'22/12/2026, 11:02'},{at:'22/12/2026, 11:02:30'},{at:'03/01/2027, 08:00'}].sort(newest).map(x=>x.at).join('|'),'03/01/2027, 08:00|22/12/2026, 11:02:30|22/12/2026, 11:02|12/06/2026, 11:01:00');const h=teacherList(P.seed());const at=['s3','s2','s4','s5','s1'].map(id=>h.indexOf('data-val=\\\"'+id+'\\\"'));assert.ok(at.every((x,i)=>x>0&&(!i||x>at[i-1])),at.join())"));
+"assert.deepEqual([{at:'12/06/2026, 11:01:00'},{at:'22/12/2026, 11:02'},{at:'22/12/2026, 11:02:30'},{at:'03/01/2027, 08:00'}].sort(newest).map(x=>x.at).join('|'),'03/01/2027, 08:00|22/12/2026, 11:02:30|22/12/2026, 11:02|12/06/2026, 11:01:00');const h=teacherList(P.seed());const at=['s3','s2','s4','s1'].map(id=>h.indexOf('data-val=\\\"'+id+'\\\"'));assert.ok(at.every((x,i)=>x>0&&(!i||x>at[i-1])),at.join())"));
 test('Sent-back notices from the Web reach only the teacher who posted, and stop after resubmission',()=>run(
 "const d=P.seed(),n=(id,page,to,target)=>({id,page,to,target,at:'23/12/2026, 10:00:00',title:'Update sent back',text:'t'});localStorage.getItem=()=>JSON.stringify([n('a','moderation',['priya'],'s2'),n('b','charges',['priya'],'s2'),n('c','moderation',['cd'],'s3')]);assert.equal(notices(d).map(x=>x.id).join(),'a');author=P.co;assert.equal(notices(d).length,0);author=P.teacher;d.posts.find(p=>p.id==='s2').status='Waiting for review';assert.equal(notices(d).length,0)"));
+// BBA-235: decisions pinned on the prototype on 30/12/2026.
+const teacherCase=body=>run("const d=P.seed(),kids=()=>(compose(d).match(/data-key=\"children\" value=\"[^\"]+/g)||[]).map(x=>x.split('\"')[3]),yes=(t,r)=>assert.match(t,r),no=(t,r)=>assert.doesNotMatch(t,r),start=(x=P.fans[0])=>{room=x;teacherAction('new','',d)};\n("+body+")()");
+test('An update starts in the class the teacher is in, and the list follows that class',()=>teacherCase(()=>{
+ start('K2 · Blossoms');assert.equal(draft.type,'Class');assert.equal(roomsOf(draft).join(),'K2 · Blossoms');assert.equal(kids().join(),'Ava Ong,Leo Lim');
+ room='K2 · Blossoms';yes(teacherList(d),/Our last week together/);no(teacherList(d),/A walk in the garden/);
+ author=P.co;assert.equal(assigned().join(),'K1 · Sunflowers');
+}));
+test('An event goes to several classes and each parent sees it through their own class',()=>teacherCase(()=>{
+ d.review=false;start();teacherAction('type','Event',d);draft.classes=['K1 · Sunflowers','N2 · Sunbeams'];assert.equal(kids().join(),'Emma Tan,Liam Ng,Mia Wong,Noah Lee,Ethan Tan,Ava Koh');
+ draft.assets.push(P.sample());draft.children=['Emma Tan','Ethan Tan'];draft.notes={'Emma Tan':'Ran fast','Ethan Tan':'Jumped far'};draft.caption='Sports day';teacherAction('send','',d);assert.ok(!err,err);
+ const p=d.posts[0];assert.equal(p.type,'Event');assert.equal(p.cls,'K1 · Sunflowers');assert.equal(p.classes.length,2);
+ assert.equal(seen(d,p,'Ava Koh').length,1);assert.equal(seen(d,p,'Ava Ong').length,0);
+ album='Feed';parent='Ethan Tan';yes(parents(d),/Sports day[\s\S]*Jumped far/);no(parents(d),/Ran fast|K1 · Sunflowers/);
+ room='N2 · Sunbeams';yes(teacherList(d),/Sports day/);
+}));
+test('Going back to one class drops children of the other classes',()=>teacherCase(()=>{
+ start();teacherAction('type','Event',d);draft.classes=P.fans.slice();draft.assets.push({...P.sample(),children:['Emma Tan','Ava Ong']});draft.children=['Ethan Tan'];draft.notes={'Ava Ong':'x','Emma Tan':'y'};
+ teacherAction('type','Class',d);assert.equal(roomsOf(draft).join(),'K1 · Sunflowers');assert.equal(P.all(draft).join(),'Emma Tan');assert.equal(Object.keys(draft.notes).join(),'Emma Tan');
+}));
+test('Learning domains follow the published Checklist Template of the class level',()=>teacherCase(()=>{
+ assert.ok(domainsOf(['K2 · Blossoms']).includes('Discovery of the World'));assert.ok(!domainsOf(['K1 · Sunflowers']).includes('Discovery of the World'));assert.ok(domainsOf(['N2 · Sunbeams']).includes('Chinese Language'));
+ const t=(version,status,effective,name,more={})=>({brand:'Small Wonder',level:'K1',language:'English',year:2026,version,status,publication:{effective},domains:[[name,[]]],...more});
+ localStorage.setItem('bba114-checklists-v03-demo',JSON.stringify({templates:[t(1,'Published','2026-01-06','Old'),t(2,'Published','2026-02-06','Science'),t(3,'Draft','2026-03-06','Draft'),t(4,'Published','2999-01-01','Future'),t(5,'Published','2026-04-06','Elsewhere',{centreScope:{all:false,selected:['Other']}})]}));
+ const x=domainsOf(['K1 · Sunflowers']);assert.ok(x.includes('Science'));for(const n of ['Old','Draft','Future','Elsewhere','Literacy'])assert.ok(!x.includes(n),n);
+}));
+test('Activities and albums added by a teacher stay with that class',()=>teacherCase(()=>{
+ addToBook(['K1 · Sunflowers'],'activities','Water play');addToBook(['K1 · Sunflowers'],'albums','Water week');
+ start();yes(compose(d),/Water play/);yes(compose(d),/Water week/);start('K2 · Blossoms');no(compose(d),/Water play|Water week/);
+ start();draft.tags=['Water play','Nature','Culture'];draft.cls='N2 · Sunbeams';keepKids();assert.equal(draft.tags.join(),'Nature');
+}));
+test('The form explains the audience, asks a note per tagged child and has no sample photo',()=>teacherCase(()=>{
+ start();no(compose(d),/Sample photo/);yes(compose(d),/Every parent of K1 · Sunflowers sees this update/);yes(compose(d),/Tag a child to write a note/);
+ draft.children=['Mia Wong'];draft.audience='Tagged children only';yes(compose(d),/note:Mia Wong/);yes(compose(d),/Only parents of the tagged children/);yes(compose(d),/2 minutes and 200 MB/);
+}));
+test('Updates saved with the earlier class name still open',()=>teacherCase(()=>{
+ d.posts[4].cls='K2 · Daisies';P.write(d);assert.equal(load().posts[4].cls,'K2 · Blossoms');
+}));
 test('Teacher and GIRO requirements have separate stories and source documents',()=>{
  const w={};for(const file of ['teacher7-frs','giro7-frs'])vm.runInNewContext(read(file),{window:w});
  const {teacher7,giro7}=w.sprint7Docs;assert.notEqual(teacher7.url,giro7.url);assert.equal(teacher7.stories.length,3);assert.equal(giro7.stories.length,2);assert.match(giro7.url,/1X1mQhJM6EJP7IXloOoHq3MzrRObGeK-u/);assert.equal(giro7.stories.flatMap(s=>s.AC.filter(x=>/^AC-/.test(x))).length,24)
