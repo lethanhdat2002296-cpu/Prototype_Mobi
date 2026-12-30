@@ -76,7 +76,7 @@ function compose(d){
  box('<h4>Photos and videos *</h4>'+small(limitText())+'<div class="strip7">'+draft.assets.map((x,i)=>'<div>'+P.media(x)+row(b('Edit','one',i),b('Remove','remove',i,'plain7'))+'</div>').join('')+'</div>'+
   (busy?small('Reading files…'):row(b('Take photo or video','camera'),'<label class="file7">Pick from library<input hidden multiple data-key="file" type="file" accept="image/*,video/*"></label>'))+
   '<label>Caption<input data-text="caption" value="'+esc(draft.caption)+'" placeholder="Give this update a title"></label><label>Post content<textarea data-text="content" placeholder="What happened today?">'+esc(draft.content)+'</textarea></label>')+tagBox+
- box('<h3>Note for each tagged child'+(tagged.length?' *':'')+'</h3>'+(tagged.length?small('Only the parents of that child read this note.')+tagged.map(n=>'<label>'+esc(n)+'<textarea data-text="note:'+esc(n)+'" placeholder="What did '+esc(n.split(' ')[0])+' do or learn?">'+esc(draft.notes[n]||'')+'</textarea></label>').join(''):small('Tag a child to write a note for their parents.')))+
+ box('<h3>Note for each tagged child (optional)</h3>'+(tagged.length?small('Only the parents of that child read this note.')+tagged.map(n=>'<label>'+esc(n)+'<textarea data-text="note:'+esc(n)+'" placeholder="What did '+esc(n.split(' ')[0])+' do or learn?">'+esc(draft.notes[n]||'')+'</textarea></label>').join(''):small('Tag a child to write a note for their parents.')))+
  box('<label>Audience<select data-key="audience" aria-label="Audience">'+['Whole class','Tagged children only'].map(x=>'<option value="'+x+'"'+(x===draft.audience?' selected':'')+'>'+audienceName({type:draft.type,audience:x})+'</option>').join('')+'</select></label>'+small(draft.audience==='Whole class'?'Every parent of '+(rooms.join(', ')||'the class')+' sees this update.':'Only parents of the tagged children see this update.')+
   '<label>Class album'+select('album',['No album',...albums],draft.album||'No album')+'</label>'+row('<input id="newAlbum" aria-label="New album" placeholder="New album">',b('Add','addAlbum'))+small('A new album belongs to '+(rooms.join(', ')||'the class')+'.'))+hot('Next','next')
 }
@@ -114,8 +114,6 @@ function validate(d){
  if(!kids.length&&draft.audience!=='Whole class')return 'Tag at least one child.';
  const bad=kids.find(n=>forbidden(d,n)||!roomKids(draft).includes(n));
  if(bad)return bad+' no longer has media consent. Remove this child to send.';
- const blank=kids.find(n=>!draft.notes[n]?.trim());
- if(blank)return 'Write a note for '+blank+'.'
 }
 const allDomains=()=>unique([...oldDomains,...domainsOf(P.fans)]);
 // Children, learning domains and activities of a class that is no longer chosen cannot stay on the update.
@@ -192,7 +190,7 @@ function teacherAction(k,v,d){
   if(offline||!navigator.onLine){err='Could not send. Please try again.';return}
   if(draft.id&&(!p||p.status!=='Sent back'||p.author!==author||p.at!==draft.at)){err='Already processed.';return}
   const status=d.review?'Waiting for review':'Posted',at=P.when(),id=draft.id||crypto.randomUUID();
-  const notes=Object.fromEntries(Object.entries(draft.notes).filter(([k,v])=>v&&P.all(draft).includes(k)));
+  const notes=Object.fromEntries(Object.entries(draft.notes).filter(([k,v])=>v?.trim()&&P.all(draft).includes(k)));
   const {classes:rooms,...rest}=draft,scope=draft.type==='Event'?{cls:rooms[0],classes:rooms}:{};
   d.posts=[{...rest,...scope,id,status,at,notes,log:[{action:draft.id&&d.review?'Resubmitted':status,by:author,at,info:draft.id?changes(p,{...draft,notes}):''},...(draft.id?draft.log:[{action:'Created',by:author,at,info:''}])]},...d.posts.filter(x=>x.id!==id)];P.write(d);screen='view';selected=id;filter='All statuses';if(!roomsOf(d.posts[0]).includes(room))room=roomsOf(d.posts[0])[0]
  }

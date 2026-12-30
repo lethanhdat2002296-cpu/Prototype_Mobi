@@ -41,7 +41,7 @@ test('PayNow uses the outstanding balance and is refused after any change (AC-02
  for(const k of Object.keys(race7)){go('AC-010');simulate=k;page();feeAction('pay','PAY-1');assert.equal(screen,'bill',k);yes(err,/payment has just been updated/);no(giro(),/Pay now/)}
 }));
 test('Teacher validation, global tags, send-time consent and review setting',()=>run(
-"const d=P.seed();draft=fresh();draft.cls=P.fans[0];assert.ok(validate(d));draft.assets.push(P.sample());draft.audience='Tagged children only';assert.ok(validate(d));draft.children=['Emma Tan'];assert.match(validate(d),/Write a note for Emma Tan/);draft.notes['Emma Tan']='She mixed blue and yellow.';assert.equal(validate(d),undefined);d.denied.push('Emma Tan');teacherAction('send','',d);assert.match(err,/consent/);assert.equal(d.posts.length,5);d.denied=[];teacherAction('send','',d);assert.equal(d.posts[0].status,'Waiting for review');d.review=false;teacherAction('send','',d);assert.equal(d.posts[0].status,'Posted')"));
+"const d=P.seed();draft=fresh();draft.cls=P.fans[0];assert.ok(validate(d));draft.assets.push(P.sample());draft.audience='Tagged children only';assert.ok(validate(d));draft.children=['Emma Tan'];assert.equal(validate(d),undefined);d.denied.push('Emma Tan');teacherAction('send','',d);assert.match(err,/consent/);assert.equal(d.posts.length,5);d.denied=[];teacherAction('send','',d);assert.equal(d.posts[0].status,'Waiting for review');d.review=false;teacherAction('send','',d);assert.equal(d.posts[0].status,'Posted')"));
 test('Post history keeps creation and the content before and after a resubmission',()=>run(
 "const d=P.seed();d.review=false;draft=fresh();draft.cls=P.fans[0];draft.assets.push(P.sample());teacherAction('send','',d);assert.equal(d.posts[0].log.map(l=>l.action).join(),'Posted,Created');d.review=true;selected='s2';teacherAction('edit','',d);draft.caption='New caption';for(const n of P.all(draft))draft.notes[n]='Note';teacherAction('send','',d);const p=d.posts.find(p=>p.id==='s2');assert.equal(p.log[0].action,'Resubmitted');assert.match(p.log[0].info,/^Caption · Growing our first flowers → New caption \\/ Private line · Emma Tan · — → Note/);assert.equal(p.log[1].action,'Sent back')"));
 test('Updates are listed newest first by time, not by saved order',()=>run(
@@ -78,9 +78,9 @@ test('Activities and albums added by a teacher stay with that class',()=>teacher
  start();yes(compose(d),/Water play/);yes(compose(d),/Water week/);start('K2 · Blossoms');no(compose(d),/Water play|Water week/);
  start();draft.tags=['Water play','Nature','Culture'];draft.cls='N2 · Sunbeams';keepKids();assert.equal(draft.tags.join(),'Nature');
 }));
-test('The form explains the audience, asks a note per tagged child and has no sample photo',()=>teacherCase(()=>{
+test('The form explains the audience, offers an optional note per tagged child and has no sample photo',()=>teacherCase(()=>{
  start();no(compose(d),/Sample photo/);yes(compose(d),/Every parent of K1 · Sunflowers sees this update/);yes(compose(d),/Tag a child to write a note/);
- draft.children=['Mia Wong'];draft.audience='Tagged children only';yes(compose(d),/note:Mia Wong/);yes(compose(d),/Only parents of the tagged children/);yes(compose(d),/2 minutes and 200 MB/);
+ draft.children=['Mia Wong'];draft.audience='Tagged children only';yes(compose(d),/note:Mia Wong/);yes(compose(d),/\(optional\)/);draft.assets.push(P.sample());assert.equal(validate(d),undefined);yes(compose(d),/Only parents of the tagged children/);yes(compose(d),/2 minutes and 200 MB/);
 }));
 test('Updates saved with the earlier class name still open',()=>teacherCase(()=>{
  d.posts[4].cls='K2 · Daisies';P.write(d);assert.equal(load().posts[4].cls,'K2 · Blossoms');
