@@ -424,9 +424,11 @@
       "author": "Đạt",
       "text": "Thiếu 1 cái đó là mỗi trẻ được tag đều phải https://bba-teacher.lovable.app/updates/new điền note hoặc gì đó mô tả của trẻ để phụ huynh xem",
       "at": "2026-12-30T02:59:58.955Z",
-      "status": "open",
-      "version": 0,
-      "replies": []
+      "status": "resolved",
+      "version": 1,
+      "replies": [],
+      "statusBy": "Claude",
+      "statusAt": "2026-12-30T06:45:43.515Z"
     }
   ]
 }
