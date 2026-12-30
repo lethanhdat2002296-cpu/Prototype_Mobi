@@ -340,8 +340,8 @@
       "author": "Đạt",
       "text": "Chỗ này cho phép giáo viên linh hoạt tự thêm hoạt động cho lớp đó. Và các Activity này chỉ hiển thị ở lớp đó",
       "at": "2026-12-30T02:56:28.375Z",
-      "status": "open",
-      "version": 1,
+      "status": "resolved",
+      "version": 2,
       "replies": [],
       "history": [
         {
@@ -351,7 +351,9 @@
         }
       ],
       "editedBy": "Đạt",
-      "editedAt": "2026-12-30T02:56:55.204Z"
+      "editedAt": "2026-12-30T02:56:55.204Z",
+      "statusBy": "Claude",
+      "statusAt": "2026-12-30T06:45:39.346Z"
     },
     {
       "id": "14808980-160e-4071-9665-2da849dfcd8f",
