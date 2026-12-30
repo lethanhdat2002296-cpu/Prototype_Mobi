@@ -8,12 +8,11 @@ const unique=a=>[...new Set(a)],oldDomains=['Discovery','Language','Motor skills
 let doc,screen='list',author=P.teacher,draft,idx=-1,filter='All statuses',room=P.fans[0],selected,offline=false,err='',parent='Emma Tan',album='Feed',busy=false;
 const assigned=()=>author===P.teacher?P.fans:[P.fans[0]],target=()=>idx<0?draft:draft.assets[idx];
 // A class update belongs to one class. An event update goes to several classes; 'cls' keeps the first one so the Web still reads it.
-const roomsOf=p=>p.type==='Event'?p.classes||[]:p.cls?[p.cls]:[],roomKids=p=>roomsOf(p).flatMap(c=>P.classes[c]||[]);
+const roomsOf=P.rooms,roomKids=p=>roomsOf(p).flatMap(c=>P.classes[c]||[]);
 const fresh=()=>({author,type:'Class',cls:room,classes:[room],assets:[],caption:'',content:'',children:[],tags:[],notes:{},audience:'Whole class',album:'',log:[]});
 const forbidden=(d,n)=>d.denied.includes(n)||d.removed.includes(n);
 const listFor=(d,x)=>d.posts.filter(p=>roomsOf(p).includes(x));
-const renamed={'K2 · Daisies':'K2 · Blossoms'};
-function load(){const d=P.read();for(const p of d.posts)if(renamed[p.cls])p.cls=renamed[p.cls];return d}
+function load(){const d=P.read();for(const p of d.posts)p.type=P.isEvent(p)?'Event':'Class';return d}
 // A parent sees an event through the class of their own child.
 const seen=(d,p,child)=>{const c=roomsOf(p).find(c=>P.classes[c]?.includes(child));return c?P.visible(d,{...p,cls:c},child):[]};
 const audienceName=p=>p.type==='Event'&&p.audience==='Whole class'?'All selected classes':p.audience;
@@ -24,17 +23,13 @@ const bookKey='bba-s7-app-class-v1',book=()=>{try{return JSON.parse(localStorage
 const bookOf=(rooms,kind)=>{const all=book();return unique(rooms.flatMap(c=>all[c]?.[kind]||[]))};
 function addToBook(rooms,kind,value){const all=book();for(const c of rooms){all[c]??={};all[c][kind]=unique([...(all[c][kind]||[]),value])}localStorage.setItem(bookKey,JSON.stringify(all))}
 // Learning domains come from the published Checklist Templates of the class level. These are the Web's own samples, used when none are saved in this browser.
-const sampleDomains={N2:{English:['Literacy','Numeracy','Motor Skills','Social-Emotional'],Chinese:['Chinese Language']},K1:{English:['Literacy','Numeracy','Motor Skills','Social-Emotional'],Chinese:['Listening and Speaking','Reading','Culture']},K2:{English:['Literacy','Numeracy','Discovery of the World','Motor Skills','Social-Emotional'],Chinese:['Listening and Speaking','Reading','Culture']}};
-function domainsOf(rooms){
- let saved=[];try{saved=JSON.parse(localStorage.getItem('bba114-checklists-v03-demo'))?.templates||[]}catch{}
- const day=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Singapore'}).format(new Date()),from=t=>t.publication?.effective||t.publication?.day?.split('/').reverse().join('-')||'';
- return unique(rooms.flatMap(c=>{
-  const level=c.split(' · ')[0],langs={...sampleDomains[level]};
-  const ok=saved.filter(t=>t.brand==='Small Wonder'&&t.level===level&&t.status!=='Draft'&&from(t)&&from(t)<=day&&+t.year<=+day.slice(0,4)&&(!t.centreScope||t.centreScope.all||t.centreScope.selected?.includes('Small Wonder Tampines')));
-  ok.sort((a,b)=>a.year-b.year||from(a).localeCompare(from(b))||a.version-b.version);
-  for(const t of ok)langs[t.language]=t.domains?.map(x=>x[0])||unique((t.goals||[]).map(g=>g[0]));
-  return Object.values(langs).flat()
- }))
+const domainsOf=P.domainsFor;
+function albumPlan(p){
+ const groups=P.collections([p],true);
+ if(!groups.length)return '';
+ return box('<h3>'+(p.status==='Posted'?'Albums':'Albums after posting')+'</h3>'+
+ groups.map(g=>'<div style="display:flex;gap:8px;justify-content:space-between;padding:4px 0"><span>'+esc(g.key)+'</span><b>'+g.items.length+'</b></div>').join('')+
+ small('Counts reflect individual photo tags. Activities are not albums.'))
 }
 // 'at' is dd/mm/yyyy, HH:MM with optional :SS, so it is turned into a sortable value first.
 const stamp=x=>{const m=String(x).match(/^(\d\d)\/(\d\d)\/(\d{4}),? ?(.*)$/);return m?m[3]+m[2]+m[1]+' '+(m[4]+':00').slice(0,8):String(x)},newest=(a,b)=>stamp(b.at).localeCompare(stamp(a.at));
@@ -58,7 +53,7 @@ function teacherList(d){
 }
 function preview(p){
  return comment(p)+box(row('<b>'+esc(roomsOf(p).join(', '))+'</b>',badge(p.status||'Preview'))+small((p.type||'Class')+' update · '+p.author+' · '+(p.at||'Now'))+'<p><b>'+esc(p.caption)+'</b></p>'+(p.content?'<p>'+esc(p.content)+'</p>':'')+P.live(p).map(x=>line(P.media(x)+small(P.kids(p,x).join(', '))+small(P.tags(p,x).join(' · ')))).join('')+
- line('<b>'+esc(audienceName(p))+'</b>'+small(P.all(p).length+' tagged · Albums: '+unique([...roomsOf(p),p.album,...P.all(p),...P.live(p).flatMap(x=>P.tags(p,x))].filter(Boolean)).join(', ')))+
+ line('<b>'+esc(audienceName(p))+'</b>'+small(P.all(p).length+' tagged'))+albumPlan(p)+
  P.all(p).filter(n=>p.notes[n]).map(n=>line('<b>Note · '+esc(n)+'</b><p>'+esc(p.notes[n])+'</p>')).join(''))+
  (p.log.length?box('<h3>History</h3>'+p.log.map(l=>line(badge(l.action)+small(l.by+' · '+l.at)+String(l.info||'').split(' / ').map(esc).join('<br>'))).join('')):'')
 }
@@ -66,9 +61,9 @@ function compose(d){
  const t=target(),rooms=roomsOf(draft),kids=t.children??draft.children,tags=t.tags??draft.tags,event=draft.type==='Event';
  const prev=d.posts.filter(p=>roomsOf(p).some(c=>rooms.includes(c))),used=prev.flatMap(p=>P.live(p).flatMap(x=>P.tags(p,x)));
  const domains=unique([...domainsOf(rooms),...tags.filter(x=>oldDomains.includes(x))]);
- const activities=unique([...used,...bookOf(rooms,'activities'),...tags,'Nature','Painting','Story time','Movement']).filter(x=>!domains.includes(x)&&!oldDomains.includes(x)&&!allDomains().includes(x)).sort((a,b)=>used.filter(x=>x===b).length-used.filter(x=>x===a).length);
+ const activities=P.activeTags(d,rooms);
  const tagBox=box('<h3>Tag children</h3>'+(rooms.map(c=>(event?'<h4>'+esc(c)+'</h4>':'')+P.classes[c].map(n=>check(n,'children',n,kids.includes(n),forbidden(d,n))).join('')).join('')||small('Choose a class first.')))+
-  box('<details open><summary>Learning domain</summary>'+small('From the Checklist Template of '+(rooms.map(c=>c.split(' · ')[0]).join(', ')||'the class'))+domains.map(n=>check(n,'tags',n,tags.includes(n))).join('')+'</details><details open><summary>Activity</summary>'+small('Shown only in '+(rooms.join(', ')||'the class'))+activities.map(n=>check(n,'tags',n,tags.includes(n))).join('')+row('<input id="newActivity" aria-label="New activity" placeholder="New activity">',b('Add','addTag'))+'</details>');
+  box('<details open><summary>Learning domain</summary>'+small('From the Checklist Template of '+(rooms.map(c=>c.split(' · ')[0]).join(', ')||'the class'))+domains.map(n=>check(n,'tags',n,tags.includes(n))).join('')+'</details><details open><summary>Activity</summary>'+small('Managed by HQ for your brand.')+activities.map(n=>check(n,'tags',n,tags.includes(n))).join('')+'</details>');
  if(idx>=0)return box(P.media(t)+small('Changes apply to this item only.'))+tagBox+hot('Done','done');
  const tagged=P.live(draft).length?P.all(draft):draft.children,albums=unique([...prev.map(p=>p.album),...bookOf(rooms,'albums'),draft.album].filter(Boolean));
  return comment(draft)+box('<h4>Type *</h4><div class="seg7">'+['Class','Event'].map(x=>b(x,'type',x,x===draft.type?'hot7':'')).join('')+'</div>'+
@@ -78,11 +73,11 @@ function compose(d){
   '<label>Caption<input data-text="caption" value="'+esc(draft.caption)+'" placeholder="Give this update a title"></label><label>Post content<textarea data-text="content" placeholder="What happened today?">'+esc(draft.content)+'</textarea></label>')+tagBox+
  box('<h3>Note for each tagged child (optional)</h3>'+(tagged.length?small('Only the parents of that child read this note.')+tagged.map(n=>'<label>'+esc(n)+'<textarea data-text="note:'+esc(n)+'" placeholder="What did '+esc(n.split(' ')[0])+' do or learn?">'+esc(draft.notes[n]||'')+'</textarea></label>').join(''):small('Tag a child to write a note for their parents.')))+
  box('<label>Audience<select data-key="audience" aria-label="Audience">'+['Whole class','Tagged children only'].map(x=>'<option value="'+x+'"'+(x===draft.audience?' selected':'')+'>'+audienceName({type:draft.type,audience:x})+'</option>').join('')+'</select></label>'+small(draft.audience==='Whole class'?'Every parent of '+(rooms.join(', ')||'the class')+' sees this update.':'Only parents of the tagged children see this update.')+
-  '<label>Class album'+select('album',['No album',...albums],draft.album||'No album')+'</label>'+row('<input id="newAlbum" aria-label="New album" placeholder="New album">',b('Add','addAlbum'))+small('A new album belongs to '+(rooms.join(', ')||'the class')+'.'))+hot('Next','next')
+  '<label>Class album'+select('album',['No album',...albums],draft.album||'No album')+'</label>'+row('<input id="newAlbum" aria-label="New album" placeholder="New album">',b('Add','addAlbum'))+small('A new album belongs to '+(rooms.join(', ')||'the class')+'.'))+albumPlan(draft)+hot('Next','next')
 }
 function parents(d){
  const feed=d.posts.slice().sort(newest).map(p=>[p,seen(d,p,parent)]).filter(([,x])=>x.length);
- const own=p=>roomsOf(p).filter(c=>P.classes[c]?.includes(parent)),labels=(p,x)=>[...own(p),p.album,...P.tags(p,x),...(P.kids(p,x).includes(parent)?[parent]:[])].filter(Boolean);
+ const own=p=>roomsOf(p).filter(c=>P.classes[c]?.includes(parent)),labels=(p,x)=>P.destinations(p,x,parent).map(g=>g.key);
  const albums=unique(['Feed',...feed.flatMap(([p,a])=>a.flatMap(x=>labels(p,x)))]);if(!albums.includes(album))album='Feed';
  return box(select('parent',P.fans.flatMap(k=>P.classes[k]),parent)+select('albumFilter',albums,album)+small(feed.length+' class notifications'))+(feed.map(([p,a])=>{
  const visible=a.filter(x=>album==='Feed'||labels(p,x).includes(album));if(!visible.length)return '';
@@ -118,7 +113,7 @@ function validate(d){
 const allDomains=()=>unique([...oldDomains,...domainsOf(P.fans)]);
 // Children, learning domains and activities of a class that is no longer chosen cannot stay on the update.
 function keepKids(){
- const rooms=roomsOf(draft),here=[...domainsOf(rooms),...oldDomains,...bookOf(rooms,'activities')],elsewhere=[...allDomains(),...bookOf(P.fans,'activities')],own=a=>a.filter(x=>here.includes(x)||!elsewhere.includes(x));
+ const rooms=roomsOf(draft),here=[...domainsOf(rooms),...P.activeTags(P.read(),rooms)],elsewhere=[...allDomains(),...bookOf(P.fans,'activities')],own=a=>a.filter(x=>here.includes(x)||!elsewhere.includes(x));
  draft.tags=own(draft.tags);for(const x of draft.assets)if(x.tags)x.tags=own(x.tags);
  const ok=roomKids(draft),only=a=>a.filter(n=>ok.includes(n));draft.children=only(draft.children);
  for(const x of draft.assets)if(x.children)x.children=only(x.children);
@@ -183,7 +178,7 @@ function teacherAction(k,v,d){
  if(k==='camera')screen='camera';
  if(k==='addAlbum'){const val=$('newAlbum').value.trim();if(val){addToBook(roomsOf(draft),'albums',val);draft.album=val}}
  if(k==='remove')draft.assets.splice(+v,1);
- if(k==='addTag'){const val=$('newActivity').value.trim();if(val&&!allDomains().includes(val)){addToBook(roomsOf(draft),'activities',val);target().tags=unique([...(target().tags??draft.tags),val])}}
+
  if(k==='next'||k==='send'){
   err=validate(d);if(err)return;
   if(k==='next'){screen='preview';return}
@@ -191,7 +186,7 @@ function teacherAction(k,v,d){
   if(draft.id&&(!p||p.status!=='Sent back'||p.author!==author||p.at!==draft.at)){err='Already processed.';return}
   const status=d.review?'Waiting for review':'Posted',at=P.when(),id=draft.id||crypto.randomUUID();
   const notes=Object.fromEntries(Object.entries(draft.notes).filter(([k,v])=>v?.trim()&&P.all(draft).includes(k)));
-  const {classes:rooms,...rest}=draft,scope=draft.type==='Event'?{cls:rooms[0],classes:rooms}:{};
+  const {classes:rooms,...rest}=P.snapshotDomains(draft),scope=draft.type==='Event'?{cls:rooms[0],classes:rooms}:{};
   d.posts=[{...rest,...scope,id,status,at,notes,log:[{action:draft.id&&d.review?'Resubmitted':status,by:author,at,info:draft.id?changes(p,{...draft,notes}):''},...(draft.id?draft.log:[{action:'Created',by:author,at,info:''}])]},...d.posts.filter(x=>x.id!==id)];P.write(d);screen='view';selected=id;filter='All statuses';if(!roomsOf(d.posts[0]).includes(room))room=roomsOf(d.posts[0])[0]
  }
 }

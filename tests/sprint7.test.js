@@ -56,7 +56,7 @@ test('An update starts in the class the teacher is in, and the list follows that
  author=P.co;assert.equal(assigned().join(),'K1 · Sunflowers');
 }));
 test('An event goes to several classes and each parent sees it through their own class',()=>teacherCase(()=>{
- d.review=false;start();teacherAction('type','Event',d);draft.classes=['K1 · Sunflowers','N2 · Sunbeams'];assert.equal(kids().join(),'Emma Tan,Liam Ng,Mia Wong,Noah Lee,Ethan Tan,Ava Koh');
+ d.review=false;start();teacherAction('type','Event',d);draft.classes=['K1 · Sunflowers','N2 · Sunbeams'];assert.equal(kids().join(),'Emma Tan,Liam Ng,Mia Wong,Noah Lee,Sofia Ng,Grace Ho,Ella Lim,Oliver Ong,Sophia Chen,Ari Tan,Kay Ng,Ethan Tan,Ava Koh');
  draft.assets.push(P.sample());draft.children=['Emma Tan','Ethan Tan'];draft.notes={'Emma Tan':'Ran fast','Ethan Tan':'Jumped far'};draft.caption='Sports day';teacherAction('send','',d);assert.ok(!err,err);
  const p=d.posts[0];assert.equal(p.type,'Event');assert.equal(p.cls,'K1 · Sunflowers');assert.equal(p.classes.length,2);
  assert.equal(seen(d,p,'Ava Koh').length,1);assert.equal(seen(d,p,'Ava Ong').length,0);
@@ -73,10 +73,10 @@ test('Learning domains follow the published Checklist Template of the class leve
  localStorage.setItem('bba114-checklists-v03-demo',JSON.stringify({templates:[t(1,'Published','2026-01-06','Old'),t(2,'Published','2026-02-06','Science'),t(3,'Draft','2026-03-06','Draft'),t(4,'Published','2999-01-01','Future'),t(5,'Published','2026-04-06','Elsewhere',{centreScope:{all:false,selected:['Other']}})]}));
  const x=domainsOf(['K1 · Sunflowers']);assert.ok(x.includes('Science'));for(const n of ['Old','Draft','Future','Elsewhere','Literacy'])assert.ok(!x.includes(n),n);
 }));
-test('Activities and albums added by a teacher stay with that class',()=>teacherCase(()=>{
+test('Activities follow HQ settings while albums stay with their class',()=>teacherCase(()=>{
  addToBook(['K1 · Sunflowers'],'activities','Water play');addToBook(['K1 · Sunflowers'],'albums','Water week');
- start();yes(compose(d),/Water play/);yes(compose(d),/Water week/);start('K2 · Blossoms');no(compose(d),/Water play|Water week/);
- start();draft.tags=['Water play','Nature','Culture'];draft.cls='N2 · Sunbeams';keepKids();assert.equal(draft.tags.join(),'Nature');
+ start();no(compose(d),/Water play|Cooking|New activity/);yes(compose(d),/Music and dance/);yes(compose(d),/Water week/);start('K2 · Blossoms');no(compose(d),/Water play|Water week/);
+ start();draft.tags=['Water play','Nature','Culture'];draft.cls='N2 · Sunbeams';draft.classes=[draft.cls];keepKids();assert.equal(draft.tags.join(),'Nature');
 }));
 test('The form explains the audience, offers an optional note per tagged child and has no sample photo',()=>teacherCase(()=>{
  start();no(compose(d),/Sample photo/);yes(compose(d),/Every parent of K1 · Sunflowers sees this update/);yes(compose(d),/Tag a child to write a note/);
@@ -89,3 +89,24 @@ test('Teacher and GIRO requirements have separate stories and source documents',
  const w={};for(const file of ['teacher7-frs','giro7-frs'])vm.runInNewContext(read(file),{window:w});
  const {teacher7,giro7}=w.sprint7Docs;assert.notEqual(teacher7.url,giro7.url);assert.equal(teacher7.stories.length,3);assert.equal(giro7.stories.length,2);assert.match(giro7.url,/1X1mQhJM6EJP7IXloOoHq3MzrRObGeK-u/);assert.equal(giro7.stories.flatMap(s=>s.AC.filter(x=>/^AC-/.test(x))).length,24)
 });
+
+test('Pin 13 preview and Web event round trip',()=>teacherCase(()=>{
+ const d0=P.seed(),room0=P.fans[0],names=P.classes[room0].filter(n=>!d0.denied.includes(n)).slice(0,10),domains=P.domainsFor([room0]).slice(0,5);
+ assert.equal(names.length,10);assert.equal(domains.length,5);
+ const post={...d0.posts[0],cls:room0,classes:[room0],type:'Class update',children:names,tags:[...domains,'Activity only'],album:'Art',assets:Array.from({length:5},(_,i)=>({...P.sample(i),children:null,tags:null})),status:'Waiting for review'};
+ P.snapshotDomains(post);assert.equal(P.collections([post]).length,0);
+ post.status='Posted';const groups=P.collections([post]);assert.equal(groups.length,17);
+ assert.ok(groups.every(g=>g.items.length===5&&g.items[0].x===post.assets[0]));
+ post.assets[0].children=[names[0]];post.assets[0].tags=[domains[0]];
+ post.assets[1].removed=true;
+ assert.equal(P.collections([post]).find(g=>g.kind==='Child'&&g.name===names[1]).items.length,3);
+ assert.equal(P.collections([post]).find(g=>g.kind==='Domain'&&g.name===domains[1]).items.length,3);
+ assert.equal(P.destinations(post,post.assets[2],names[0]).filter(g=>g.kind==='Child').length,1);
+ start();Object.assign(draft,post,{status:'Draft',type:'Event',classes:P.fans.slice(0,2),audience:'Whole class'});
+ yes(compose(d),/Albums after posting/);
+ d.posts=[{...draft,status:'Posted'}];P.write(d);
+ assert.equal(P.read().posts[0].type,'Event update');
+ const event=load().posts[0];assert.equal(event.type,'Event');
+ assert.equal(P.visible(d,event,'Ava Ong').length,4);
+ assert.equal(P.visible(d,event,'Ethan Tan').length,0);
+}));

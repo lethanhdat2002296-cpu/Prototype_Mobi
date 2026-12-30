@@ -449,9 +449,11 @@
       "author": "Đạt",
       "text": "Đang thiếu 1 chỗ nữa đó là khi mà bài post này được duyệt. Các hình ảnh sẽ lưu vào các album nào :\nVí dụ:\nBài post A Type là Class: với 5 ảnh và Tag 10 trẻ và chọn 5 domain và chọn 1 album  \n-> Ảnh sẽ vào Album đã chọn\n-> Ảnh sẽ vào Album của mỗi trẻ (10 trẻ) \n-> Ảnh sẽ vào Album của mỗi domain (5 domain) \n\nTham khảo kỹ : https://bba-teacher.lovable.app/updates/new để rõ nè",
       "at": "2026-12-30T08:03:38.947Z",
-      "status": "open",
-      "version": 0,
-      "replies": []
+      "status": "resolved",
+      "version": 1,
+      "replies": [],
+      "statusBy": "Codex",
+      "statusAt": "2026-12-30T09:30:25.031Z"
     }
   ]
 }
