@@ -85,6 +85,29 @@
       "replies": [],
       "statusBy": "a",
       "statusAt": "2026-12-23T08:33:50.315Z"
+    },
+    {
+      "id": "6f84749c-0356-4ace-9621-c8d1c83d58a4",
+      "module": "mobi-235",
+      "pane": "updates",
+      "number": 1,
+      "anchor": {
+        "path": "#app > div:nth-of-type(1) > div:nth-of-type(1) > p:nth-of-type(1)",
+        "x": 0.45726495726495725,
+        "y": 0.6327944572748267,
+        "state": {
+          "parent": "Rachel Tan",
+          "view": "updates",
+          "child": "emma"
+        },
+        "label": "Priya Nair · Small Wonder"
+      },
+      "author": "Đạt",
+      "text": "1 giáo viên có thể có nhiều lớp -> Chỗ này thiết kế giống đổi trẻ giúp tao với. Đổi lớp qua lại",
+      "at": "2026-12-30T02:12:31.004Z",
+      "status": "open",
+      "version": 0,
+      "replies": []
     }
   ]
 }
