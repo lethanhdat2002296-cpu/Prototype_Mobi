@@ -67,10 +67,10 @@ function filing(p){
 }
 const mediaCount=a=>[['photo','image'],['video','video']].map(([t,k])=>[a.filter(x=>x.kind===k).length,t]).filter(([n])=>n).map(([n,t])=>n+' '+t+(n>1?'s':'')).join(' · ');
 function filingBox(p){
- const all=filing(p),names={Class:'Class album',Album:'Chosen album',Child:'Each child’s album','Learning domain':'Learning domain albums',Activity:'Activity albums'};
+ const all=filing(p),names={Class:'Class album',Child:'Child albums','Learning domain':'Learning domain albums',Activity:'Event and activity albums',Album:'Named albums'};
  return box('<h3>'+(p.status==='Posted'?'Photos are in ':'Photos will go to ')+all.length+' album'+(all.length===1?'':'s')+'</h3>'+
   small(p.status==='Posted'?'Filed automatically when the update was posted.':P.read().review?'Filed automatically once the update is approved.':'Filed automatically when you post.')+
-  Object.keys(names).map(k=>[k,all.filter(a=>a.kind===k)]).filter(([,a])=>a.length).map(([k,a])=>line('<b>'+names[k]+(a.length>1?' · '+a.length:'')+'</b>'+a.map(x=>row('<span>'+esc(x.name)+'</span>',small(mediaCount(x.items)))).join(''))).join('')+
+  Object.keys(names).map(k=>[k,all.filter(a=>a.kind===k)]).map(([k,a])=>line('<b>'+names[k]+(a.length>1?' · '+a.length:'')+'</b>'+(a.map(x=>row('<span>'+esc(x.name)+'</span>',small(mediaCount(x.items)))).join('')||small('None')))).join('')+
   line(small(p.audience==='Whole class'?'Every parent of the class sees the class album, even when their child is not tagged.':'Only parents of the tagged children see these photos, in every album.')))
 }
 function preview(p){
@@ -85,7 +85,7 @@ function compose(d){
  const domains=unique([...domainsOf(rooms),...tags.filter(x=>oldDomains.includes(x))]);
  const activities=unique([...used,...bookOf(rooms,'activities'),...tags,'Nature','Painting','Story time','Movement']).filter(x=>!domains.includes(x)&&!oldDomains.includes(x)&&!allDomains().includes(x)).sort((a,b)=>used.filter(x=>x===b).length-used.filter(x=>x===a).length);
  const tagBox=box('<h3>Tag children</h3>'+(rooms.map(c=>(event?'<h4>'+esc(c)+'</h4>':'')+P.classes[c].map(n=>check(n,'children',n,kids.includes(n),forbidden(d,n))).join('')).join('')||small('Choose a class first.')))+
-  box('<details open><summary>Learning domain</summary>'+small('From the Checklist Template of '+(rooms.map(c=>c.split(' · ')[0]).join(', ')||'the class'))+domains.map(n=>check(n,'tags',n,tags.includes(n))).join('')+'</details><details open><summary>Activity</summary>'+small('Shown only in '+(rooms.join(', ')||'the class'))+activities.map(n=>check(n,'tags',n,tags.includes(n))).join('')+row('<input id="newActivity" aria-label="New activity" placeholder="New activity">',b('Add','addTag'))+'</details>');
+  box('<details open><summary>Learning domain</summary>'+small('From the Checklist Template of '+(rooms.map(c=>c.split(' · ')[0]).join(', ')||'the class'))+domains.map(n=>check(n,'tags',n,tags.includes(n))).join('')+'</details><details open><summary>Activity</summary>'+small('Shown only in '+(rooms.join(', ')||'the class'))+activities.map(n=>check(n,'tags',n,tags.includes(n))).join('')+row('<input id="newActivity" aria-label="New activity or event" placeholder="New activity or event">',b('Add','addTag'))+'</details>');
  if(idx>=0)return box(P.media(t)+small('Changes apply to this item only.'))+tagBox+hot('Done','done');
  const tagged=P.live(draft).length?P.all(draft):draft.children,albums=unique([...prev.map(p=>p.album),...bookOf(rooms,'albums'),draft.album].filter(Boolean));
  return comment(draft)+box('<h4>Type *</h4><div class="seg7">'+['Class','Event'].map(x=>b(x,'type',x,x===draft.type?'hot7':'')).join('')+'</div>'+

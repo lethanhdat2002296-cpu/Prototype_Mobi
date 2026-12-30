@@ -88,7 +88,9 @@ test('Photos are filed into the class, chosen, child, learning domain and activi
  assert.equal(by('Class'),'K1 · Sunflowers:5');assert.equal(by('Album'),'Our garden:5');assert.equal(by('Child'),'Emma Tan:5,Liam Ng:5,Mia Wong:5');assert.equal(filing(draft).filter(a=>a.kind==='Learning domain').length,5);assert.equal(by('Activity'),'Nature:5');
  draft.assets[0].children=['Emma Tan'];draft.assets[1].removed=true;assert.equal(by('Child'),'Emma Tan:4,Liam Ng:3,Mia Wong:3');
  yes(filingBox(draft),/will go to 11 albums[\s\S]*once the update is approved/);
+ yes(preview(draft),/Class album[\s\S]*Child albums · 3[\s\S]*Learning domain albums · 5[\s\S]*Event and activity albums[\s\S]*Nature[\s\S]*Named albums[\s\S]*Our garden/);
  draft.status='Posted';yes(filingBox(draft),/Photos are in 11 albums/);
+ const bare={...fresh(),assets:[P.sample()]};assert.equal(filing(bare).length,1);assert.equal(filingBox(bare).split('<small>None</small>').length,5);
  d.review=false;P.write(d);draft.status='';yes(filingBox(draft),/when you post/);
 }));
 test('Updates saved with the earlier class name still open',()=>teacherCase(()=>{
