@@ -374,9 +374,11 @@
       "author": "Đạt",
       "text": "Có thể cho thêm mới album của lớp",
       "at": "2026-12-30T02:57:33.332Z",
-      "status": "open",
-      "version": 0,
-      "replies": []
+      "status": "resolved",
+      "version": 1,
+      "replies": [],
+      "statusBy": "Claude",
+      "statusAt": "2026-12-30T06:45:40.691Z"
     },
     {
       "id": "3b48c0d5-a0dc-4b7b-8fde-cd550334abd7",
