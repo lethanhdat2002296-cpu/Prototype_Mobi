@@ -154,6 +154,29 @@
       "status": "open",
       "version": 0,
       "replies": []
+    },
+    {
+      "id": "34aebaf7-f3c6-4aa1-becf-d63cc02e66e8",
+      "module": "mobi-235",
+      "pane": "updates",
+      "number": 4,
+      "anchor": {
+        "path": "#app > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(2) > label:nth-of-type(1)",
+        "x": 0.32647414836590005,
+        "y": 0.15261865793780688,
+        "state": {
+          "parent": "Rachel Tan",
+          "view": "updates",
+          "child": "emma"
+        },
+        "label": "Take photo"
+      },
+      "author": "Đạt",
+      "text": "Take Photo là lấy từ điện thoại cá nhân",
+      "at": "2026-12-30T02:15:00.276Z",
+      "status": "open",
+      "version": 0,
+      "replies": []
     }
   ]
 }
