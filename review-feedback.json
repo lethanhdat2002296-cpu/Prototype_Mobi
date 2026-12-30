@@ -130,8 +130,8 @@
       "author": "Đạt",
       "text": "Chỗ này sẽ tự điền class do tạo post sẽ phải ở đúng lớp đó tạo không cho đứng ở lớp A tạo cho lớp B được",
       "at": "2026-12-30T02:13:20.712Z",
-      "status": "open",
-      "version": 0,
+      "status": "resolved",
+      "version": 1,
       "replies": [
         {
           "id": "7a2be106-0044-4ac1-9ca0-d4cabfa9a731",
@@ -139,7 +139,9 @@
           "text": "Chỗ này tao mô tả tại:\nĐối với Type là Class -> Chọn được 1 lớp  mà giáo viên đó phụ trách\nĐối với Type là Event -> Chọn được nhiều lớp mà giáo viên đó phụ trách",
           "at": "2026-12-30T02:40:27.250Z"
         }
-      ]
+      ],
+      "statusBy": "Claude",
+      "statusAt": "2026-12-30T06:45:30.069Z"
     },
     {
       "id": "5127f01b-2cba-4ca4-aaff-9705ddc8b187",
