@@ -399,9 +399,11 @@
       "author": "Đạt",
       "text": "Audience này xử lý gì thế ?",
       "at": "2026-12-30T02:58:24.906Z",
-      "status": "open",
-      "version": 0,
-      "replies": []
+      "status": "resolved",
+      "version": 1,
+      "replies": [],
+      "statusBy": "Claude",
+      "statusAt": "2026-12-30T06:45:42.264Z"
     },
     {
       "id": "e85f33ea-2eb5-4d43-8048-94bde67adcb5",
