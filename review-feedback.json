@@ -429,6 +429,29 @@
       "replies": [],
       "statusBy": "Claude",
       "statusAt": "2026-12-30T06:45:43.515Z"
+    },
+    {
+      "id": "13692d8d-aa6b-4ec1-8ada-c15e28513337",
+      "module": "mobi-235",
+      "pane": "updates",
+      "number": 13,
+      "anchor": {
+        "path": "#app > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(6)",
+        "x": 0.3020231213872832,
+        "y": 0.07993049522154648,
+        "state": {
+          "parent": "Rachel Tan",
+          "view": "updates",
+          "child": "emma"
+        },
+        "label": "Audience Whole class Tagged children only Every parent of K1 · Sunflowers sees t"
+      },
+      "author": "Đạt",
+      "text": "Đang thiếu 1 chỗ nữa đó là khi mà bài post này được duyệt. Các hình ảnh sẽ lưu vào các album nào :\nVí dụ:\nBài post A Type là Class: với 5 ảnh và Tag 10 trẻ và chọn 5 domain và chọn 1 album  \n-> Ảnh sẽ vào Album đã chọn\n-> Ảnh sẽ vào Album của mỗi trẻ (10 trẻ) \n-> Ảnh sẽ vào Album của mỗi domain (5 domain) \n\nTham khảo kỹ : https://bba-teacher.lovable.app/updates/new để rõ nè",
+      "at": "2026-12-30T08:03:38.947Z",
+      "status": "open",
+      "version": 0,
+      "replies": []
     }
   ]
 }
