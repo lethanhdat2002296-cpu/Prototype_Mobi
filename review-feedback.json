@@ -186,6 +186,29 @@
       ],
       "editedBy": "Đạt",
       "editedAt": "2026-12-30T02:19:00.207Z"
+    },
+    {
+      "id": "41bc8bfc-2a89-4fcf-b5a7-729af268222f",
+      "module": "mobi-235",
+      "pane": "updates",
+      "number": 5,
+      "anchor": {
+        "path": "#app > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(2) > label:nth-of-type(2)",
+        "x": 0.5647616670826054,
+        "y": 0.6239770867430442,
+        "state": {
+          "parent": "Rachel Tan",
+          "view": "updates",
+          "child": "emma"
+        },
+        "label": "Pick from library"
+      },
+      "author": "Đạt",
+      "text": "Mở thư viện ảnh của điện thoại",
+      "at": "2026-12-30T02:19:15.509Z",
+      "status": "open",
+      "version": 0,
+      "replies": []
     }
   ]
 }
