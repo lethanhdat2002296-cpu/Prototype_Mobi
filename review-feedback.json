@@ -218,20 +218,25 @@
         "label": "Pick from library"
       },
       "author": "Đạt",
-      "text": "Mở thư viện ảnh của điện thoại. Ngoài ảnh còn cho phép thêm cả Video nữa nha. Nhưng giới hạn chỉ được 2min -> Dung lượng khoản bao nhiêu là hợp lí mày thinkink giúp tao",
+      "text": "Mở thư viện ảnh của điện thoại. Ngoài ảnh còn cho phép thêm cả Video nữa nha. Nhưng giới hạn chỉ được 2min -> Dung lượng khoản bao nhiêu là hợp lí mày thinkink giúp tao (Tùy thuộc vào mỗi Brand quy định",
       "at": "2026-12-30T02:19:15.509Z",
       "status": "open",
-      "version": 1,
+      "version": 2,
       "replies": [],
       "history": [
         {
           "text": "Mở thư viện ảnh của điện thoại",
           "by": "Đạt",
           "at": "2026-12-30T02:19:15.509Z"
+        },
+        {
+          "text": "Mở thư viện ảnh của điện thoại. Ngoài ảnh còn cho phép thêm cả Video nữa nha. Nhưng giới hạn chỉ được 2min -> Dung lượng khoản bao nhiêu là hợp lí mày thinkink giúp tao",
+          "by": "Đạt",
+          "at": "2026-12-30T02:22:15.266Z"
         }
       ],
       "editedBy": "Đạt",
-      "editedAt": "2026-12-30T02:22:15.266Z"
+      "editedAt": "2026-12-30T02:42:00.615Z"
     },
     {
       "id": "aafb6c78-ea17-430a-bf93-dcdfd08d27ed",
