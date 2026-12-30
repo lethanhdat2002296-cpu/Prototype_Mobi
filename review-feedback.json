@@ -306,6 +306,29 @@
       "status": "open",
       "version": 0,
       "replies": []
+    },
+    {
+      "id": "eb6e6a4e-81f3-41af-ad1a-ff0ae6e1e2f5",
+      "module": "mobi-235",
+      "pane": "updates",
+      "number": 9,
+      "anchor": {
+        "path": "#app > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(3) > details:nth-of-type(2) > summary:nth-of-type(1)",
+        "x": 0.12579617834394904,
+        "y": 0.5311778290993071,
+        "state": {
+          "parent": "Rachel Tan",
+          "view": "updates",
+          "child": "emma"
+        },
+        "label": "Activity"
+      },
+      "author": "Đạt",
+      "text": "Chỗ này cho phép giáo viên linh hoạt tự thêm hoạt động cho lớp đó",
+      "at": "2026-12-30T02:56:28.375Z",
+      "status": "open",
+      "version": 0,
+      "replies": []
     }
   ]
 }
