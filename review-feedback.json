@@ -223,6 +223,29 @@
       ],
       "editedBy": "Đạt",
       "editedAt": "2026-12-30T02:22:15.266Z"
+    },
+    {
+      "id": "aafb6c78-ea17-430a-bf93-dcdfd08d27ed",
+      "module": "mobi-235",
+      "pane": "updates",
+      "number": 6,
+      "anchor": {
+        "path": "#app > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1) > button:nth-of-type(1)",
+        "x": 0.7699184854062582,
+        "y": 0.4849896480331263,
+        "state": {
+          "parent": "Rachel Tan",
+          "view": "updates",
+          "child": "emma"
+        },
+        "label": "＋ Sample photo"
+      },
+      "author": "Đạt",
+      "text": "Bỏ cái anỳ đi",
+      "at": "2026-12-30T02:22:36.759Z",
+      "status": "open",
+      "version": 0,
+      "replies": []
     }
   ]
 }
