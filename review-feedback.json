@@ -283,6 +283,29 @@
       "status": "open",
       "version": 0,
       "replies": []
+    },
+    {
+      "id": "d7352419-ee96-4e29-b346-a6c4843e80a8",
+      "module": "mobi-235",
+      "pane": "updates",
+      "number": 8,
+      "anchor": {
+        "path": "#app > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(3) > details:nth-of-type(1) > summary:nth-of-type(1)",
+        "x": 0.3359872611464968,
+        "y": 0.39799846035411857,
+        "state": {
+          "parent": "Rachel Tan",
+          "view": "updates",
+          "child": "emma"
+        },
+        "label": "Learning domain"
+      },
+      "author": "Đạt",
+      "text": "Learning Domain:\n- Được lấy từ Checklist Template hiển thị lên (chỉ Domain)",
+      "at": "2026-12-30T02:48:07.686Z",
+      "status": "open",
+      "version": 0,
+      "replies": []
     }
   ]
 }
