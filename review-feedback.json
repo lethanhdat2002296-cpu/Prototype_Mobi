@@ -105,9 +105,11 @@
       "author": "Đạt",
       "text": "1 giáo viên có thể có nhiều lớp -> Chỗ này thiết kế giống đổi trẻ giúp tao với. Đổi lớp qua lại",
       "at": "2026-12-30T02:12:31.004Z",
-      "status": "open",
-      "version": 0,
-      "replies": []
+      "status": "resolved",
+      "version": 1,
+      "replies": [],
+      "statusBy": "Đạt",
+      "statusAt": "2026-12-30T02:37:57.678Z"
     },
     {
       "id": "3939e2dc-b984-488f-825b-fe5fa8e25231",
