@@ -82,6 +82,15 @@ test('The form explains the audience, offers an optional note per tagged child a
  start();no(compose(d),/Sample photo/);yes(compose(d),/Every parent of K1 · Sunflowers sees this update/);yes(compose(d),/Tag a child to write a note/);
  draft.children=['Mia Wong'];draft.audience='Tagged children only';yes(compose(d),/note:Mia Wong/);yes(compose(d),/\(optional\)/);draft.assets.push(P.sample());assert.equal(validate(d),undefined);yes(compose(d),/Only parents of the tagged children/);yes(compose(d),/2 minutes and 200 MB/);
 }));
+test('Photos are filed into the class, chosen, child, learning domain and activity albums',()=>teacherCase(()=>{
+ start();for(let i=0;i<5;i++)draft.assets.push(P.sample(i));draft.children=['Emma Tan','Liam Ng','Mia Wong'];draft.tags=['Literacy','Numeracy','Motor Skills','Social-Emotional','Reading','Nature'];draft.album='Our garden';
+ const by=k=>filing(draft).filter(a=>a.kind===k).map(a=>a.name+':'+a.items.length).join();
+ assert.equal(by('Class'),'K1 · Sunflowers:5');assert.equal(by('Album'),'Our garden:5');assert.equal(by('Child'),'Emma Tan:5,Liam Ng:5,Mia Wong:5');assert.equal(filing(draft).filter(a=>a.kind==='Learning domain').length,5);assert.equal(by('Activity'),'Nature:5');
+ draft.assets[0].children=['Emma Tan'];draft.assets[1].removed=true;assert.equal(by('Child'),'Emma Tan:4,Liam Ng:3,Mia Wong:3');
+ yes(filingBox(draft),/will go to 11 albums[\s\S]*once the update is approved/);
+ draft.status='Posted';yes(filingBox(draft),/Photos are in 11 albums/);
+ d.review=false;P.write(d);draft.status='';yes(filingBox(draft),/when you post/);
+}));
 test('Updates saved with the earlier class name still open',()=>teacherCase(()=>{
  d.posts[4].cls='K2 · Daisies';P.write(d);assert.equal(load().posts[4].cls,'K2 · Blossoms');
 }));

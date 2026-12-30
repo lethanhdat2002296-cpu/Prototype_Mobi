@@ -56,10 +56,27 @@ function teacherList(d){
  return notices(d).map(n=>'<div class="alert7 warn7" role="status"><b>'+esc(n.title)+'</b><p>'+esc(n.text)+'</p>'+row(small(n.at),b('View','view',n.target))+'</div>').join('')+select('statusFilter',['All statuses','Waiting for review','Sent back','Posted'],filter)+
  '<div style="height:12px"></div>'+(rows.map(p=>box(P.media(P.live(p)[0])+row('<b>'+esc(roomsOf(p).join(', '))+'</b>',badge(p.status))+small((p.type==='Event'?'Event · ':'')+p.author+' · '+p.at)+'<p><b>'+esc(p.caption)+'</b></p>'+(p.content?'<p>'+esc(p.content)+'</p>':'')+b('View update','view',p.id,'wide7'))).join('')||small('No matching updates.'))
 }
+// Every album the photos go to once the update is posted (FRS BR-011). A photo with its own tags is filed by its own tags.
+function filing(p){
+ const live=P.live(p),items=live.length?live:[{}],all=[],add=(kind,name,x)=>{let a=all.find(a=>a.kind===kind&&a.name===name);if(!a)all.push(a={kind,name,items:[]});if(x.kind)a.items.push(x)};
+ for(const x of items)for(const c of roomsOf(p))add('Class',c,x);
+ if(p.album)for(const x of items)add('Album',p.album,x);
+ for(const x of items)for(const n of P.kids(p,x))add('Child',n,x);
+ for(const kind of ['Learning domain','Activity'])for(const x of items)for(const t of P.tags(p,x))if(allDomains().includes(t)===(kind==='Learning domain'))add(kind,t,x);
+ return all
+}
+const mediaCount=a=>[['photo','image'],['video','video']].map(([t,k])=>[a.filter(x=>x.kind===k).length,t]).filter(([n])=>n).map(([n,t])=>n+' '+t+(n>1?'s':'')).join(' · ');
+function filingBox(p){
+ const all=filing(p),names={Class:'Class album',Album:'Chosen album',Child:'Each child’s album','Learning domain':'Learning domain albums',Activity:'Activity albums'};
+ return box('<h3>'+(p.status==='Posted'?'Photos are in ':'Photos will go to ')+all.length+' album'+(all.length===1?'':'s')+'</h3>'+
+  small(p.status==='Posted'?'Filed automatically when the update was posted.':P.read().review?'Filed automatically once the update is approved.':'Filed automatically when you post.')+
+  Object.keys(names).map(k=>[k,all.filter(a=>a.kind===k)]).filter(([,a])=>a.length).map(([k,a])=>line('<b>'+names[k]+(a.length>1?' · '+a.length:'')+'</b>'+a.map(x=>row('<span>'+esc(x.name)+'</span>',small(mediaCount(x.items)))).join(''))).join('')+
+  line(small(p.audience==='Whole class'?'Every parent of the class sees the class album, even when their child is not tagged.':'Only parents of the tagged children see these photos, in every album.')))
+}
 function preview(p){
  return comment(p)+box(row('<b>'+esc(roomsOf(p).join(', '))+'</b>',badge(p.status||'Preview'))+small((p.type||'Class')+' update · '+p.author+' · '+(p.at||'Now'))+'<p><b>'+esc(p.caption)+'</b></p>'+(p.content?'<p>'+esc(p.content)+'</p>':'')+P.live(p).map(x=>line(P.media(x)+small(P.kids(p,x).join(', '))+small(P.tags(p,x).join(' · ')))).join('')+
- line('<b>'+esc(audienceName(p))+'</b>'+small(P.all(p).length+' tagged · Albums: '+unique([...roomsOf(p),p.album,...P.all(p),...P.live(p).flatMap(x=>P.tags(p,x))].filter(Boolean)).join(', ')))+
- P.all(p).filter(n=>p.notes[n]).map(n=>line('<b>Note · '+esc(n)+'</b><p>'+esc(p.notes[n])+'</p>')).join(''))+
+ line('<b>'+esc(audienceName(p))+'</b>'+small(P.all(p).length+' tagged'))+
+ P.all(p).filter(n=>p.notes[n]).map(n=>line('<b>Note · '+esc(n)+'</b><p>'+esc(p.notes[n])+'</p>')).join(''))+filingBox(p)+
  (p.log.length?box('<h3>History</h3>'+p.log.map(l=>line(badge(l.action)+small(l.by+' · '+l.at)+String(l.info||'').split(' / ').map(esc).join('<br>'))).join('')):'')
 }
 function compose(d){
@@ -78,7 +95,7 @@ function compose(d){
   '<label>Caption<input data-text="caption" value="'+esc(draft.caption)+'" placeholder="Give this update a title"></label><label>Post content<textarea data-text="content" placeholder="What happened today?">'+esc(draft.content)+'</textarea></label>')+tagBox+
  box('<h3>Note for each tagged child (optional)</h3>'+(tagged.length?small('Only the parents of that child read this note.')+tagged.map(n=>'<label>'+esc(n)+'<textarea data-text="note:'+esc(n)+'" placeholder="What did '+esc(n.split(' ')[0])+' do or learn?">'+esc(draft.notes[n]||'')+'</textarea></label>').join(''):small('Tag a child to write a note for their parents.')))+
  box('<label>Audience<select data-key="audience" aria-label="Audience">'+['Whole class','Tagged children only'].map(x=>'<option value="'+x+'"'+(x===draft.audience?' selected':'')+'>'+audienceName({type:draft.type,audience:x})+'</option>').join('')+'</select></label>'+small(draft.audience==='Whole class'?'Every parent of '+(rooms.join(', ')||'the class')+' sees this update.':'Only parents of the tagged children see this update.')+
-  '<label>Class album'+select('album',['No album',...albums],draft.album||'No album')+'</label>'+row('<input id="newAlbum" aria-label="New album" placeholder="New album">',b('Add','addAlbum'))+small('A new album belongs to '+(rooms.join(', ')||'the class')+'.'))+hot('Next','next')
+  '<label>Class album'+select('album',['No album',...albums],draft.album||'No album')+'</label>'+row('<input id="newAlbum" aria-label="New album" placeholder="New album">',b('Add','addAlbum'))+small('A new album belongs to '+(rooms.join(', ')||'the class')+'.'))+filingBox(draft)+hot('Next','next')
 }
 function parents(d){
  const feed=d.posts.slice().sort(newest).map(p=>[p,seen(d,p,parent)]).filter(([,x])=>x.length);
