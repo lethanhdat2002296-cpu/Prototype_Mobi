@@ -41,9 +41,9 @@ test('PayNow uses the outstanding balance and is refused after any change (AC-02
  for(const k of Object.keys(race7)){go('AC-010');simulate=k;page();feeAction('pay','PAY-1');assert.equal(screen,'bill',k);yes(err,/payment has just been updated/);no(giro(),/Pay now/)}
 }));
 test('Teacher validation, global tags, send-time consent and review setting',()=>run(
-"const d=P.seed();draft=fresh();draft.cls=P.fans[0];assert.ok(validate(d));draft.assets.push(P.sample());draft.audience='Tagged children only';assert.ok(validate(d));draft.children=['Emma Tan'];assert.equal(validate(d),undefined);d.denied.push('Emma Tan');teacherAction('send','',d);assert.match(err,/consent/);assert.equal(d.posts.length,5);d.denied=[];teacherAction('send','',d);assert.equal(d.posts[0].status,'Waiting for review');d.review=false;teacherAction('send','',d);assert.equal(d.posts[0].status,'Posted')"));
+"const d=P.seed();draft=fresh();draft.cls=P.fans[0];assert.ok(validate(d));draft.assets.push(P.sample());draft.album='Art';draft.audience='Tagged children only';assert.ok(validate(d));draft.children=['Emma Tan'];assert.equal(validate(d),undefined);d.denied.push('Emma Tan');teacherAction('send','',d);assert.match(err,/consent/);assert.equal(d.posts.length,5);d.denied=[];teacherAction('send','',d);assert.equal(d.posts[0].status,'Waiting for review');d.review=false;teacherAction('send','',d);assert.equal(d.posts[0].status,'Posted')"));
 test('Post history keeps creation and the content before and after a resubmission',()=>run(
-"const d=P.seed();d.review=false;draft=fresh();draft.cls=P.fans[0];draft.assets.push(P.sample());teacherAction('send','',d);assert.equal(d.posts[0].log.map(l=>l.action).join(),'Posted,Created');d.review=true;selected='s2';teacherAction('edit','',d);draft.caption='New caption';for(const n of P.all(draft))draft.notes[n]='Note';teacherAction('send','',d);const p=d.posts.find(p=>p.id==='s2');assert.equal(p.log[0].action,'Resubmitted');assert.match(p.log[0].info,/^Caption · Growing our first flowers → New caption \\/ Private line · Emma Tan · — → Note/);assert.equal(p.log[1].action,'Sent back')"));
+"const d=P.seed();d.review=false;draft=fresh();draft.cls=P.fans[0];draft.assets.push(P.sample());draft.album='Art';teacherAction('send','',d);assert.equal(d.posts[0].log.map(l=>l.action).join(),'Posted,Created');d.review=true;selected='s2';teacherAction('edit','',d);draft.album='Art';draft.caption='New caption';for(const n of P.all(draft))draft.notes[n]='Note';teacherAction('send','',d);const p=d.posts.find(p=>p.id==='s2');assert.equal(p.log[0].action,'Resubmitted');assert.match(p.log[0].info,/^Caption · Growing our first flowers → New caption \\/ Private line · Emma Tan · — → Note/);assert.equal(p.log[1].action,'Sent back')"));
 test('Updates are listed newest first by time, not by saved order',()=>run(
 "assert.deepEqual([{at:'12/06/2026, 11:01:00'},{at:'22/12/2026, 11:02'},{at:'22/12/2026, 11:02:30'},{at:'03/01/2027, 08:00'}].sort(newest).map(x=>x.at).join('|'),'03/01/2027, 08:00|22/12/2026, 11:02:30|22/12/2026, 11:02|12/06/2026, 11:01:00');const h=teacherList(P.seed());const at=['s3','s2','s4','s1'].map(id=>h.indexOf('data-val=\\\"'+id+'\\\"'));assert.ok(at.every((x,i)=>x>0&&(!i||x>at[i-1])),at.join())"));
 test('Sent-back notices from the Web reach only the teacher who posted, and stop after resubmission',()=>run(
@@ -57,7 +57,7 @@ test('An update starts in the class the teacher is in, and the list follows that
 }));
 test('An event goes to several classes and each parent sees it through their own class',()=>teacherCase(()=>{
  d.review=false;start();teacherAction('type','Event',d);draft.classes=['K1 · Sunflowers','N2 · Sunbeams'];assert.equal(kids().join(),'Emma Tan,Liam Ng,Mia Wong,Noah Lee,Sofia Ng,Grace Ho,Ella Lim,Oliver Ong,Sophia Chen,Ari Tan,Kay Ng,Ethan Tan,Ava Koh');
- draft.assets.push(P.sample());draft.children=['Emma Tan','Ethan Tan'];draft.notes={'Emma Tan':'Ran fast','Ethan Tan':'Jumped far'};draft.caption='Sports day';teacherAction('send','',d);assert.ok(!err,err);
+ draft.assets.push(P.sample());draft.album='Art';draft.children=['Emma Tan','Ethan Tan'];draft.notes={'Emma Tan':'Ran fast','Ethan Tan':'Jumped far'};draft.caption='Sports day';teacherAction('send','',d);assert.ok(!err,err);
  const p=d.posts[0];assert.equal(p.type,'Event');assert.equal(p.cls,'K1 · Sunflowers');assert.equal(p.classes.length,2);
  assert.equal(seen(d,p,'Ava Koh').length,1);assert.equal(seen(d,p,'Ava Ong').length,0);
  album='Feed';parent='Ethan Tan';yes(parents(d),/Sports day[\s\S]*Jumped far/);no(parents(d),/Ran fast|K1 · Sunflowers/);
@@ -65,7 +65,7 @@ test('An event goes to several classes and each parent sees it through their own
 }));
 test('Going back to one class drops children of the other classes',()=>teacherCase(()=>{
  start();teacherAction('type','Event',d);draft.classes=P.fans.slice();draft.assets.push({...P.sample(),children:['Emma Tan','Ava Ong']});draft.children=['Ethan Tan'];draft.notes={'Ava Ong':'x','Emma Tan':'y'};
- teacherAction('type','Class',d);assert.equal(roomsOf(draft).join(),'K1 · Sunflowers');assert.equal(P.all(draft).join(),'Emma Tan');assert.equal(Object.keys(draft.notes).join(),'Emma Tan');
+ teacherAction('type','Class',d);assert.equal(roomsOf(draft).join(),'K1 · Sunflowers');assert.equal(P.all(draft).join(),'');assert.equal(Object.keys(draft.notes).join(),'');
 }));
 test('Learning domains follow the published Checklist Template of the class level',()=>teacherCase(()=>{
  assert.ok(domainsOf(['K2 · Blossoms']).includes('Discovery of the World'));assert.ok(!domainsOf(['K1 · Sunflowers']).includes('Discovery of the World'));assert.ok(domainsOf(['N2 · Sunbeams']).includes('Chinese Language'));
@@ -75,12 +75,12 @@ test('Learning domains follow the published Checklist Template of the class leve
 }));
 test('Activities follow HQ settings while albums stay with their class',()=>teacherCase(()=>{
  addToBook(['K1 · Sunflowers'],'activities','Water play');addToBook(['K1 · Sunflowers'],'albums','Water week');
- start();no(compose(d),/Water play|Cooking|New activity/);yes(compose(d),/Music and dance/);yes(compose(d),/Water week/);start('K2 · Blossoms');no(compose(d),/Water play|Water week/);
+ start();no(compose(d),/Cooking/);yes(compose(d),/Water play/);yes(compose(d),/New activity/);yes(compose(d),/Music and dance/);yes(compose(d),/Water week/);start('K2 · Blossoms');no(compose(d),/Water play|Water week/);
  start();draft.tags=['Water play','Nature','Culture'];draft.cls='N2 · Sunbeams';draft.classes=[draft.cls];keepKids();assert.equal(draft.tags.join(),'Nature');
 }));
 test('The form explains the audience, offers an optional note per tagged child and has no sample photo',()=>teacherCase(()=>{
  start();no(compose(d),/Sample photo/);yes(compose(d),/Every parent of K1 · Sunflowers sees this update/);yes(compose(d),/Tag a child to write a note/);
- draft.children=['Mia Wong'];draft.audience='Tagged children only';yes(compose(d),/note:Mia Wong/);yes(compose(d),/\(optional\)/);draft.assets.push(P.sample());assert.equal(validate(d),undefined);yes(compose(d),/Only parents of the tagged children/);yes(compose(d),/2 minutes and 200 MB/);
+ draft.children=['Mia Wong'];draft.audience='Tagged children only';yes(compose(d),/note:Mia Wong/);yes(compose(d),/\(optional\)/);draft.assets.push(P.sample());draft.album='Art';assert.equal(validate(d),undefined);yes(compose(d),/Only parents of the tagged children/);yes(compose(d),/2 minutes and 200 MB/);
 }));
 test('Updates saved with the earlier class name still open',()=>teacherCase(()=>{
  d.posts[4].cls='K2 · Daisies';P.write(d);assert.equal(load().posts[4].cls,'K2 · Blossoms');
@@ -109,4 +109,8 @@ test('Pin 13 preview and Web event round trip',()=>teacherCase(()=>{
  const event=load().posts[0];assert.equal(event.type,'Event');
  assert.equal(P.visible(d,event,'Ava Ong').length,4);
  assert.equal(P.visible(d,event,'Ethan Tan').length,0);
+}));
+
+test('Album is mandatory and type switches clear overrides',()=>teacherCase(()=>{
+ start();draft.assets=[{...P.sample(),tags:['Nature']}];assert.equal(validate(d),'Choose an album.');draft.album='Art';teacherAction('type','Event',d);assert.equal(draft.album,'');assert.equal(draft.assets[0].tags,undefined)
 }));

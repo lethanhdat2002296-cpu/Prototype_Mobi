@@ -17,7 +17,8 @@ function load(){const d=P.read();for(const p of d.posts)p.type=P.isEvent(p)?'Eve
 const seen=(d,p,child)=>{const c=roomsOf(p).find(c=>P.classes[c]?.includes(child));return c?P.visible(d,{...p,cls:c},child):[]};
 const audienceName=p=>p.type==='Event'&&p.audience==='Whole class'?'All selected classes':p.audience;
 // Upload limits are a brand setting (proposal, FRS OQ-004 and OQ-005 are still open).
-const limits={seconds:120,video:200,photo:20},limitText=()=>'Video up to '+limits.seconds/60+' minutes and '+limits.video+' MB · Photo up to '+limits.photo+' MB';
+const brandKey=()=>'bba-s7-limits-'+(P.metadata[room]?.brand||'Small Wonder');
+const limits={seconds:120,get video(){return +localStorage.getItem(brandKey()+'video')||200},get photo(){return +localStorage.getItem(brandKey()+'photo')||20}},limitText=()=>'Video up to '+limits.seconds/60+' minutes and '+limits.video+' MB · Photo up to '+limits.photo+' MB';
 // Activities and albums added on the phone belong to the class, not to the teacher.
 const bookKey='bba-s7-app-class-v1',book=()=>{try{return JSON.parse(localStorage.getItem(bookKey))||{}}catch{return {}}};
 const bookOf=(rooms,kind)=>{const all=book();return unique(rooms.flatMap(c=>all[c]?.[kind]||[]))};
@@ -43,7 +44,7 @@ function notices(d){
 const comment=p=>{const l=p.status==='Sent back'&&p.log.find(l=>l.action==='Sent back');return l?'<div class="alert7 warn7"><b>Sent back</b><p>'+esc(l.info)+'</p>'+small(l.by+' · '+l.at)+'</div>':''};
 function side(d){
  return '<h3>Teacher App · BBA-235</h3><label>Tài khoản'+select('account',[P.teacher,P.co],author)+'</label>'+small('Giáo viên · '+assigned().length+' lớp')+
- check('Duyệt bài trước khi đăng','review','',d.review)+check('Giả lập mất kết nối','offline','',offline)+'<label>Dung lượng video tối đa theo Brand (MB)'+select('videoLimit',['100','200','300'],String(limits.video))+'</label>'+'<details><summary>Quyền sử dụng hình ảnh</summary>'+P.fans.flatMap(c=>P.classes[c]).map(n=>check(n,'consent',n,!forbidden(d,n),d.removed.includes(n))).join('')+'</details>'+
+ check('Duyệt bài trước khi đăng','review','',d.review)+check('Giả lập mất kết nối','offline','',offline)+'<label>Dung lượng video tối đa theo Brand (MB)'+select('videoLimit',['100','200','300'],String(limits.video))+'</label><label>Dung lượng ảnh tối đa theo Brand (MB)'+select('photoLimit',['10','20','30'],String(limits.photo))+'</label>'+'<details><summary>Quyền sử dụng hình ảnh</summary>'+P.fans.flatMap(c=>P.classes[c]).map(n=>check(n,'consent',n,!forbidden(d,n),d.removed.includes(n))).join('')+'</details>'+
  '<a target="_blank" rel="noopener" href="'+(location.pathname==='/parents.html'&&location.hostname.includes('prototypeweb')?'/index.html?sprint=7&tab=moderation':'/s7-web/index.html?screen=moderation')+'">Mở Web duyệt bài ↗</a>'+small('Dùng liên kết này để hai màn hình dùng chung dữ liệu trên trình duyệt. Chỉ dùng tệp mẫu khi thử nghiệm.')+'<hr>'+b('Xem với vai trò phụ huynh','parents')+small('Kiểm tra bảng tin, album và lời nhắn riêng của trẻ.')
 }
 function teacherList(d){
@@ -61,9 +62,9 @@ function compose(d){
  const t=target(),rooms=roomsOf(draft),kids=t.children??draft.children,tags=t.tags??draft.tags,event=draft.type==='Event';
  const prev=d.posts.filter(p=>roomsOf(p).some(c=>rooms.includes(c))),used=prev.flatMap(p=>P.live(p).flatMap(x=>P.tags(p,x)));
  const domains=unique([...domainsOf(rooms),...tags.filter(x=>oldDomains.includes(x))]);
- const activities=P.activeTags(d,rooms);
+ const activities=unique([...P.activeTags(d,rooms),...bookOf(rooms,'activities')]);
  const tagBox=box('<h3>Tag children</h3>'+(rooms.map(c=>(event?'<h4>'+esc(c)+'</h4>':'')+P.classes[c].map(n=>check(n,'children',n,kids.includes(n),forbidden(d,n))).join('')).join('')||small('Choose a class first.')))+
-  box('<details open><summary>Learning domain</summary>'+small('From the Checklist Template of '+(rooms.map(c=>c.split(' · ')[0]).join(', ')||'the class'))+domains.map(n=>check(n,'tags',n,tags.includes(n))).join('')+'</details><details open><summary>Activity</summary>'+small('Managed by HQ for your brand.')+activities.map(n=>check(n,'tags',n,tags.includes(n))).join('')+'</details>');
+  box('<details open><summary>Learning domain</summary>'+small('From the Checklist Template of '+(rooms.map(c=>c.split(' · ')[0]).join(', ')||'the class'))+domains.map(n=>check(n,'tags',n,tags.includes(n))).join('')+'</details><details open><summary>Activity</summary>'+small('Choose an activity or add one for the selected classes.')+activities.map(n=>check(n,'tags',n,tags.includes(n))).join('')+row('<input id="classActivity" placeholder="New activity" aria-label="New activity">',b('Add','createActivity'))+'</details>');
  if(idx>=0)return box(P.media(t)+small('Changes apply to this item only.'))+tagBox+hot('Done','done');
  const tagged=P.live(draft).length?P.all(draft):draft.children,albums=unique([...prev.map(p=>p.album),...bookOf(rooms,'albums'),draft.album].filter(Boolean));
  return comment(draft)+box('<h4>Type *</h4><div class="seg7">'+['Class','Event'].map(x=>b(x,'type',x,x===draft.type?'hot7':'')).join('')+'</div>'+
@@ -73,7 +74,7 @@ function compose(d){
   '<label>Caption<input data-text="caption" value="'+esc(draft.caption)+'" placeholder="Give this update a title"></label><label>Post content<textarea data-text="content" placeholder="What happened today?">'+esc(draft.content)+'</textarea></label>')+tagBox+
  box('<h3>Note for each tagged child (optional)</h3>'+(tagged.length?small('Only the parents of that child read this note.')+tagged.map(n=>'<label>'+esc(n)+'<textarea data-text="note:'+esc(n)+'" placeholder="What did '+esc(n.split(' ')[0])+' do or learn?">'+esc(draft.notes[n]||'')+'</textarea></label>').join(''):small('Tag a child to write a note for their parents.')))+
  box('<label>Audience<select data-key="audience" aria-label="Audience">'+['Whole class','Tagged children only'].map(x=>'<option value="'+x+'"'+(x===draft.audience?' selected':'')+'>'+audienceName({type:draft.type,audience:x})+'</option>').join('')+'</select></label>'+small(draft.audience==='Whole class'?'Every parent of '+(rooms.join(', ')||'the class')+' sees this update.':'Only parents of the tagged children see this update.')+
-  '<label>Class album'+select('album',['No album',...albums],draft.album||'No album')+'</label>'+row('<input id="newAlbum" aria-label="New album" placeholder="New album">',b('Add','addAlbum'))+small('A new album belongs to '+(rooms.join(', ')||'the class')+'.'))+albumPlan(draft)+hot('Next','next')
+  '<label>Class album *'+select('album',['Choose an album',...albums],draft.album||'Choose an album')+'</label>'+row('<input id="newAlbum" aria-label="New album" placeholder="New album">',b('Add','addAlbum'))+small('A new album belongs to '+(rooms.join(', ')||'the class')+'.'))+albumPlan(draft)+hot('Next','next')
 }
 function parents(d){
  const feed=d.posts.slice().sort(newest).map(p=>[p,seen(d,p,parent)]).filter(([,x])=>x.length);
@@ -109,11 +110,17 @@ function validate(d){
  if(!kids.length&&draft.audience!=='Whole class')return 'Tag at least one child.';
  const bad=kids.find(n=>forbidden(d,n)||!roomKids(draft).includes(n));
  if(bad)return bad+' no longer has media consent. Remove this child to send.';
+ if(!draft.album?.trim())return 'Choose an album.';
 }
 const allDomains=()=>unique([...oldDomains,...domainsOf(P.fans)]);
 // Children, learning domains and activities of a class that is no longer chosen cannot stay on the update.
+function resetTags(){
+ Object.assign(draft,{children:[],tags:[],notes:{},album:'',domainNames:undefined});
+ for(const x of draft.assets){delete x.tags;delete x.children}
+ idx=-1
+}
 function keepKids(){
- const rooms=roomsOf(draft),here=[...domainsOf(rooms),...P.activeTags(P.read(),rooms)],elsewhere=[...allDomains(),...bookOf(P.fans,'activities')],own=a=>a.filter(x=>here.includes(x)||!elsewhere.includes(x));
+ const rooms=roomsOf(draft),here=[...domainsOf(rooms),...P.activeTags(P.read(),rooms),...bookOf(rooms,'activities')],elsewhere=[...allDomains(),...bookOf(P.fans,'activities')],own=a=>a.filter(x=>here.includes(x)||!elsewhere.includes(x));
  draft.tags=own(draft.tags);for(const x of draft.assets)if(x.tags)x.tags=own(x.tags);
  const ok=roomKids(draft),only=a=>a.filter(n=>ok.includes(n));draft.children=only(draft.children);
  for(const x of draft.assets)if(x.children)x.children=only(x.children);
@@ -172,11 +179,18 @@ function teacherAction(k,v,d){
  if(k==='one')idx=+v;
  if(k==='done')idx=-1;
  if(k==='type'&&v!==draft.type){
-  const keep=draft.classes.includes(room)?room:draft.classes[0]||draft.cls,lost=v==='Class'&&P.all(draft).some(n=>!P.classes[keep].includes(n));
-  if(!lost||confirm('Keep only '+keep+' and clear children from other classes?')){draft.type=v;if(v==='Class'){draft.cls=keep;draft.classes=[keep]}else draft.classes=[draft.cls];keepKids()}
+  const keep=draft.classes.includes(room)?room:draft.classes[0]||room;
+  draft.type=v;draft.cls=keep;draft.classes=[keep];resetTags()
  }
  if(k==='camera')screen='camera';
- if(k==='addAlbum'){const val=$('newAlbum').value.trim();if(val){addToBook(roomsOf(draft),'albums',val);draft.album=val}}
+ if(k==='createActivity'){
+  const rooms=roomsOf(draft),val=$('classActivity').value.trim();
+  if(!rooms.length){err='Choose a class.';return}
+  if(!val){err='Enter an activity.';return}
+  if(domainsOf(rooms).includes(val)){err='Choose a different name from a learning domain.';return}
+  const item=target();addToBook(rooms,'activities',val);item.tags=unique([...(item.tags??draft.tags),val])
+ }
+ if(k==='addAlbum'){if(!roomsOf(draft).length){err='Choose a class.';return}const val=$('newAlbum').value.trim();if(val){addToBook(roomsOf(draft),'albums',val);draft.album=val}}
  if(k==='remove')draft.assets.splice(+v,1);
 
  if(k==='next'||k==='send'){
@@ -337,13 +351,13 @@ document.addEventListener('change',async e=>{
  if(k==='consent'){d.denied=on?d.denied.filter(n=>n!==v):unique([...d.denied,v]);P.write(d)}
  if(k==='account'){author=v;room=assigned()[0];screen='list';idx=-1}
  if(k==='room'){room=v;screen='list'}
- if(k==='videoLimit')limits.video=+v;
- if(k==='album')draft.album=v==='No album'?'':v;
+ if(['videoLimit','photoLimit'].includes(k))localStorage.setItem(brandKey()+k.replace('Limit',''),v);
+ if(k==='album')draft.album=v==='Choose an album'?'':v;
  if(k==='statusFilter')filter=v;
  if(k==='cls'||k==='rooms'){
-  const next=k==='cls'?[v]:P.fans.filter(c=>c===v?on:draft.classes.includes(c)),stay=next.flatMap(c=>P.classes[c]);
-  if(!P.all(draft).concat(draft.children).some(n=>!stay.includes(n))||confirm('Change class and clear tagged children and private notes?')){
-   draft.classes=next;draft.cls=next[0]||'';draft.album='';keepKids()
+  const next=k==='cls'?[v]:P.fans.filter(c=>c===v?on:draft.classes.includes(c));
+  if(next.join()!==draft.classes.join()){
+   draft.classes=next;draft.cls=next[0]||'';resetTags()
   }
  }
  if(k==='tags'||k==='children'){
