@@ -290,9 +290,11 @@
       "author": "Đạt",
       "text": "Tag childer:\nHiển thị các trẻ thuộc các lớp đã được chọn",
       "at": "2026-12-30T02:46:34.386Z",
-      "status": "open",
-      "version": 0,
-      "replies": []
+      "status": "resolved",
+      "version": 1,
+      "replies": [],
+      "statusBy": "Claude",
+      "statusAt": "2026-12-30T06:45:36.666Z"
     },
     {
       "id": "d7352419-ee96-4e29-b346-a6c4843e80a8",
