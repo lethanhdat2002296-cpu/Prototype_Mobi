@@ -226,8 +226,8 @@
       "author": "Đạt",
       "text": "Mở thư viện ảnh của điện thoại. Ngoài ảnh còn cho phép thêm cả Video nữa nha. Nhưng giới hạn chỉ được 2min -> Dung lượng khoản bao nhiêu là hợp lí mày thinkink giúp tao (Tùy thuộc vào mỗi Brand quy định",
       "at": "2026-12-30T02:19:15.509Z",
-      "status": "open",
-      "version": 2,
+      "status": "resolved",
+      "version": 3,
       "replies": [],
       "history": [
         {
@@ -242,7 +242,9 @@
         }
       ],
       "editedBy": "Đạt",
-      "editedAt": "2026-12-30T02:42:00.615Z"
+      "editedAt": "2026-12-30T02:42:00.615Z",
+      "statusBy": "Claude",
+      "statusAt": "2026-12-30T06:45:34.101Z"
     },
     {
       "id": "aafb6c78-ea17-430a-bf93-dcdfd08d27ed",
