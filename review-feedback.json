@@ -315,9 +315,11 @@
       "author": "Đạt",
       "text": "Learning Domain:\n- Được lấy từ Checklist Template hiển thị lên (chỉ Domain)",
       "at": "2026-12-30T02:48:07.686Z",
-      "status": "open",
-      "version": 0,
-      "replies": []
+      "status": "resolved",
+      "version": 1,
+      "replies": [],
+      "statusBy": "Claude",
+      "statusAt": "2026-12-30T06:45:37.975Z"
     },
     {
       "id": "eb6e6a4e-81f3-41af-ad1a-ff0ae6e1e2f5",
