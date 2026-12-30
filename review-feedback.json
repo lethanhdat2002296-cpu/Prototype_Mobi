@@ -108,6 +108,29 @@
       "status": "open",
       "version": 0,
       "replies": []
+    },
+    {
+      "id": "3939e2dc-b984-488f-825b-fe5fa8e25231",
+      "module": "mobi-235",
+      "pane": "updates",
+      "number": 2,
+      "anchor": {
+        "path": "#app > div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1) > label:nth-of-type(1) > select:nth-of-type(1)",
+        "x": 0.43789808917197454,
+        "y": 0.39783653846153844,
+        "state": {
+          "parent": "Rachel Tan",
+          "view": "updates",
+          "child": "emma"
+        },
+        "label": "Choose class K1 · Sunflowers K2 · Daisies"
+      },
+      "author": "Đạt",
+      "text": "Chỗ này sẽ tự điền class do tạo post sẽ phải ở đúng lớp đó tạo không cho đứng ở lớp A tạo cho lớp B được",
+      "at": "2026-12-30T02:13:20.712Z",
+      "status": "open",
+      "version": 0,
+      "replies": []
     }
   ]
 }
