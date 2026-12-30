@@ -204,11 +204,20 @@
         "label": "Pick from library"
       },
       "author": "Đạt",
-      "text": "Mở thư viện ảnh của điện thoại",
+      "text": "Mở thư viện ảnh của điện thoại. Ngoài ảnh còn cho phép thêm cả Video nữa nha. Nhưng giới hạn chỉ được 2min -> Dung lượng khoản bao nhiêu là hợp lí mày thinkink giúp tao",
       "at": "2026-12-30T02:19:15.509Z",
       "status": "open",
-      "version": 0,
-      "replies": []
+      "version": 1,
+      "replies": [],
+      "history": [
+        {
+          "text": "Mở thư viện ảnh của điện thoại",
+          "by": "Đạt",
+          "at": "2026-12-30T02:19:15.509Z"
+        }
+      ],
+      "editedBy": "Đạt",
+      "editedAt": "2026-12-30T02:22:15.266Z"
     }
   ]
 }
