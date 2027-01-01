@@ -21,7 +21,7 @@ function seed(){
  noah.log[0].at=noah.at;
  const art=make('s1','Posted','Painting outdoors',teacher,['Mia Wong'],1);art.at=art.log[0].at='12/06/2026, 11:01:00';
  const back=make('s2','Sent back','Growing our first flowers',teacher,['Emma Tan'],2);back.log.push({action:'Waiting for review',by:teacher,info:'',at:'21/12/2026, 16:20:00'});
- return {review:true,activities:activities(),denied:['Noah Lee'],removed:['Leo Lim'],history:[{at:'19/12/2026, 00:05:00',child:'Leo Lim',reason:'Graduated',leave:'2026-12-18',cut:'2026-12-19',months:0,tags:1,hidden:1,result:'Completed'}],
+ return {review:policy('approval'),activities:activities(),denied:['Noah Lee'],removed:['Leo Lim'],history:[{at:'19/12/2026, 00:05:00',child:'Leo Lim',reason:'Graduated',leave:'2026-12-18',cut:'2026-12-18',months:0,tags:1,hidden:1,result:'Completed'}],
   posts:[make('s3','Waiting for review','A walk in the garden',co,['Liam Ng'],3),back,art,noah,leo]}
 }
 // Activity tags are kept by HQ in one list for each brand, so every class uses the same words. An empty brand means all brands.
@@ -30,6 +30,9 @@ const OLD_DOMAINS={Discovery:'Social-Emotional',Language:'Literacy'};
 function read(){
  const d=JSON.parse(localStorage.getItem(key));
  if(!d)return seed();
+ d.review=policy('approval');
+ const due=(d.queue||[]).filter(r=>r.result==='Scheduled'&&r.cut<=localDay());
+ if(due.length){for(const r of due)execute(d,r,localDay());write(d)}
  d.activities??=activities();
  const examples=seed().posts;
  for(const p of d.posts){
@@ -42,7 +45,7 @@ function read(){
  return d
 }
 function write(d){localStorage.setItem(key,JSON.stringify({...d,posts:d.posts.map(p=>normalize({...p}))}))}
-const live=p=>p.assets.filter(x=>!x.removed),kids=(p,x)=>x.children??p.children,tags=(p,x)=>x.tags??p.tags,all=p=>[...new Set(live(p).flatMap(x=>kids(p,x)))];
+const live=p=>p.assets.filter(x=>!x.removed),kids=(p,x)=>x.children??p.children,tags=(p,x)=>x.tags??p.tags,all=p=>[...new Set(live(p).length?live(p).flatMap(x=>kids(p,x)):p.children)];
 // Every child tagged in the post or in one of its photos, once each.
 const tagged=p=>[...new Set([...p.children,...all(p)])].sort((a,b)=>a.localeCompare(b));
 // An event update can be for several classes. A class update is for one.
@@ -110,12 +113,62 @@ function collections(posts,preview=false){
  return [...groups.values()]
 }
 
+function policy(k,site=metadata[fans[0]],db=JSON.parse(localStorage.getItem('s6-comms-settings-v1')||'{}')){
+ const {centre,brand,country='Singapore'}=site,skip=db.communicationExceptions?.[centre]?.[k];
+ const rec=db.communication?.[centre]?.[k]||(!skip?.centre&&db.allCommunication?.centre?.[k])||
+  (!skip?.brand&&(db.brandCommunication?.[brand]?.[k]||db.allCommunication?.brand?.[k]))||
+  (!skip?.country&&(db.countryCommunication?.[country]?.[k]||db.allCommunication?.country?.[k]));
+ if(rec)return rec.value;
+ if(!db.postPolicySeeded&&k==='approval'&&['Malaysia','Singapore'].includes(country))return country==='Malaysia';
+ return db.communicationDefaults?.[k]?.value??(k==='removal'?0:false)
+}
+function inAudience(p,child){
+ return p.status==='Posted'&&rooms(p).some(c=>classes[c]?.includes(child))&&(p.audience==='Whole class'||all(p).includes(child))
+}
 function visible(d,p,child){
- if(p.status!=='Posted'||!rooms(p).some(c=>classes[c]?.includes(child))||d.removed.includes(child))return [];
- return live(p).filter(x=>{const k=kids(p,x);return (!k.length||k.some(c=>!d.removed.includes(c)))&&(p.audience==='Whole class'||k.includes(child))})
+ if(!inAudience(p,child))return [];
+ return live(p).filter(x=>{
+  const k=kids(p,x);
+  if(k.length&&(d.removed.includes(child)&&k.includes(child)||k.every(c=>d.removed.includes(c))))return false;
+  return p.audience==='Whole class'||k.includes(child)
+ })
+}
+const showPost=(d,p,child)=>inAudience(p,child)&&(!live(p).length||visible(d,p,child).length>0);
+const localDay=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Singapore'}).format(new Date());
+function impact(d,child){
+ let hidden=0,tags=0;const posts=new Set(),albums=new Set(),files=new Set();
+ for(const p of d.posts.filter(x=>x.status==='Posted'))for(const x of live(p)){
+  const k=kids(p,x);if(!k.includes(child))continue;
+  posts.add(p.id);for(const group of destinations(p,x))albums.add(group.key);
+  if(files.has(x.ref||x))continue;files.add(x.ref||x);
+  if(k.some(n=>n!==child&&!d.removed.includes(n)))tags++;else hidden++
+ }
+ return {hidden,tags,posts:posts.size,albums:albums.size}
+}
+function execute(d,r,day,error=false,manual='',by='System'){
+ if(r.result==='Completed'||r.result==='Cancelled'||d.removed.includes(r.child))return;
+ if(!manual&&day<r.cut)return;
+ const stats=impact(d,r.child);
+ r.result=error?'Failed':'Completed';
+ if(!error){r.stats=stats;d.removed.push(r.child)}
+ d.history.unshift({...r,...stats,manual,by,at:when(),run:day})
+}
+function schedule(d,child,reason,leave,run,returned='',error=false){
+ if(!['Graduated','Withdrawn'].includes(reason)||d.removed.includes(child))return;
+ const queue=d.queue??=[];
+ let r=queue.find(x=>x.child===child&&x.result!=='Cancelled');
+ if(!r){
+  const months=policy('removal');
+  r={id:crypto.randomUUID(),child,reason,leave,months,cut:removalDate(leave,months),result:'Scheduled'};
+  queue.unshift(r)
+ }
+ if(returned&&returned>=r.leave&&returned<r.cut&&returned<=run){
+  r.result='Cancelled';d.history.unshift({...r,returned,at:when(),tags:0,hidden:0})
+ }else execute(d,r,run,error);
+ return r
 }
 function removalDate(leave,months){
- const d=new Date(leave+'T00:00Z'),n=d.getUTCDate();d.setUTCDate(1);d.setUTCMonth(d.getUTCMonth()+months+1);d.setUTCDate(0);d.setUTCDate(Math.min(n,d.getUTCDate())+1);return d.toISOString().slice(0,10)
+ const d=new Date(leave+'T00:00Z'),n=d.getUTCDate();d.setUTCDate(1);d.setUTCMonth(d.getUTCMonth()+months+1);d.setUTCDate(0);d.setUTCDate(Math.min(n,d.getUTCDate()));return d.toISOString().slice(0,10)
 }
 function persistAsset(id,file){
  return new Promise((resolve,reject)=>{
@@ -137,5 +190,5 @@ function media(x,cls=''){
  return '<'+tag+' class="'+cls+'" '+(x.ref?'data-file="'+x.ref+'"':'src="'+x.src+'"')+'>'+(x.kind==='video'?'</video>':'')
 }
 function hydrate(){document.querySelectorAll('[data-file]').forEach(async el=>{const id=el.dataset.file;if(!urls.has(id)){const file=await persistAsset(id);if(!file)return;urls.set(id,URL.createObjectURL(file))}el.src=urls.get(id)})}
-return {domainsFor,activeTags,metadata,collections,destinations,snapshotDomains,isEvent,read,write,seed,classes,fans,teacher,co,when,sample,live,kids,tags,all,tagged,rooms,visible,removalDate,upload,media,hydrate,key}
+return {inAudience,showPost,localDay,impact,execute,schedule,policy,domainsFor,activeTags,metadata,collections,destinations,snapshotDomains,isEvent,read,write,seed,classes,fans,teacher,co,when,sample,live,kids,tags,all,tagged,rooms,visible,removalDate,upload,media,hydrate,key}
 })();

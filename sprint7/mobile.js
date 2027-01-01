@@ -44,13 +44,13 @@ function notices(d){
 const comment=p=>{const l=p.status==='Sent back'&&p.log.find(l=>l.action==='Sent back');return l?'<div class="alert7 warn7"><b>Sent back</b><p>'+esc(l.info)+'</p>'+small(l.by+' · '+l.at)+'</div>':''};
 function side(d){
  return '<h3>Teacher App · BBA-235</h3><label>Tài khoản'+select('account',[P.teacher,P.co],author)+'</label>'+small('Giáo viên · '+assigned().length+' lớp')+
- check('Duyệt bài trước khi đăng','review','',d.review)+check('Giả lập mất kết nối','offline','',offline)+'<label>Dung lượng video tối đa theo Brand (MB)'+select('videoLimit',['100','200','300'],String(limits.video))+'</label><label>Dung lượng ảnh tối đa theo Brand (MB)'+select('photoLimit',['10','20','30'],String(limits.photo))+'</label>'+'<details><summary>Quyền sử dụng hình ảnh</summary>'+P.fans.flatMap(c=>P.classes[c]).map(n=>check(n,'consent',n,!forbidden(d,n),d.removed.includes(n))).join('')+'</details>'+
+ check('Giả lập mất kết nối','offline','',offline)+'<label>Dung lượng video tối đa theo Brand (MB)'+select('videoLimit',['100','200','300'],String(limits.video))+'</label><label>Dung lượng ảnh tối đa theo Brand (MB)'+select('photoLimit',['10','20','30'],String(limits.photo))+'</label>'+'<details><summary>Quyền sử dụng hình ảnh</summary>'+P.fans.flatMap(c=>P.classes[c]).map(n=>check(n,'consent',n,!forbidden(d,n),d.removed.includes(n))).join('')+'</details>'+
  '<a target="_blank" rel="noopener" href="'+(location.pathname==='/parents.html'&&location.hostname.includes('prototypeweb')?'/index.html?sprint=7&tab=moderation':'/s7-web/index.html?screen=moderation')+'">Mở Web duyệt bài ↗</a>'+small('Dùng liên kết này để hai màn hình dùng chung dữ liệu trên trình duyệt. Chỉ dùng tệp mẫu khi thử nghiệm.')+'<hr>'+b('Xem với vai trò phụ huynh','parents')+small('Kiểm tra bảng tin, album và lời nhắn riêng của trẻ.')
 }
 function teacherList(d){
  const rows=d.posts.filter(p=>roomsOf(p).includes(room)&&(filter==='All statuses'||p.status===filter)).sort(newest);
  return notices(d).map(n=>'<div class="alert7 warn7" role="status"><b>'+esc(n.title)+'</b><p>'+esc(n.text)+'</p>'+row(small(n.at),b('View','view',n.target))+'</div>').join('')+select('statusFilter',['All statuses','Waiting for review','Sent back','Posted'],filter)+
- '<div style="height:12px"></div>'+(rows.map(p=>box(P.media(P.live(p)[0])+row('<b>'+esc(roomsOf(p).join(', '))+'</b>',badge(p.status))+small((p.type==='Event'?'Event · ':'')+p.author+' · '+p.at)+'<p><b>'+esc(p.caption)+'</b></p>'+(p.content?'<p>'+esc(p.content)+'</p>':'')+b('View update','view',p.id,'wide7'))).join('')||small('No matching updates.'))
+ '<div style="height:12px"></div>'+(rows.map(p=>box((P.live(p).length?P.media(P.live(p)[0]):'')+row('<b>'+esc(roomsOf(p).join(', '))+'</b>',badge(p.status))+small((p.type==='Event'?'Event · ':'')+p.author+' · '+p.at)+'<p><b>'+esc(p.caption)+'</b></p>'+(p.content?'<p>'+esc(p.content)+'</p>':'')+b('View update','view',p.id,'wide7'))).join('')||small('No matching updates.'))
 }
 function preview(p){
  return comment(p)+box(row('<b>'+esc(roomsOf(p).join(', '))+'</b>',badge(p.status||'Preview'))+small((p.type||'Class')+' update · '+p.author+' · '+(p.at||'Now'))+'<p><b>'+esc(p.caption)+'</b></p>'+(p.content?'<p>'+esc(p.content)+'</p>':'')+P.live(p).map(x=>line(P.media(x)+small(P.kids(p,x).join(', '))+small(P.tags(p,x).join(' · ')))).join('')+
@@ -69,20 +69,20 @@ function compose(d){
  const tagged=P.live(draft).length?P.all(draft):draft.children,albums=unique([...prev.map(p=>p.album),...bookOf(rooms,'albums'),draft.album].filter(Boolean));
  return comment(draft)+box('<h4>Type *</h4><div class="seg7">'+['Class','Event'].map(x=>b(x,'type',x,x===draft.type?'hot7':'')).join('')+'</div>'+
   (event?'<h4>Classes *</h4>'+small('An event goes to every class you choose.')+assigned().map(c=>check(c,'rooms',c,rooms.includes(c))).join(''):'<label>Class *'+select('cls',assigned(),draft.cls)+'</label>'))+
- box('<h4>Photos and videos *</h4>'+small(limitText())+'<div class="strip7">'+draft.assets.map((x,i)=>'<div>'+P.media(x)+row(b('Edit','one',i),b('Remove','remove',i,'plain7'))+'</div>').join('')+'</div>'+
+ box('<h4>Photos and videos</h4>'+small(limitText())+'<div class="strip7">'+draft.assets.map((x,i)=>'<div>'+P.media(x)+row(b('Edit','one',i),b('Remove','remove',i,'plain7'))+'</div>').join('')+'</div>'+
   (busy?small('Reading files…'):row(b('Take photo or video','camera'),'<label class="file7">Pick from library<input hidden multiple data-key="file" type="file" accept="image/*,video/*"></label>'))+
   '<label>Caption<input data-text="caption" value="'+esc(draft.caption)+'" placeholder="Give this update a title"></label><label>Post content<textarea data-text="content" placeholder="What happened today?">'+esc(draft.content)+'</textarea></label>')+tagBox+
  box('<h3>Note for each tagged child (optional)</h3>'+(tagged.length?small('Only the parents of that child read this note.')+tagged.map(n=>'<label>'+esc(n)+'<textarea data-text="note:'+esc(n)+'" placeholder="What did '+esc(n.split(' ')[0])+' do or learn?">'+esc(draft.notes[n]||'')+'</textarea></label>').join(''):small('Tag a child to write a note for their parents.')))+
  box('<label>Audience<select data-key="audience" aria-label="Audience">'+['Whole class','Tagged children only'].map(x=>'<option value="'+x+'"'+(x===draft.audience?' selected':'')+'>'+audienceName({type:draft.type,audience:x})+'</option>').join('')+'</select></label>'+small(draft.audience==='Whole class'?'Every parent of '+(rooms.join(', ')||'the class')+' sees this update.':'Only parents of the tagged children see this update.')+
-  '<label>Class album *'+select('album',['Choose an album',...albums],draft.album||'Choose an album')+'</label>'+row('<input id="newAlbum" aria-label="New album" placeholder="New album">',b('Add','addAlbum'))+small('A new album belongs to '+(rooms.join(', ')||'the class')+'.'))+albumPlan(draft)+hot('Next','next')
+  '<label>Class album'+(draft.assets.length?' *':'')+select('album',['Choose an album',...albums],draft.album||'Choose an album')+'</label>'+row('<input id="newAlbum" aria-label="New album" placeholder="New album">',b('Add','addAlbum'))+small('A new album belongs to '+(rooms.join(', ')||'the class')+'.'))+albumPlan(draft)+hot('Next','next')
 }
 function parents(d){
- const feed=d.posts.slice().sort(newest).map(p=>[p,seen(d,p,parent)]).filter(([,x])=>x.length);
+ const feed=d.posts.slice().sort(newest).map(p=>[p,seen(d,p,parent)]).filter(([p])=>P.showPost(d,p,parent));
  const own=p=>roomsOf(p).filter(c=>P.classes[c]?.includes(parent)),labels=(p,x)=>P.destinations(p,x,parent).map(g=>g.key);
  const albums=unique(['Feed',...feed.flatMap(([p,a])=>a.flatMap(x=>labels(p,x)))]);if(!albums.includes(album))album='Feed';
  return box(select('parent',P.fans.flatMap(k=>P.classes[k]),parent)+select('albumFilter',albums,album)+small(feed.length+' class notifications'))+(feed.map(([p,a])=>{
- const visible=a.filter(x=>album==='Feed'||labels(p,x).includes(album));if(!visible.length)return '';
- return box('<b>'+esc(p.author)+'</b>'+small((p.type==='Event'?'Event · ':'')+own(p).join(', ')+' · '+p.at)+visible.map(x=>P.media(x)).join('')+'<b>'+esc(p.caption)+'</b>'+(p.content?'<p>'+esc(p.content)+'</p>':'')+(p.notes[parent]&&P.all(p).includes(parent)?line('<b>Note for '+esc(parent)+'</b><p>'+esc(p.notes[parent])+'</p>'):''))
+ const visible=a.filter(x=>album==='Feed'||labels(p,x).includes(album));if(!visible.length&&album!=='Feed')return '';
+ return box('<b>'+esc(p.author)+'</b>'+small((p.type==='Event'?'Event · ':'')+own(p).join(', ')+' · '+p.at)+visible.map(x=>P.media(x)).join('')+'<b>'+esc(p.caption)+'</b>'+(p.content?'<p>'+esc(p.content)+'</p>':'')+(!d.removed.includes(parent)&&p.notes[parent]&&P.all(p).includes(parent)?line('<b>Note for '+esc(parent)+'</b><p>'+esc(p.notes[parent])+'</p>'):''))
  }).join('')||small('No updates yet.'))
 }
 function teacher(d){
@@ -91,7 +91,7 @@ function teacher(d){
  if(screen==='parents')return parents(d);
  if(screen==='camera')return cameraPage();
  if(screen==='compose')return compose(d);
- if(screen==='preview')return preview(draft)+(d.review?small('Reviewer · Centre Director or assigned reviewer'):'')+hot(d.review?(draft.id?'Resubmit':'Send for review'):'Post','send');
+ if(screen==='preview')return preview(draft)+((draft.id||d.review)?small('Reviewer · Centre Director or assigned reviewer'):'')+hot((draft.id||d.review)?(draft.id?'Resubmit':'Send for review'):'Post','send');
  return teacherList(d)
 }
 // Same labels and separators as the Web change log: 'Caption · old → new / Children · old → new'.
@@ -105,12 +105,12 @@ function validate(d){
  if(busy)return 'Wait for uploads to finish.';
  const rooms=roomsOf(draft);
  if(!rooms.length||!rooms.every(c=>assigned().includes(c)))return 'Choose a class.';
- if(!draft.assets.length)return 'Add at least one photo or video.';
+ if(!draft.assets.length&&!draft.caption?.trim()&&!draft.content?.trim())return 'Enter a caption or post content.';
  const kids=P.all(draft);
  if(!kids.length&&draft.audience!=='Whole class')return 'Tag at least one child.';
- const bad=kids.find(n=>forbidden(d,n)||!roomKids(draft).includes(n));
+ const bad=P.tagged(draft).find(n=>forbidden(d,n)||!roomKids(draft).includes(n));
  if(bad)return bad+' no longer has media consent. Remove this child to send.';
- if(!draft.album?.trim())return 'Choose an album.';
+ if(draft.assets.length&&!draft.album?.trim())return 'Choose an album.';
 }
 const allDomains=()=>unique([...oldDomains,...domainsOf(P.fans)]);
 // Children, learning domains and activities of a class that is no longer chosen cannot stay on the update.
@@ -198,10 +198,10 @@ function teacherAction(k,v,d){
   if(k==='next'){screen='preview';return}
   if(offline||!navigator.onLine){err='Could not send. Please try again.';return}
   if(draft.id&&(!p||p.status!=='Sent back'||p.author!==author||p.at!==draft.at)){err='Already processed.';return}
-  const status=d.review?'Waiting for review':'Posted',at=P.when(),id=draft.id||crypto.randomUUID();
+  const status=(draft.id||d.review)?'Waiting for review':'Posted',at=P.when(),id=draft.id||crypto.randomUUID();
   const notes=Object.fromEntries(Object.entries(draft.notes).filter(([k,v])=>v?.trim()&&P.all(draft).includes(k)));
   const {classes:rooms,...rest}=P.snapshotDomains(draft),scope=draft.type==='Event'?{cls:rooms[0],classes:rooms}:{};
-  d.posts=[{...rest,...scope,id,status,at,notes,log:[{action:draft.id&&d.review?'Resubmitted':status,by:author,at,info:draft.id?changes(p,{...draft,notes}):''},...(draft.id?draft.log:[{action:'Created',by:author,at,info:''}])]},...d.posts.filter(x=>x.id!==id)];P.write(d);screen='view';selected=id;filter='All statuses';if(!roomsOf(d.posts[0]).includes(room))room=roomsOf(d.posts[0])[0]
+  d.posts=[{...rest,...scope,id,status,at,notes,log:[{action:draft.id?'Resubmitted':status,by:author,at,info:draft.id?changes(p,{...draft,notes}):''},...(draft.id?draft.log:[{action:'Created',by:author,at,info:''}])]},...d.posts.filter(x=>x.id!==id)];P.write(d);screen='view';selected=id;filter='All statuses';if(!roomsOf(d.posts[0]).includes(room))room=roomsOf(d.posts[0])[0]
  }
 }
 const family=['Emma Tan · Singapore','Ethan Tan · Singapore','Mia Wong · Singapore','Adam Rahman · Malaysia'],states=['Active','Replaced by a new mandate','Not set up','Pending with parent','Pending with bank','Rejected','No longer active'];
@@ -346,7 +346,7 @@ document.addEventListener('change',async e=>{
   for(const file of files)try{const max=file.type.startsWith('video/')?limits.video:limits.photo;if(file.size>max*1048576)throw Error('Maximum '+(max===limits.photo?'photo':'video')+' size is '+max+' MB.');current.assets.push(await P.upload(file))}catch(e){err=e.message}
   busy=false;if(!active()||draft!==current||!isTeacher())return
  }
- if(k==='review'){d.review=on;P.write(d)}
+
  if(k==='offline')offline=on;
  if(k==='consent'){d.denied=on?d.denied.filter(n=>n!==v):unique([...d.denied,v]);P.write(d)}
  if(k==='account'){author=v;room=assigned()[0];screen='list';idx=-1}

@@ -41,7 +41,7 @@ test('PayNow uses the outstanding balance and is refused after any change (AC-02
  for(const k of Object.keys(race7)){go('AC-010');simulate=k;page();feeAction('pay','PAY-1');assert.equal(screen,'bill',k);yes(err,/payment has just been updated/);no(giro(),/Pay now/)}
 }));
 test('Teacher validation, global tags, send-time consent and review setting',()=>run(
-"const d=P.seed();draft=fresh();draft.cls=P.fans[0];assert.ok(validate(d));draft.assets.push(P.sample());draft.album='Art';draft.audience='Tagged children only';assert.ok(validate(d));draft.children=['Emma Tan'];assert.equal(validate(d),undefined);d.denied.push('Emma Tan');teacherAction('send','',d);assert.match(err,/consent/);assert.equal(d.posts.length,5);d.denied=[];teacherAction('send','',d);assert.equal(d.posts[0].status,'Waiting for review');d.review=false;teacherAction('send','',d);assert.equal(d.posts[0].status,'Posted')"));
+"const d=P.seed();draft=fresh();draft.cls=P.fans[0];assert.ok(validate(d));draft.assets.push(P.sample());draft.album='Art';draft.audience='Tagged children only';assert.ok(validate(d));draft.children=['Emma Tan'];assert.equal(validate(d),undefined);d.denied.push('Emma Tan');teacherAction('send','',d);assert.match(err,/consent/);assert.equal(d.posts.length,5);d.denied=[];assert.equal(d.review,false);d.review=true;teacherAction('send','',d);assert.equal(d.posts[0].status,'Waiting for review');d.review=false;teacherAction('send','',d);assert.equal(d.posts[0].status,'Posted')"));
 test('Post history keeps creation and the content before and after a resubmission',()=>run(
 "const d=P.seed();d.review=false;draft=fresh();draft.cls=P.fans[0];draft.assets.push(P.sample());draft.album='Art';teacherAction('send','',d);assert.equal(d.posts[0].log.map(l=>l.action).join(),'Posted,Created');d.review=true;selected='s2';teacherAction('edit','',d);draft.album='Art';draft.caption='New caption';for(const n of P.all(draft))draft.notes[n]='Note';teacherAction('send','',d);const p=d.posts.find(p=>p.id==='s2');assert.equal(p.log[0].action,'Resubmitted');assert.match(p.log[0].info,/^Caption · Growing our first flowers → New caption \\/ Private line · Emma Tan · — → Note/);assert.equal(p.log[1].action,'Sent back')"));
 test('Updates are listed newest first by time, not by saved order',()=>run(
@@ -69,7 +69,7 @@ test('Going back to one class drops children of the other classes',()=>teacherCa
 }));
 test('Learning domains follow the published Checklist Template of the class level',()=>teacherCase(()=>{
  assert.ok(domainsOf(['K2 · Blossoms']).includes('Discovery of the World'));assert.ok(!domainsOf(['K1 · Sunflowers']).includes('Discovery of the World'));assert.ok(domainsOf(['N2 · Sunbeams']).includes('Chinese Language'));
- const t=(version,status,effective,name,more={})=>({brand:'Small Wonder',level:'K1',language:'English',year:2026,version,status,publication:{effective},domains:[[name,[]]],...more});
+ const t=(version,status,effective,name,more={})=>({brand:'Small Wonder',level:'K1',language:'English',year:Number(P.localDay().slice(0,4)),version,status,publication:{effective},domains:[[name,[]]],...more});
  localStorage.setItem('bba114-checklists-v03-demo',JSON.stringify({templates:[t(1,'Published','2026-01-06','Old'),t(2,'Published','2026-02-06','Science'),t(3,'Draft','2026-03-06','Draft'),t(4,'Published','2999-01-01','Future'),t(5,'Published','2026-04-06','Elsewhere',{centreScope:{all:false,selected:['Other']}})]}));
  const x=domainsOf(['K1 · Sunflowers']);assert.ok(x.includes('Science'));for(const n of ['Old','Draft','Future','Elsewhere','Literacy'])assert.ok(!x.includes(n),n);
 }));
@@ -114,3 +114,12 @@ test('Pin 13 preview and Web event round trip',()=>teacherCase(()=>{
 test('Album is mandatory and type switches clear overrides',()=>teacherCase(()=>{
  start();draft.assets=[{...P.sample(),tags:['Nature']}];assert.equal(validate(d),'Choose an album.');draft.album='Art';teacherAction('type','Event',d);assert.equal(draft.album,'');assert.equal(draft.assets[0].tags,undefined)
 }));
+
+test('Text-only updates follow approval and audience, including resubmission when approval switches off',()=>run(`
+ const d=P.seed();draft=fresh();draft.cls=P.fans[0];draft.content='Text only';d.review=true;
+ teacherAction('send','',d);const p=d.posts[0];assert.equal(p.status,'Waiting for review');assert.ok(!P.showPost(d,p,'Emma Tan'));
+ p.status='Sent back';d.review=false;selected=p.id;teacherAction('edit','',d);draft.content='Corrected';teacherAction('send','',d);
+ assert.equal(d.posts[0].status,'Waiting for review');
+ draft=fresh();draft.cls=P.fans[0];draft.caption='New';draft.audience='Tagged children only';draft.children=['Emma Tan'];
+ teacherAction('send','',d);assert.equal(d.posts[0].status,'Posted');assert.ok(P.showPost(d,d.posts[0],'Emma Tan'));assert.ok(!P.showPost(d,d.posts[0],'Grace Ho'));assert.match(teacherList(d),/New/);
+`));

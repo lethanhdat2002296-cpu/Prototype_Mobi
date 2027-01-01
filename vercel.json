@@ -1,4 +1,5 @@
 {
+  "git": {"deploymentEnabled": {"codex/s7-moderation": false}},
   "rewrites": [
     {
       "source": "/sprint6/:path*",
